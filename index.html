@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<!-- %CSP% is replaced at build time with a strict Content-Security-Policy (see vite.config.js). -->
+<!--%CSP%-->
+<meta name="theme-color" content="#0c6a6f">
+<title>Treatment Help</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#app" data-i18n="nav.today">Today</a>
+<header class="wrap top">
+  <div class="topbar">
+    <h1 data-i18n="app.title">Treatment Help</h1>
+    <a class="crisis-btn" href="#crisis" data-i18n="app.crisisButton">Crisis help</a>
+  </div>
+  <div class="row lang-row">
+    <label for="lang" class="muted small" data-i18n="app.language">Language</label>
+    <select id="lang"></select>
+  </div>
+  <p class="tagline" data-i18n="app.tagline"></p>
+  <p class="priv" data-i18n="app.privacy"></p>
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <div id="warn" class="warn" role="status" hidden data-i18n="app.storageWarn"></div>
+  <div id="datawarn" class="warn" role="status" hidden></div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap" id="nav">
+  <a href="#today" data-v="today" data-i18n="nav.today">Today</a>
+  <a href="#find" data-v="find" data-i18n="nav.find">Find programs</a>
+  <a href="#mylist" data-v="mylist" data-i18n="nav.mylist">My list</a>
+  <a href="#steps" data-v="steps" data-i18n="nav.steps">Steps</a>
+  <a href="#crisis" data-v="crisis" data-i18n="nav.crisis">Crisis help</a>
+  <a href="#settings" data-v="settings" data-i18n="nav.settings">Settings</a>
+</div></nav>
+
+<main class="wrap" id="app" tabindex="-1">
+  <section id="v-today" hidden></section>
+  <section id="v-find" hidden></section>
+  <section id="v-mylist" hidden></section>
+  <section id="v-steps" hidden></section>
+  <section id="v-crisis" hidden></section>
+  <section id="v-settings" hidden></section>
+</main>
+
+<footer class="wrap">
+  <p data-i18n="footer.organizer"></p>
+  <p data-i18n="footer.confirm"></p>
+  <p data-i18n="footer.translation"></p>
+  <p id="datainfo"></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="wrap">This app needs JavaScript. In an emergency call 911. For a mental health or substance use crisis, call or text 988 (US and Canada).</p></noscript>
+</body>
+</html>

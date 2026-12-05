@@ -1,0 +1,590 @@
+import './styles.css';
+import { t, pick, setLang, getLang, setCountry, detectLang, LANGS } from './i18n/index.js';
+import { $, esc, today, addDays, niceDate, telHref, phoneDisplay, safeUrl, isoDate } from './util.js';
+import * as db from './store/db.js';
+import * as S from './store/state.js';
+import { loadCountry, indexBundle, resolveId } from './data/load.js';
+import { filterPrograms, groupCrisisLines } from './data/filter.js';
+import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
+import { plan, summary, stepDone } from './today.js';
+import { buildIcs, downloadIcs } from './ics.js';
+
+const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
+const PROTO_KEY = 'mn-wtt-v1';
+
+// Used only if the dataset cannot be loaded at all, so the crisis screen is never empty.
+const FALLBACK_LINES = [
+  { id: 'fb:911', name: { en: '911' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '911' }], audience: {}, is24x7: true, status: 'active', priority: 100 },
+  { id: 'fb:988', name: { en: '988 Suicide & Crisis Lifeline / Helpline', fr: '988 Ligne d’aide en cas de crise de suicide', es: '988 Línea de Prevención del Suicidio y Crisis', 'zh-Hans': '988 自杀与危机热线' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '988' }, { kind: 'text', value: '988' }], audience: {}, is24x7: true, status: 'active', priority: 95 },
+];
+
+const app = {
+  state: S.emptyState(),
+  index: indexBundle(null),
+  dataCountry: '',
+  dataStale: false,
+  dataError: '',
+  dataLoading: false,
+  view: 'today',
+  q: '',
+  outcomeOpen: '',
+  proposal: null, // {id, kind, due, repeat}
+  storageOK: true,
+};
+
+/* ---------- saving ---------- */
+let saveTimer = 0;
+let persistAsked = false;
+function save(quiet = true) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    app.storageOK = await db.set('state', app.state);
+    $('warn').hidden = app.storageOK;
+    if (!persistAsked && Object.keys(app.state.myPrograms).length && navigator.storage && navigator.storage.persist) {
+      persistAsked = true;
+      navigator.storage.persist().catch(() => {});
+    }
+  }, 150);
+  renderSum();
+  updateBadge();
+  if (!quiet) toast(t('common.saved'));
+}
+
+function updateBadge() {
+  const n = plan(app.state, today()).dueCount;
+  try {
+    if (n && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
+    else if (!n && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  } catch { /* not supported */ }
+}
+
+/* ---------- toast with optional undo ---------- */
+let toastTimer = 0;
+function toast(msg, undo) {
+  const el = $('toast');
+  el.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-act="undo">' + esc(t('today.undo')) + '</button>' : '');
+  el.classList.add('on');
+  app.undo = undo || null;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? 5000 : 1400);
+}
+function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); save(); render(); }; }
+
+/* ---------- data ---------- */
+async function ensureData() {
+  const c = app.state.profile.country;
+  if (!c || (app.dataCountry === c && app.index.bundle) || app.dataLoading) return;
+  app.dataLoading = true;
+  const r = await loadCountry(c);
+  app.dataLoading = false;
+  app.dataCountry = c;
+  app.index = indexBundle(r.bundle);
+  app.dataStale = r.stale;
+  app.dataError = r.bundle ? '' : r.error || 'unavailable';
+  if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) save();
+  renderDataWarn();
+  render();
+}
+
+function renderDataWarn() {
+  const w = $('datawarn');
+  const b = app.index.bundle;
+  if (app.dataError) { w.textContent = t('app.dataError'); w.hidden = false; }
+  else if (app.dataStale && b) { w.textContent = t('app.offlineData', { date: niceDate(b.generatedAt, getLang()) }); w.hidden = false; }
+  else w.hidden = true;
+  $('datainfo').textContent = b ? t('set.dataInfo', { v: b.datasetVersion, date: niceDate(b.generatedAt, getLang()) }) : '';
+}
+
+function program(id) {
+  const mp = app.state.myPrograms[id];
+  if (mp && mp.custom) {
+    const c = mp.custom;
+    const contacts = [];
+    if (c.main) contacts.push({ kind: 'call', value: c.main, role: 'main' });
+    if (c.intake && c.intake !== c.main) contacts.push({ kind: 'call', value: c.intake, role: 'intake' });
+    return { id, name: c.name, locality: c.locality, contacts, custom: true, status: 'active' };
+  }
+  const rid = resolveId(app.index, id);
+  return rid ? app.index.byId.get(rid) : null;
+}
+function programName(id) { const p = program(id); return p ? p.name : t('mine.savedProgram'); }
+function regionName(code) { const r = app.index.regions.get(code); return r ? pick(r.name) : code ? code.slice(3) : ''; }
+
+/* ---------- shared bits ---------- */
+function contactsHtml(contacts, { compact } = {}) {
+  if (!contacts || !contacts.length) return '';
+  let h = '<div class="phones">';
+  contacts.forEach((c) => {
+    const label = c.label ? pick(c.label) : c.role ? t('contact.' + c.role) : t('contact.' + c.kind);
+    if (c.kind === 'call' || c.kind === 'tty') {
+      h += '<a href="tel:' + esc(telHref(c.value)) + '"><small>' + esc(c.kind === 'tty' ? t('contact.tty') : label) + '</small><span>' + esc(phoneDisplay(c.value)) + '</span></a>';
+    } else if (c.kind === 'text') {
+      const num = telHref(c.value);
+      const href = 'sms:' + num + (c.keyword ? '?&body=' + encodeURIComponent(c.keyword) : '');
+      const txt = c.keyword ? t('contact.textKeyword', { keyword: c.keyword, number: phoneDisplay(c.value) }) : phoneDisplay(c.value);
+      h += '<a href="' + esc(href) + '"><small>' + esc(t('contact.text')) + '</small><span>' + esc(txt) + '</span></a>';
+    } else if ((c.kind === 'chat' || c.kind === 'web') && !compact) {
+      const u = safeUrl(c.value);
+      if (u) h += '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"><small>' + esc(t('contact.' + c.kind)) + '</small><span>' + esc(new URL(u).hostname.replace(/^www\./, '')) + '</span></a>';
+    }
+  });
+  return h + '</div>';
+}
+
+function firstPhone(p) {
+  if (!p || !p.contacts) return null;
+  return p.contacts.find((c) => c.kind === 'call' && c.role === 'intake') || p.contacts.find((c) => c.kind === 'call');
+}
+
+function careTags(p) {
+  const c = p.care || {};
+  const tags = [];
+  if (c.coOccurring === 'yes') tags.push('<span class="tag strong">' + esc(t('care.both')) + '</span>');
+  else {
+    if (c.substanceUse) tags.push('<span class="tag">' + esc(t('care.sud')) + '</span>');
+    if (c.mentalHealth) tags.push('<span class="tag">' + esc(t('care.mh')) + '</span>');
+  }
+  const a = p.audience || {};
+  if (a.gender === 'women_only' || a.gender === 'men_only') tags.push('<span class="tag">' + esc(t('audtag.' + a.gender)) + '</span>');
+  if (a.lgbtq === 'specific' || a.lgbtq === 'affirming') tags.push('<span class="tag">' + esc(t('audtag.lgbtq_' + a.lgbtq)) + '</span>');
+  if (a.youth === 'youth_only' || a.youth === 'youth_and_adults') tags.push('<span class="tag">' + esc(t('audtag.' + a.youth)) + '</span>');
+  (p.services || []).slice(0, 4).forEach((s) => tags.push('<span class="tag">' + esc(t('svc.' + s)) + '</span>'));
+  return tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '';
+}
+
+function verifyLine(v) {
+  if (!v) return '';
+  if (v.level === 'unconfirmed') return '<p class="note muted small">' + esc(t('find.unconfirmed')) + '</p>';
+  return '<p class="note muted small">' + esc(t('find.verified', { date: niceDate(v.lastVerified, getLang()) })) + '</p>';
+}
+
+function statusPill(id) {
+  const st = (app.state.myPrograms[id] && app.state.myPrograms[id].status) || 'new';
+  const tone = (STATUSES.find((s) => s[0] === st) || ['', ''])[1];
+  return '<span class="pill ' + tone + '">' + esc(t('status.' + st)) + '</span>';
+}
+
+function radio(name, value, current, label) {
+  return '<label><input type="radio" name="' + name + '" value="' + value + '"' + (value === current ? ' checked' : '') + '> ' + esc(label) + '</label>';
+}
+
+function taskTitle(tk) {
+  const name = tk.myProgramId ? programName(tk.myProgramId) : '';
+  if (tk.kind === 'callback' || tk.kind === 'checkin' || tk.kind === 'refcheck') return t('task.' + tk.kind, { name });
+  return tk.title || name || t('ics.reminder');
+}
+
+function dueLabel(due, day) {
+  if (due < day) return '<span class="due">' + esc(t('today.overdue', { date: niceDate(due, getLang()) })) + '</span>';
+  if (due === day) return '<span class="muted">' + esc(t('today.dueToday')) + '</span>';
+  return '<span class="muted">' + esc(t('today.due', { date: niceDate(due, getLang()) })) + '</span>';
+}
+
+/* ---------- header summary ---------- */
+function renderSum() {
+  const s = summary(app.state, today());
+  $('sum').innerHTML = '<div><b>' + s.onList + '</b>' + esc(t('sum.onList')) + '</div><div><b>' + s.waitlisted + '</b>' + esc(t('sum.waitlisted')) +
+    '</div><div><b>' + s.intake + '</b>' + esc(t('sum.intake')) + '</div><div class="' + (s.due ? 'due' : '') + '"><b>' + s.due + '</b>' + esc(t('sum.due')) + '</div>';
+}
+
+/* ---------- Today ---------- */
+function taskCard(tk, day, primary) {
+  const p = tk.myProgramId ? program(tk.myProgramId) : null;
+  const ph = firstPhone(p);
+  let h = '<article class="card' + (primary ? ' next' : '') + '">';
+  if (primary) h += '<h2>' + esc(t('today.next')) + '</h2>';
+  h += '<div class="head"><div><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + dueLabel(tk.due, day) +
+    (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div></div></div>';
+  h += '<div class="row">';
+  if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
+  h += '<button class="btn ghost" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('today.done')) + '</button>';
+  if (tk.due <= day) h += '<button class="btn ghost" data-act="snooze" data-id="' + tk.id + '">' + esc(t('today.notToday')) + '</button>';
+  h += '<button class="btn ghost" data-act="ics" data-id="' + tk.id + '">' + esc(t('today.calendar')) + '</button>';
+  h += '</div></article>';
+  return h;
+}
+
+function renderToday() {
+  const day = today();
+  const pl = plan(app.state, day);
+  let h = '';
+  const n = pl.next;
+  if (!n) h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.nothing')) + '</p></div>';
+  else if (n.type === 'task') h += taskCard(n.task, day, true);
+  else if (n.type === 'start') {
+    h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.start')) + '</p><div class="row"><a class="btn big" href="#find">' + esc(t('today.startBtn')) + '</a></div></div>';
+  } else if (n.type === 'step') {
+    h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
+      '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
+      '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>';
+  }
+  if (pl.also.length) {
+    h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  }
+  if (pl.upcoming.length) {
+    h += '<details><summary>' + esc(t('today.upcoming')) + ' <span class="muted">(' + pl.upcoming.length + ')</span></summary><div class="list">' +
+      pl.upcoming.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
+  }
+  const anyOpen = app.state.tasks.some((tk) => !tk.done);
+  if (anyOpen) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
+  h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
+  $('v-today').innerHTML = h;
+}
+
+/* ---------- Find ---------- */
+function renderFind() {
+  const pr = app.state.profile;
+  let h = '<div class="card"><fieldset><legend>' + esc(t('where.title')) + '</legend><div class="choices">' +
+    radio('country', 'US', pr.country, t('country.US')) + radio('country', 'CA', pr.country, t('country.CA')) + '</div></fieldset>';
+  if (pr.country) {
+    const regs = app.index.bundle ? [...app.index.regions.values()] : [];
+    regs.sort((a, b) => pick(a.name).localeCompare(pick(b.name), getLang()));
+    h += '<label class="f" for="region">' + esc(t('where.region')) + '<select id="region"><option value="">' + esc(t('where.choose')) + '</option>' +
+      regs.map((r) => '<option value="' + esc(r.code) + '"' + (r.code === pr.region ? ' selected' : '') + '>' + esc(pick(r.name)) + '</option>').join('') + '</select></label>';
+  }
+  h += '</div>';
+  h += '<div class="card"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
+    ['both', 'sud', 'mh', 'any'].map((v) => radio('need', v, pr.need, t('need.' + v))).join('') + '</div>' +
+    (pr.need === 'both' ? '<p class="hint">' + esc(t('need.bothHint')) + '</p>' : '') + '</fieldset>';
+  h += '<fieldset><legend>' + esc(t('aud.title')) + '</legend><div class="choices">' +
+    ['any', 'women', 'men', 'lgbtq'].map((v) => radio('audience', v, pr.audience, t('aud.' + v))).join('') +
+    '<label><input type="checkbox" id="youth"' + (pr.youth ? ' checked' : '') + '> ' + esc(t('aud.youth')) + '</label></div>' +
+    '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset>';
+  h += '<input type="search" id="q" placeholder="' + esc(t('find.search')) + '" aria-label="' + esc(t('find.search')) + '" value="' + esc(app.q) + '"></div>';
+  h += '<div id="results"></div>';
+  h += moreCard();
+  h += '<h2 class="grp">' + esc(t('find.customTitle')) + '</h2><div class="card"><p class="note">' + esc(t('find.customHint')) + '</p><div class="two">' +
+    ['name', 'city', 'main', 'intake'].map((k) => '<label class="f" for="c-' + k + '">' + esc(t('find.custom' + k[0].toUpperCase() + k.slice(1))) +
+      '<input type="' + (k === 'main' || k === 'intake' ? 'tel' : 'text') + '" id="c-' + k + '" autocomplete="off"></label>').join('') +
+    '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div>';
+  $('v-find').innerHTML = h;
+  renderResults();
+}
+
+function moreCard() {
+  const pr = app.state.profile;
+  if (!pr.country) return '';
+  let h = '<h2 class="grp">' + esc(t('find.more')) + '</h2><div class="card"><p class="note">' + esc(t('find.locator.' + pr.country)) + '</p>';
+  if (pr.country === 'US') h += '<div class="row"><a class="btn ghost" href="https://findtreatment.gov/" target="_blank" rel="noopener noreferrer">FindTreatment.gov</a></div>';
+  return h + '</div>';
+}
+
+function renderResults() {
+  const el = $('results');
+  if (!el) return;
+  const pr = app.state.profile;
+  if (!pr.country || !pr.region) { el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion')) + '</div>'; return; }
+  if (!app.index.bundle) { el.innerHTML = '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
+  const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
+  let h = '<h2 class="grp">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
+  if (!rows.length) { el.innerHTML = h + '<div class="empty">' + esc(t('find.none')) + '</div>'; return; }
+  h += '<div class="list">';
+  rows.forEach((p) => {
+    const on = !!app.state.myPrograms[p.id];
+    h += '<article class="card"><div class="head"><div><h3>' + esc(p.name) + '</h3><div class="meta">' + esc(p.locality) + (p.orgName ? ' · ' + esc(p.orgName) : '') + '</div></div>' + (on ? statusPill(p.id) : '') + '</div>';
+    h += careTags(p);
+    if (p.flag) h += '<span class="flag">' + esc(pick(p.flag)) + '</span>';
+    if (p.note) h += '<p class="note">' + esc(pick(p.note)) + '</p>';
+    h += contactsHtml(p.contacts);
+    const site = safeUrl(p.website);
+    h += '<div class="row">' + (on ? '<a class="btn ghost" href="#mylist">' + esc(t('find.onList')) + '</a>' : '<button class="btn" data-act="add" data-id="' + esc(p.id) + '">' + esc(t('find.add')) + '</button>') +
+      (site ? '<a class="btn ghost" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">' + esc(t('find.website')) + '</a>' : '') + '</div>';
+    h += verifyLine(p.verification);
+    h += '</article>';
+  });
+  el.innerHTML = h + '</div>';
+}
+
+/* ---------- My list ---------- */
+function renderMine() {
+  const ids = Object.keys(app.state.myPrograms);
+  let h = '<p class="lead">' + esc(t('mine.lead')) + '</p>';
+  if (!ids.length) { $('v-mylist').innerHTML = h + '<div class="empty">' + esc(t('mine.empty')) + ' <a href="#find">' + esc(t('nav.find')) + '</a></div>'; return; }
+  const day = today();
+  const nextDue = (id) => { const ds = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done).map((tk) => tk.due).sort(); return ds[0] || '9999'; };
+  ids.sort((a, b) => (nextDue(a) < nextDue(b) ? -1 : nextDue(a) > nextDue(b) ? 1 : 0));
+  h += '<div class="list">';
+  ids.forEach((id) => {
+    const mp = app.state.myPrograms[id];
+    const p = program(id);
+    const e = (s) => esc(s || '');
+    h += '<article class="card" id="mp-' + esc(cssId(id)) + '"><div class="head"><div><h3>' + esc(p ? p.name : t('mine.savedProgram')) + '</h3><div class="meta">' + esc(p && p.locality || '') +
+      (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
+    if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
+    if (p) h += contactsHtml(p.contacts, { compact: true });
+    // Call logging
+    h += '<div class="row"><button class="btn" data-act="logcall" data-id="' + esc(id) + '" aria-expanded="' + (app.outcomeOpen === id) + '">' + esc(t('mine.logCall')) + '</button></div>';
+    if (app.outcomeOpen === id) {
+      h += '<fieldset class="card"><legend>' + esc(t('mine.whatHappened')) + '</legend><div class="outcomes">' +
+        Object.keys(OUTCOMES).map((o) => '<button class="btn ghost" data-act="outcome" data-o="' + o + '" data-id="' + esc(id) + '">' + esc(t('outcome.' + o)) + '</button>').join('') + '</div></fieldset>';
+    }
+    if (app.proposal && app.proposal.id === id) {
+      h += '<div class="card"><label class="f" for="pf-date">' + esc(t('mine.followUp')) + '<input type="date" id="pf-date" value="' + esc(app.proposal.due) + '" min="' + day + '"></label>' +
+        (app.proposal.repeat ? '<p class="hint">' + esc(t('mine.repeatWeekly', { n: app.proposal.repeat.everyDays })) + '</p>' : '') +
+        '<div class="row"><button class="btn" data-act="propok">' + esc(t('mine.followUpAdd')) + '</button><button class="btn ghost" data-act="propskip">' + esc(t('mine.followUpSkip')) + '</button></div></div>';
+    }
+    // Tasks
+    const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done).sort((a, b) => (a.due < b.due ? -1 : 1));
+    h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
+    if (tasks.length) {
+      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
+        '<button class="btn ghost" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('today.done')) + '</button>' +
+        '<button class="btn ghost" data-act="ics" data-id="' + tk.id + '" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
+        '<button class="linkbtn" data-act="taskdel" data-id="' + tk.id + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
+    }
+    h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
+      '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
+      '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
+    // Fields
+    h += '<div class="two">';
+    h += '<label class="f">' + esc(t('mine.status')) + '<select data-f="status" data-id="' + esc(id) + '">' +
+      STATUSES.map((s) => '<option value="' + s[0] + '"' + (s[0] === (mp.status || 'new') ? ' selected' : '') + '>' + esc(t('status.' + s[0])) + '</option>').join('') + '</select></label>';
+    h += '<label class="f">' + esc(t('mine.contact')) + '<input type="text" data-f="contact" data-id="' + esc(id) + '" value="' + e(mp.contact) + '" autocomplete="off"></label>';
+    h += '<label class="f">' + esc(t('mine.wait')) + '<input type="text" data-f="quotedWait" data-id="' + esc(id) + '" value="' + e(mp.quotedWait) + '" autocomplete="off"></label>';
+    h += '<label class="f">' + esc(t('mine.checkin')) + '<input type="text" data-f="checkInRule" data-id="' + esc(id) + '" value="' + e(mp.checkInRule) + '" placeholder="' + esc(t('mine.checkinPh')) + '" autocomplete="off"></label>';
+    h += '</div>';
+    h += '<label class="f">' + esc(t('mine.notes')) + '<textarea data-f="notes" data-id="' + esc(id) + '">' + e(mp.notes) + '</textarea></label>';
+    // Questions
+    const done = ASK.filter((a) => mp.questions && mp.questions[a]).length;
+    h += '<details' + (done > 0 && done < ASK.length ? ' open' : '') + '><summary>' + esc(t('mine.questions')) + ' <span class="muted">' + esc(t('mine.answered', { n: done, total: ASK.length })) + '</span></summary><ul class="checks">' +
+      ASK.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul></details>';
+    // Calls
+    const calls = app.state.calls.filter((c) => c.myProgramId === id).sort((a, b) => (a.at < b.at ? 1 : -1));
+    h += '<details><summary>' + esc(t('mine.calls')) + ' <span class="muted">(' + calls.length + ')</span></summary>' +
+      (calls.length ? '<ul class="tasks">' + calls.map((c) => '<li><span>' + esc(niceDate(c.at, getLang())) + '</span><span>' + esc(c.outcome ? t('outcome.' + c.outcome) : '') + '</span></li>').join('') + '</ul>' : '<p class="note muted">' + esc(t('mine.noCalls')) + '</p>') + '</details>';
+    h += '<div class="row"><button class="btn danger" data-act="remove" data-id="' + esc(id) + '">' + esc(t('mine.remove')) + '</button></div></article>';
+  });
+  $('v-mylist').innerHTML = h + '</div>';
+}
+function cssId(id) { return id.replace(/[^a-zA-Z0-9_-]/g, '_'); }
+
+/* ---------- Steps ---------- */
+function renderSteps() {
+  let h = '<p class="lead">' + esc(t('steps.lead')) + '</p>';
+  STAGES.forEach((st, i) => {
+    h += '<h2 class="grp">' + (i + 1) + '. ' + esc(t('stage.' + st.id)) + '</h2><div class="card"><ul class="checks">';
+    st.steps.forEach((s) => {
+      const v = app.state.steps[s];
+      const checked = stepDone(app.state, s) && v !== 'skipped';
+      h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
+        '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button></li>';
+    });
+    h += '</ul></div>';
+  });
+  $('v-steps').innerHTML = h;
+}
+
+/* ---------- Crisis ---------- */
+function lineHtml(l) {
+  const desc = pick(l.description);
+  let hours = l.is24x7 ? t('crisis.allDay') : pick(l.hours);
+  if (hours && desc && desc.includes(hours)) hours = '';
+  return '<div class="tel"><div><b>' + esc(pick(l.name)) + '</b>' + (desc ? '<div class="meta">' + esc(desc) + '</div>' : '') +
+    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + '</div></div>' + contactsHtml(l.contacts);
+}
+function renderCrisis() {
+  const pr = app.state.profile;
+  let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
+  const lines = app.index.bundle ? app.index.bundle.crisisLines : FALLBACK_LINES;
+  const g = groupCrisisLines(lines, pr.region, pr.audience, pr.youth);
+  const block = (title, arr) => (arr.length ? '<h2 class="grp">' + esc(title) + '</h2><div class="card">' + arr.map(lineHtml).join('') + '</div>' : '');
+  h += block(t('crisis.national'), g.national);
+  h += block(t('crisis.forYou'), g.forYou);
+  if (pr.region) {
+    h += block(t('crisis.local') + ': ' + regionName(pr.region), g.local);
+    const r = app.index.regions.get(pr.region);
+    const u = r && safeUrl(r.directoryUrl);
+    if (u) h += '<div class="card"><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t('crisis.directory')) + '</a></div>';
+  } else h += '<p class="note muted">' + esc(t('crisis.pickRegion')) + ' <a href="#find">' + esc(t('nav.find')) + '</a></p>';
+  $('v-crisis').innerHTML = h;
+}
+
+/* ---------- Settings ---------- */
+function renderSettings() {
+  const pr = app.state.profile;
+  let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
+  h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
+  let proto = null;
+  try { proto = localStorage.getItem(PROTO_KEY); } catch { /* ignore */ }
+  if (proto) h += '<div class="card"><p class="note">' + esc(t('set.protoFound')) + '</p><div class="row"><button class="btn" data-act="protoimport">' + esc(t('set.protoImport')) + '</button></div></div>';
+  h += '<div class="card"><h3>' + esc(t('set.backupTitle')) + '</h3><p class="note">' + esc(t('set.backupLead')) + '</p><div class="row">' +
+    '<button class="btn" data-act="backup">' + esc(t('set.backupSave')) + '</button>' +
+    '<label class="btn ghost" for="restore">' + esc(t('set.backupLoad')) + '</label><input type="file" id="restore" accept="application/json,.json,.txt" hidden></div>' +
+    '<p class="note muted" id="bk-msg" role="status"></p><p class="note muted small">' + esc(t('set.sharedDevice')) + '</p></div>';
+  h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
+  $('v-settings').innerHTML = h;
+}
+
+/* ---------- routing and i18n ---------- */
+function applyStatic() {
+  document.documentElement.lang = getLang();
+  document.title = t('app.title');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+  $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
+  renderDataWarn();
+}
+
+function render() {
+  const v = app.view;
+  document.body.dataset.view = v;
+  VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
+  document.querySelectorAll('nav a').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({ today: renderToday, find: renderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  renderSum();
+}
+
+function route() {
+  const h = location.hash.replace('#', '');
+  app.view = VIEWS.includes(h) ? h : 'today';
+  render();
+}
+
+/* ---------- actions ---------- */
+function icsFor(tasks) {
+  const pr = app.state.profile;
+  const events = tasks.map((tk) => {
+    let title;
+    if (pr.discreet) {
+      const name = tk.myProgramId ? programName(tk.myProgramId) : '';
+      const initial = name ? name.trim()[0].toUpperCase() + '.' : '';
+      title = (tk.kind === 'other' ? t('ics.reminder') : t('ics.discreet')) + (initial ? ': ' + initial : '');
+    } else title = taskTitle(tk);
+    return { uid: tk.id, date: tk.due, title };
+  });
+  downloadIcs(buildIcs(events));
+}
+
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.getAttribute('data-act');
+  const id = b.getAttribute('data-id');
+  const st = app.state;
+  if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
+  if (act === 'add') { S.addProgram(st, id); save(false); renderResults(); }
+  else if (act === 'addcustom') {
+    const name = $('c-name').value.trim();
+    if (!name) { $('c-msg').textContent = t('find.customNeedName'); $('c-name').focus(); return; }
+    const cid = 'custom:' + Date.now().toString(36);
+    S.addProgram(st, cid, { name, locality: $('c-city').value.trim(), main: $('c-main').value.trim(), intake: $('c-intake').value.trim() });
+    ['c-name', 'c-city', 'c-main', 'c-intake'].forEach((x) => { $(x).value = ''; });
+    $('c-msg').textContent = t('find.customAdded');
+    save();
+  } else if (act === 'logcall') { app.outcomeOpen = app.outcomeOpen === id ? '' : id; app.proposal = null; renderMine(); }
+  else if (act === 'outcome') {
+    const sug = S.logCall(st, id, b.getAttribute('data-o'));
+    app.outcomeOpen = '';
+    app.proposal = sug ? { id, ...sug } : null;
+    save(false); renderMine();
+    const f = $('pf-date'); if (f) f.focus();
+  } else if (act === 'propok' && app.proposal) {
+    const due = ($('pf-date') && $('pf-date').value) || app.proposal.due;
+    S.addTask(st, { kind: app.proposal.kind, myProgramId: app.proposal.id, due, ...(app.proposal.repeat ? { repeat: app.proposal.repeat } : {}) });
+    app.proposal = null; save(false); renderMine();
+  } else if (act === 'propskip') { app.proposal = null; renderMine(); }
+  else if (act === 'addtask') {
+    const ti = document.querySelector('[data-newtask-title="' + CSS.escape(id) + '"]');
+    const du = document.querySelector('[data-newtask-due="' + CSS.escape(id) + '"]');
+    if (!ti.value.trim()) { ti.focus(); return; }
+    S.addTask(st, { kind: 'other', title: ti.value.trim(), myProgramId: id, due: du.value || today() });
+    save(false); renderMine();
+  } else if (act === 'taskdone') { const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
+  else if (act === 'snooze') { const u = snapshot(); S.snoozeTask(st, id); save(); render(); toast(t('today.movedTomorrow'), u); }
+  else if (act === 'taskdel') { const u = snapshot(); st.tasks = st.tasks.filter((x) => x.id !== id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
+  else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
+  else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
+  else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
+  else if (act === 'remove') {
+    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); save(); renderMine(); }
+    else { b.setAttribute('data-armed', '1'); b.textContent = t('mine.removeConfirm'); }
+  } else if (act === 'protoimport') {
+    try {
+      const n = S.importPrototype(st, JSON.parse(localStorage.getItem(PROTO_KEY)));
+      if (app.index.bundle) S.migrateAliases(st, (x) => resolveId(app.index, x));
+      save(); renderSettings(); toast(t('set.protoDone', { n }));
+    } catch { toast(t('set.restoreBad')); }
+  } else if (act === 'backup') {
+    const blob = new Blob([JSON.stringify({ app: 'treatment-help', ...st }, null, 1)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'backup-' + isoDate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } else if (act === 'wipe') {
+    if (b.getAttribute('data-armed')) {
+      await db.clearAll();
+      try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
+      const lang = st.profile.lang;
+      app.state = S.emptyState(); app.state.profile.lang = lang;
+      app.index = indexBundle(null); app.dataCountry = '';
+      updateBadge(); render(); applyStatic();
+      const w = $('wipe'); if (w) w.textContent = t('set.erased');
+    } else { b.setAttribute('data-armed', '1'); b.textContent = t('set.eraseConfirm'); }
+  }
+});
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.id === 'q') { app.q = el.value; renderResults(); return; }
+  const f = el.getAttribute && el.getAttribute('data-f');
+  if (f && el.tagName !== 'SELECT') { app.state.myPrograms[el.getAttribute('data-id')][f] = el.value; save(); }
+});
+
+document.addEventListener('change', async (ev) => {
+  const el = ev.target;
+  const pr = app.state.profile;
+  if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
+  if (el.name === 'country') {
+    pr.country = el.value; pr.region = ''; setCountry(pr.country);
+    app.index = indexBundle(null); app.dataCountry = '';
+    save(); renderFind(); await ensureData(); return;
+  }
+  if (el.id === 'region') { pr.region = el.value; save(); renderResults(); return; }
+  if (el.name === 'need') { pr.need = el.value; save(); renderFind(); return; }
+  if (el.name === 'audience') { pr.audience = el.value; save(); renderResults(); return; }
+  if (el.id === 'youth') { pr.youth = el.checked; save(); renderResults(); return; }
+  if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
+  if (el.getAttribute('data-step')) {
+    const s = el.getAttribute('data-step');
+    if (el.checked) app.state.steps[s] = 'done'; else delete app.state.steps[s];
+    save(); return;
+  }
+  const id = el.getAttribute('data-id');
+  if (el.getAttribute('data-ck')) {
+    const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
+    mp.questions[el.getAttribute('data-ck')] = el.checked; save(); return;
+  }
+  if (el.getAttribute('data-f') === 'status') { app.state.myPrograms[id].status = el.value; save(false); renderMine(); return; }
+  if (el.id === 'restore' && el.files && el.files[0]) {
+    const msg = $('bk-msg');
+    try {
+      const p = JSON.parse(await el.files[0].text());
+      if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); msg.textContent = t('set.protoDone', { n }); }
+      else if (p && p.v === S.SCHEMA && p.myPrograms) { app.state = S.normalize(p); msg.textContent = t('set.restored'); }
+      else throw new Error('bad');
+      setLang(app.state.profile.lang || getLang()); setCountry(app.state.profile.country);
+      if (app.index.bundle) S.migrateAliases(app.state, (x) => resolveId(app.index, x));
+      save(); applyStatic(); ensureData();
+    } catch { msg.textContent = t('set.restoreBad'); }
+    el.value = '';
+  }
+});
+
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+/* ---------- start ---------- */
+async function start() {
+  const saved = await db.get('state');
+  if (saved) app.state = S.normalize(saved);
+  const pr = app.state.profile;
+  setLang(pr.lang || detectLang(navigator.languages || [navigator.language]));
+  setCountry(pr.country);
+  applyStatic();
+  route();
+  updateBadge();
+  ensureData();
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+start();

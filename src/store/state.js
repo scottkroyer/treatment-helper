@@ -1,0 +1,142 @@
+// The person's own tracking data. Shape follows the guide-and-track design (MyProgram, Call, Task, StepState).
+// Programs are referenced by dataset id only, so the dataset can be replaced without touching this.
+import { uid, today, addDays } from '../util.js';
+import { OUTCOMES, STATUSES } from '../content/guide.js';
+
+export const SCHEMA = 2;
+
+export function emptyState() {
+  return {
+    v: SCHEMA,
+    profile: { country: '', region: '', need: 'both', audience: 'any', youth: false, lang: '', discreet: true },
+    myPrograms: {},
+    calls: [],
+    tasks: [],
+    steps: {},
+  };
+}
+
+export function normalize(p) {
+  const s = emptyState();
+  if (!p || typeof p !== 'object') return s;
+  Object.assign(s.profile, p.profile || {});
+  s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};
+  s.calls = Array.isArray(p.calls) ? p.calls : [];
+  s.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+  s.steps = p.steps && typeof p.steps === 'object' ? p.steps : {};
+  return s;
+}
+
+export function isBackup(p) { return p && typeof p === 'object' && (p.v === SCHEMA && p.myPrograms) ; }
+export function isPrototypeBackup(p) { return p && typeof p === 'object' && typeof p.picked === 'object' && p.picked !== null; }
+
+const PROTO_ASK = { wait: 'wait', cover: 'cover', paper: 'paper', checkin: 'checkin', tour: 'tour' }; // 'staff' has no match
+const VALID_STATUS = new Set(STATUSES.map((s) => s[0]));
+
+/**
+ * Merge a backup from the MN prototype (localStorage key mn-wtt-v1) into state.
+ * Prototype ids become proto:<id>; the dataset's aliases map them to current ids.
+ * Returns the number of programs brought in.
+ */
+export function importPrototype(state, p) {
+  let n = 0;
+  const custom = {};
+  (Array.isArray(p.custom) ? p.custom : []).forEach((c) => { custom[c.id] = c; });
+  Object.keys(p.picked).forEach((pid) => {
+    const e = p.picked[pid] || {};
+    const c = custom[pid];
+    const id = c ? 'custom:' + pid : 'proto:' + pid;
+    if (state.myPrograms[id]) return;
+    const mp = {
+      programId: id,
+      status: VALID_STATUS.has(e.status) ? e.status : 'new',
+      contact: e.contact || '',
+      quotedWait: e.wait || '',
+      checkInRule: '',
+      notes: e.notes || '',
+      questions: {},
+      addedAt: today(),
+    };
+    if (c) mp.custom = { name: c.name || '', locality: c.loc || '', main: c.main || '', intake: c.intake || '' };
+    Object.keys(e.checks || {}).forEach((k) => { if (e.checks[k] && PROTO_ASK[k]) mp.questions[PROTO_ASK[k]] = true; });
+    state.myPrograms[id] = mp;
+    if (e.lastCall) state.calls.push({ id: uid('c'), myProgramId: id, at: e.lastCall, outcome: null });
+    if (e.nextDate || e.next) {
+      state.tasks.push({ id: uid('t'), kind: e.next ? 'other' : 'callback', title: e.next || '', myProgramId: id, due: e.nextDate || today() });
+    }
+    n++;
+  });
+  Object.keys(p.steps || {}).forEach((k) => { if (p.steps[k]) state.steps[k] = 'done'; });
+  return n;
+}
+
+/** Re-key saved programs whose id is now an alias of a newer dataset id. */
+export function migrateAliases(state, resolveId) {
+  let changed = false;
+  Object.keys(state.myPrograms).forEach((id) => {
+    if (id.startsWith('custom:')) return;
+    const to = resolveId(id);
+    if (to && to !== id && !state.myPrograms[to]) {
+      const mp = state.myPrograms[id];
+      mp.programId = to;
+      state.myPrograms[to] = mp;
+      delete state.myPrograms[id];
+      state.calls.forEach((c) => { if (c.myProgramId === id) c.myProgramId = to; });
+      state.tasks.forEach((tk) => { if (tk.myProgramId === id) tk.myProgramId = to; });
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+export function addProgram(state, id, custom) {
+  if (state.myPrograms[id]) return;
+  state.myPrograms[id] = { programId: id, status: 'new', contact: '', quotedWait: '', checkInRule: '', notes: '', questions: {}, addedAt: today(), ...(custom ? { custom } : {}) };
+}
+
+export function removeProgram(state, id) {
+  delete state.myPrograms[id];
+  state.calls = state.calls.filter((c) => c.myProgramId !== id);
+  state.tasks = state.tasks.filter((tk) => tk.myProgramId !== id);
+}
+
+/** Record a call outcome. Returns the suggested follow-up {kind, due, repeat} or null. */
+export function logCall(state, id, outcome, on = today()) {
+  const o = OUTCOMES[outcome];
+  if (!o || !state.myPrograms[id]) return null;
+  state.calls.push({ id: uid('c'), myProgramId: id, at: on, outcome });
+  state.myPrograms[id].status = o.status;
+  // A call closes any open call-type tasks for this program.
+  state.tasks.forEach((tk) => {
+    if (tk.myProgramId === id && !tk.done && (tk.kind === 'callback' || tk.kind === 'refcheck') && tk.due <= on) tk.done = on;
+  });
+  if (!o.followDays) return null;
+  return { kind: o.taskKind, due: addDays(on, o.followDays), repeat: o.repeatDays ? { everyDays: o.repeatDays } : undefined };
+}
+
+export function addTask(state, task) {
+  const tk = { id: uid('t'), ...task };
+  state.tasks.push(tk);
+  return tk;
+}
+
+/** Mark a task done; a repeating task makes its next occurrence. */
+export function completeTask(state, taskId, on = today()) {
+  const tk = state.tasks.find((x) => x.id === taskId);
+  if (!tk || tk.done) return null;
+  tk.done = on;
+  if (tk.repeat && tk.repeat.everyDays) {
+    const next = { ...tk, id: uid('t'), due: addDays(on, tk.repeat.everyDays) };
+    delete next.done;
+    state.tasks.push(next);
+    return next;
+  }
+  return null;
+}
+
+export function snoozeTask(state, taskId, on = today()) {
+  const tk = state.tasks.find((x) => x.id === taskId);
+  if (!tk) return;
+  if (!tk.snoozedFrom) tk.snoozedFrom = tk.due;
+  tk.due = addDays(on, 1);
+}
