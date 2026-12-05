@@ -47,6 +47,7 @@ export default {
   'find.results': '{n} 个项目',
   'find.none': '没有符合条件的项目。请试试“全部显示”或“所有人”，或使用下面的官方查询工具。',
   'find.pickRegion': '请选择州或省以查看项目。',
+  'find.showMore': '显示更多（已显示 {shown}/{total}）',
   'find.add': '加入我的列表',
   'find.onList': '已在我的列表中，点击打开',
   'find.more': '其他查找途径',
@@ -75,6 +76,7 @@ export default {
   'audtag.lgbtq_specific': 'LGBTQ',
   'audtag.lgbtq_affirming': '对 LGBTQ 友好',
   'audtag.youth_only': '仅限青少年',
+  'audtag.ages': '{min}–{max} 岁',
   'audtag.youth_and_adults': '青少年和成人',
 
   'svc.withdrawal_management': '戒断管理',

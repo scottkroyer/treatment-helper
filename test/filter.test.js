@@ -43,3 +43,15 @@ test('crisis lines: national always, local only for the region', () => {
   const all = [...youth.forYou, ...youth.national, ...youth.local].map((l) => l.id);
   assert.equal(new Set(all).size, all.length, 'no line listed twice');
 });
+
+test('Canada: youth filter combines with gender and finds youth-only programs', () => {
+  const ab = filterPrograms(CA.programs, { region: 'CA-AB', need: 'any', audience: 'any', youth: true });
+  assert.ok(ab.length > 0);
+  assert.ok(ab.every((p) => p.audience.youth === 'youth_only' || p.audience.youth === 'youth_and_adults'));
+  const adults = filterPrograms(CA.programs, { region: 'CA-AB', need: 'any', audience: 'any', youth: false });
+  assert.ok(adults.every((p) => p.audience.youth !== 'youth_only'), 'youth-only hidden without the checkbox');
+  for (const aud of ['women', 'men', 'lgbtq']) {
+    const r = filterPrograms(CA.programs, { region: 'CA-AB', need: 'any', audience: aud, youth: true });
+    assert.ok(r.every((p) => p.audience.youth !== 'adults_only'));
+  }
+});

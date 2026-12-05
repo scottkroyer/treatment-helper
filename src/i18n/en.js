@@ -49,6 +49,7 @@ export default {
   'find.results': '{n} programs',
   'find.none': 'No programs match these choices. Try “Show everything” or “Anyone”, or use the official locators below.',
   'find.pickRegion': 'Choose a state or province to see programs.',
+  'find.showMore': 'Show more ({shown} of {total} shown)',
   'find.add': 'Add to my list',
   'find.onList': 'On my list. Open it',
   'find.more': 'More places to look',
@@ -77,6 +78,7 @@ export default {
   'audtag.lgbtq_specific': 'LGBTQ',
   'audtag.lgbtq_affirming': 'LGBTQ affirming',
   'audtag.youth_only': 'Youth only',
+  'audtag.ages': 'Ages {min}–{max}',
   'audtag.youth_and_adults': 'Youth and adults',
 
   'svc.withdrawal_management': 'Withdrawal management',
