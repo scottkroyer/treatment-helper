@@ -1005,5 +1005,67 @@
   }
  ],
  "patches": [],
- "suppress": []
+ "suppress": [],
+ "links": [
+  {
+   "curatedId": "cur:mn-wayside",
+   "importedId": "samhsa:wayside-recovery-3705-park-center-boulevard-55416",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-anew",
+   "importedId": "samhsa:anew-chemical-health-services-445-etna-street-55106",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-tapestry",
+   "importedId": "samhsa:eosis-135-colorado-street-east-55107",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-nuway3",
+   "importedId": "samhsa:nuway-iii-2104-stevens-avenue-55404",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-parkave",
+   "importedId": "samhsa:park-avenue-center-2318-park-avenue-south-55404",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-northstar",
+   "importedId": "samhsa:northstar-regional-320-north-walnut-street-55318",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-newbeg",
+   "importedId": "samhsa:eosis-7300-estes-avenue-55390",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-meadow",
+   "importedId": "samhsa:eosis-17305-meadow-creek-lane-55063",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-rechope",
+   "importedId": "samhsa:recovering-hope-2031-rowland-road-55051",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-gables",
+   "importedId": "samhsa:the-gables-604-5th-street-sw-55902",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-pathway",
+   "importedId": "samhsa:pathway-house-103-6th-avenue-sw-55902",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  },
+  {
+   "curatedId": "cur:mn-martymann",
+   "importedId": "samhsa:center-for-alcohol-and-drug-treatment-714-north-11th-street-55805",
+   "reason": "Same name and address as the prototype entry (matched 2026-12-05)."
+  }
+ ]
 }

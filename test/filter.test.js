@@ -22,12 +22,12 @@ test('audience radio + youth checkbox', () => {
 test('Minnesota women-only programs from the dataset', () => {
   // Counts follow the dataset, so check invariants and the curated MN records rather than totals.
   const all = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'any', youth: false });
-  const curated = all.filter((p) => p.id.startsWith('cur:mn-'));
+  const curated = all.filter((p) => p.curated);
   assert.equal(curated.length, 20, 'all 20 curated prototype programs are present');
   assert.ok(all.every((p) => p.region === 'US-MN'));
   const women = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'women', youth: false });
   assert.ok(women.every((p) => p.audience.gender === 'women_only'));
-  assert.equal(women.filter((p) => p.id.startsWith('cur:mn-')).length, 19);
+  assert.equal(women.filter((p) => p.curated).length, 19);
   assert.ok(!women.some((p) => p.id === 'cur:mn-radias'), 'RADIAS audience is unknown in the dataset, so it is not shown as women-only');
   const men = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'men', youth: false });
   assert.ok(men.every((p) => p.audience.gender === 'men_only'));

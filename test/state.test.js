@@ -21,11 +21,13 @@ test('prototype backup imports and migrates through aliases', () => {
   assert.equal(S.importPrototype(st, proto), 2);
   const idx = indexBundle(US);
   S.migrateAliases(st, (id) => resolveId(idx, id));
-  assert.ok(st.myPrograms['cur:mn-wayside'], 'proto:wayside resolved to cur:mn-wayside');
-  assert.equal(st.myPrograms['cur:mn-wayside'].quotedWait, '3 weeks');
-  assert.deepEqual(st.myPrograms['cur:mn-wayside'].questions, { wait: true });
-  assert.equal(st.calls[0].myProgramId, 'cur:mn-wayside');
-  assert.equal(st.tasks[0].myProgramId, 'cur:mn-wayside');
+  // The curated record may have been merged into its SAMHSA match; its old id is then an alias.
+  const W = US.programs.find((p) => p.id === 'cur:mn-wayside' || (p.aliases || []).includes('cur:mn-wayside')).id;
+  assert.ok(st.myPrograms[W], 'proto:wayside resolved to the Wayside record');
+  assert.equal(st.myPrograms[W].quotedWait, '3 weeks');
+  assert.deepEqual(st.myPrograms[W].questions, { wait: true });
+  assert.equal(st.calls[0].myProgramId, W);
+  assert.equal(st.tasks[0].myProgramId, W);
   assert.equal(st.tasks[0].due, '2026-12-10');
   assert.ok(st.myPrograms['custom:c123'].custom.name === 'My place');
   assert.equal(st.steps.county, 'done');
