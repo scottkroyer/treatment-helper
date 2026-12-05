@@ -9,7 +9,7 @@ src/regions.json                    US states + DC, Canadian provinces/territori
 src/crisis-lines/US.json, CA.json   hand-maintained crisis lines
 src/imports/<source>/*.json         written only by importers (never hand-edit)
 src/overlays/programs/<REGION>.json hand-curated: records, patches, links, suppress
-tools/import-samhsa.mjs             SAMHSA FindTreatment importer (DRAFT, never run)
+tools/import-samhsa.mjs             SAMHSA FindTreatment importer (mapping checked against live samples)
 tools/build.mjs                     merge -> dist, tombstones, sha256
 tools/validate.mjs                  schema + semantic + continuity checks
 dist/                               built bundles (committed)
@@ -32,6 +32,6 @@ dist/                               built bundles (committed)
 ## Known gaps (2026-12-05)
 
 - No US programs beyond 20 Minnesota curated records; US youth programs need the SAMHSA import.
-- `import-samhsa.mjs` field mapping (gender accepted, age groups, stable facility id) is unverified.
+- SAMHSA has no stable facility id; ids are name + street + ZIP, so a move or rename tombstones the old record.
 - No programs yet for NS, PE, YT, NT, NU; ON and QC are thin.
 - 15 records are `unconfirmed` (run `npm run validate:dataset` to list them).
