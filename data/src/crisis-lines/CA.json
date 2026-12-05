@@ -915,7 +915,8 @@
    },
    "status": "active",
    "priority": 45,
-   "sourceUrl": "https://www.connexontario.ca/"
+   "sourceUrl": "https://www.connexontario.ca/",
+   "interpretation": true
   },
   {
    "id": "cl:bc-310mental",
@@ -946,16 +947,16 @@
     "en"
    ],
    "hours": {
-    "en": "24/7"
+    "en": "Hours not stated by the province"
    },
-   "is24x7": true,
+   "is24x7": false,
    "sourceIds": [
     "bc-helpstartshere"
    ],
    "verification": {
     "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "Dial with no area code. Hours and languages not stated on the source; 24/7 kept from earlier entry (guess)."
+    "note": "Dial with no area code. The province's pages don't state hours or languages; translation in 130+ languages is offered on request for BC lines generally."
    },
    "status": "active",
    "priority": 45,
@@ -1018,11 +1019,19 @@
    "contacts": [
     {
      "kind": "call",
-     "value": "811"
+     "value": "811",
+     "label": {
+      "en": "In the NWT",
+      "fr": "Dans les T.N.-O."
+     }
     },
     {
      "kind": "call",
-     "value": "+18442591793"
+     "value": "+18442591793",
+     "label": {
+      "en": "Toll-free",
+      "fr": "Sans frais"
+     }
     }
    ],
    "topics": [
@@ -1055,7 +1064,8 @@
    "description": {
     "en": "Free, confidential support from a registered nurse for mental health and addiction concerns. Also offered in other official NWT languages."
    },
-   "sourceUrl": "https://www.hss.gov.nt.ca/en/services/mental-wellness-and-addictions-recovery/help-lines"
+   "sourceUrl": "https://www.hss.gov.nt.ca/en/services/mental-wellness-and-addictions-recovery/help-lines",
+   "interpretation": true
   },
   {
    "id": "cl:nu-kamatsiaqtut",
@@ -1071,11 +1081,19 @@
    "contacts": [
     {
      "kind": "call",
-     "value": "+18002653333"
+     "value": "+18002653333",
+     "label": {
+      "en": "Toll-free",
+      "fr": "Sans frais"
+     }
     },
     {
      "kind": "call",
-     "value": "+18679793333"
+     "value": "+18679793333",
+     "label": {
+      "en": "Local (Iqaluit)",
+      "fr": "Local (Iqaluit)"
+     }
     }
    ],
    "topics": [
@@ -1100,7 +1118,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-05",
+    "note": "Source: all volunteers speak English; many also speak Inuktitut and French. Inuktitut isn't in the schema's language list yet."
    },
    "status": "active",
    "priority": 50,
