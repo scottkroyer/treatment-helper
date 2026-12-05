@@ -47,6 +47,7 @@ export default {
   'find.results': '{n} programmes',
   'find.none': 'Aucun programme ne correspond. Essayez « Tout afficher » ou « Tout le monde », ou utilisez les répertoires officiels ci-dessous.',
   'find.pickRegion': 'Choisissez un État ou une province pour voir les programmes.',
+  'find.showMore': 'Afficher plus ({shown} sur {total})',
   'find.add': 'Ajouter à ma liste',
   'find.onList': 'Dans ma liste. Ouvrir',
   'find.more': 'Autres endroits où chercher',
@@ -75,6 +76,7 @@ export default {
   'audtag.lgbtq_specific': 'LGBTQ',
   'audtag.lgbtq_affirming': 'Ouvert aux LGBTQ',
   'audtag.youth_only': 'Jeunes seulement',
+  'audtag.ages': '{min} à {max} ans',
   'audtag.youth_and_adults': 'Jeunes et adultes',
 
   'svc.withdrawal_management': 'Gestion du sevrage',

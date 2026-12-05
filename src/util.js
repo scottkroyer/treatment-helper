@@ -34,6 +34,7 @@ export function phoneDisplay(value) {
   const d = String(value).replace(/\D/g, '');
   const n = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
   if (n.length === 10) return n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+  if (n.length === 7 && !String(value).startsWith('+')) return n.slice(0, 3) + '-' + n.slice(3); // e.g. BC 310-xxxx
   return String(value);
 }
 

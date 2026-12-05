@@ -27,6 +27,7 @@ const app = {
   dataLoading: false,
   view: 'today',
   q: '',
+  limit: 25, // program cards shown before "Show more"; large states have 1,000+ programs
   outcomeOpen: '',
   proposal: null, // {id, kind, due, repeat}
   storageOK: true,
@@ -148,6 +149,7 @@ function careTags(p) {
   if (a.gender === 'women_only' || a.gender === 'men_only') tags.push('<span class="tag">' + esc(t('audtag.' + a.gender)) + '</span>');
   if (a.lgbtq === 'specific' || a.lgbtq === 'affirming') tags.push('<span class="tag">' + esc(t('audtag.lgbtq_' + a.lgbtq)) + '</span>');
   if (a.youth === 'youth_only' || a.youth === 'youth_and_adults') tags.push('<span class="tag">' + esc(t('audtag.' + a.youth)) + '</span>');
+  if (a.ageMin != null && a.ageMax != null) tags.push('<span class="tag">' + esc(t('audtag.ages', { min: a.ageMin, max: a.ageMax })) + '</span>');
   (p.services || []).slice(0, 4).forEach((s) => tags.push('<span class="tag">' + esc(t('svc.' + s)) + '</span>'));
   return tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '';
 }
@@ -279,7 +281,7 @@ function renderResults() {
   let h = '<h2 class="grp">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
   if (!rows.length) { el.innerHTML = h + '<div class="empty">' + esc(t('find.none')) + '</div>'; return; }
   h += '<div class="list">';
-  rows.forEach((p) => {
+  rows.slice(0, app.limit).forEach((p) => {
     const on = !!app.state.myPrograms[p.id];
     h += '<article class="card"><div class="head"><div><h3>' + esc(p.name) + '</h3><div class="meta">' + esc(p.locality) + (p.orgName ? ' · ' + esc(p.orgName) : '') + '</div></div>' + (on ? statusPill(p.id) : '') + '</div>';
     h += careTags(p);
@@ -292,7 +294,11 @@ function renderResults() {
     h += verifyLine(p.verification);
     h += '</article>';
   });
-  el.innerHTML = h + '</div>';
+  h += '</div>';
+  if (rows.length > app.limit) {
+    h += '<div class="row"><button class="btn ghost" data-act="more">' + esc(t('find.showMore', { shown: app.limit, total: rows.length })) + '</button></div>';
+  }
+  el.innerHTML = h;
 }
 
 /* ---------- My list ---------- */
@@ -461,6 +467,7 @@ document.addEventListener('click', async (ev) => {
   const id = b.getAttribute('data-id');
   const st = app.state;
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
+  if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'add') { S.addProgram(st, id); save(false); renderResults(); }
   else if (act === 'addcustom') {
     const name = $('c-name').value.trim();
@@ -525,7 +532,11 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('input', (ev) => {
   const el = ev.target;
-  if (el.id === 'q') { app.q = el.value; renderResults(); return; }
+  if (el.id === 'q') {
+    app.q = el.value; app.limit = 25;
+    clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
+    return;
+  }
   const f = el.getAttribute && el.getAttribute('data-f');
   if (f && el.tagName !== 'SELECT') { app.state.myPrograms[el.getAttribute('data-id')][f] = el.value; save(); }
 });
@@ -539,10 +550,10 @@ document.addEventListener('change', async (ev) => {
     app.index = indexBundle(null); app.dataCountry = '';
     save(); renderFind(); await ensureData(); return;
   }
-  if (el.id === 'region') { pr.region = el.value; save(); renderResults(); return; }
-  if (el.name === 'need') { pr.need = el.value; save(); renderFind(); return; }
-  if (el.name === 'audience') { pr.audience = el.value; save(); renderResults(); return; }
-  if (el.id === 'youth') { pr.youth = el.checked; save(); renderResults(); return; }
+  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); renderResults(); return; }
+  if (el.name === 'need') { pr.need = el.value; app.limit = 25; save(); renderFind(); return; }
+  if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
+  if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
   if (el.getAttribute('data-step')) {
     const s = el.getAttribute('data-step');

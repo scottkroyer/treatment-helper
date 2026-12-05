@@ -47,6 +47,7 @@ export default {
   'find.results': '{n} programas',
   'find.none': 'Ningún programa coincide. Pruebe “Mostrar todo” o “Cualquier persona”, o use los buscadores oficiales de abajo.',
   'find.pickRegion': 'Elija un estado o provincia para ver programas.',
+  'find.showMore': 'Mostrar más ({shown} de {total})',
   'find.add': 'Agregar a mi lista',
   'find.onList': 'En mi lista. Abrir',
   'find.more': 'Más lugares donde buscar',
@@ -75,6 +76,7 @@ export default {
   'audtag.lgbtq_specific': 'LGBTQ',
   'audtag.lgbtq_affirming': 'Afirmativo LGBTQ',
   'audtag.youth_only': 'Solo jóvenes',
+  'audtag.ages': 'De {min} a {max} años',
   'audtag.youth_and_adults': 'Jóvenes y adultos',
 
   'svc.withdrawal_management': 'Manejo de abstinencia',
