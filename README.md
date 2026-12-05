@@ -38,6 +38,10 @@ npm run preview  # serve dist/
 
 `dist/` is plain static files with relative paths, so it works under a GitHub Pages subpath. Serve over HTTPS for the service worker and hash checks.
 
+## Publishing
+
+The repository root is source code, not the site: a browser cannot run `index.html` from it. The `pages` workflow builds the app and publishes `dist/` on every push to `main`. One-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Do not use "Deploy from a branch".
+
 ## Code map
 
 | Path | What |

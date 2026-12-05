@@ -255,7 +255,7 @@ function renderToday() {
 /* ---------- Find ---------- */
 function renderFind() {
   const pr = app.state.profile;
-  let h = '<div class="card"><fieldset><legend>' + esc(t('where.title')) + '</legend><div class="choices">' +
+  let h = '<div class="card filtercard"><fieldset><legend>' + esc(t('where.title')) + '</legend><div class="choices">' +
     radio('country', 'US', pr.country, t('country.US')) + radio('country', 'CA', pr.country, t('country.CA')) + '</div></fieldset>';
   if (pr.country) {
     const regs = app.index.bundle ? [...app.index.regions.values()] : [];
@@ -264,7 +264,7 @@ function renderFind() {
       regs.map((r) => '<option value="' + esc(r.code) + '"' + (r.code === pr.region ? ' selected' : '') + '>' + esc(pick(r.name)) + '</option>').join('') + '</select></label>';
   }
   h += '</div>';
-  h += '<div class="card"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
+  h += '<div class="card filtercard"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
     ['both', 'sud', 'mh', 'any'].map((v) => radio('need', v, pr.need, t('need.' + v))).join('') + '</div>' +
     (pr.need === 'both' ? '<p class="hint">' + esc(t('need.bothHint')) + '</p>' : '') + '</fieldset>';
   h += '<fieldset><legend>' + esc(t('aud.title')) + '</legend><div class="choices">' +
