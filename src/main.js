@@ -9,6 +9,13 @@ import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone } from './today.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
+// Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
+const EXIT_URL = 'https://www.wikipedia.org/';
+function quickExit() {
+  try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
+  location.replace(EXIT_URL);
+}
+
 const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
 const PROTO_KEY = 'mn-wtt-v1';
 
@@ -173,7 +180,14 @@ function radio(name, value, current, label) {
 function taskTitle(tk) {
   const name = tk.myProgramId ? programName(tk.myProgramId) : '';
   if (tk.kind === 'callback' || tk.kind === 'checkin' || tk.kind === 'refcheck') return t('task.' + tk.kind, { name });
+  if (tk.kind === 'appt') return t('appt.title.' + (tk.apptKind || 'other'), { name });
   return tk.title || name || t('ics.reminder');
+}
+
+function timeLabel(hm) {
+  if (!hm) return '';
+  const [h, m] = hm.split(':').map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(getLang(), { hour: 'numeric', minute: '2-digit' });
 }
 
 function dueLabel(due, day) {
@@ -195,8 +209,13 @@ function taskCard(tk, day, primary) {
   const ph = firstPhone(p);
   let h = '<article class="card' + (primary ? ' next' : '') + '">';
   if (primary) h += '<h2>' + esc(t('today.next')) + '</h2>';
-  h += '<div class="head"><div><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + dueLabel(tk.due, day) +
-    (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div></div></div>';
+  h += '<div class="head"><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + dueLabel(tk.due, day) +
+    (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') +
+    (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div>' +
+    (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') +
+    (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
+    (tk.kind === 'appt' && tk.apptKind === 'intake' ? '<p class="note small"><a href="#steps">' + esc(t('appt.bringLink')) + '</a></p>' : '') +
+    '</div></div>';
   h += '<div class="row">';
   if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
   h += '<button class="btn ghost" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('today.done')) + '</button>';
@@ -333,7 +352,8 @@ function renderMine() {
     const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done).sort((a, b) => (a.due < b.due ? -1 : 1));
     h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
     if (tasks.length) {
-      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
+      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) +
+        (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + (tk.place ? ' · ' + esc(tk.place) : '') + '</div></div><div class="row">' +
         '<button class="btn ghost" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('today.done')) + '</button>' +
         '<button class="btn ghost" data-act="ics" data-id="' + tk.id + '" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
         '<button class="linkbtn" data-act="taskdel" data-id="' + tk.id + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
@@ -341,6 +361,14 @@ function renderMine() {
     h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
       '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
       '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
+    h += '<details' + (mp.status === 'intake' && !tasks.some((tk) => tk.kind === 'appt') ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
+      '<label class="f">' + esc(t('appt.kind')) + '<select data-appt="kind" data-id="' + esc(id) + '">' +
+      ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '">' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
+      '<label class="f">' + esc(t('appt.date')) + '<input type="date" data-appt="date" data-id="' + esc(id) + '" min="' + day + '"></label>' +
+      '<label class="f">' + esc(t('appt.time')) + '<input type="time" data-appt="time" data-id="' + esc(id) + '"></label>' +
+      '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" autocomplete="off"></label></div>' +
+      '<label class="f">' + esc(t('appt.note')) + '<input type="text" data-appt="note" data-id="' + esc(id) + '" autocomplete="off" placeholder="' + esc(t('appt.notePh')) + '"></label>' +
+      '<div class="row"><button class="btn" data-act="addappt" data-id="' + esc(id) + '">' + esc(t('appt.save')) + '</button></div></details>';
     // Fields
     h += '<div class="two">';
     h += '<label class="f">' + esc(t('mine.status')) + '<select data-f="status" data-id="' + esc(id) + '">' +
@@ -376,8 +404,23 @@ function renderSteps() {
         '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button></li>';
     });
     h += '</ul></div>';
+    if (st.id === 'ready') h += papersHtml();
   });
   $('v-steps').innerHTML = h;
+}
+
+function papersHtml() {
+  const ps = app.state.papers || [];
+  let h = '<div class="card" id="papers"><h3>' + esc(t('paper.title')) + '</h3><p class="note muted">' + esc(t('paper.lead')) + '</p><ul class="checks papers">';
+  ps.forEach((p) => {
+    const label = p.label || t('paper.' + p.id);
+    h += '<li><span>' + esc(label) + '</span><select data-paper="have" data-id="' + esc(p.id) + '" aria-label="' + esc(label) + '">' +
+      ['no', 'requested', 'yes'].map((v) => '<option value="' + v + '"' + (p.have === v ? ' selected' : '') + '>' + esc(t('paper.have.' + v)) + '</option>').join('') + '</select>' +
+      '<input type="text" data-paper="where" data-id="' + esc(p.id) + '" value="' + esc(p.where || '') + '" placeholder="' + esc(t('paper.wherePh')) + '" aria-label="' + esc(t('paper.where')) + ': ' + esc(label) + '" autocomplete="off"></li>';
+  });
+  h += '</ul><div class="two"><label class="f">' + esc(t('paper.addLabel')) + '<input type="text" id="paper-new" autocomplete="off"></label></div>' +
+    '<div class="row"><button class="btn ghost" data-act="addpaper">' + esc(t('paper.add')) + '</button></div></div>';
+  return h;
 }
 
 /* ---------- Crisis ---------- */
@@ -455,7 +498,8 @@ function icsFor(tasks) {
       const initial = name ? name.trim()[0].toUpperCase() + '.' : '';
       title = (tk.kind === 'other' ? t('ics.reminder') : t('ics.discreet')) + (initial ? ': ' + initial : '');
     } else title = taskTitle(tk);
-    return { uid: tk.id, date: tk.due, title };
+    if (pr.discreet && tk.kind === 'appt') title = t('ics.appt') + title.slice(title.indexOf(':') > -1 ? title.indexOf(':') : title.length);
+    return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: pr.discreet ? '' : tk.place || '' };
   });
   downloadIcs(buildIcs(events));
 }
@@ -498,6 +542,17 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'taskdone') { const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
   else if (act === 'snooze') { const u = snapshot(); S.snoozeTask(st, id); save(); render(); toast(t('today.movedTomorrow'), u); }
   else if (act === 'taskdel') { const u = snapshot(); st.tasks = st.tasks.filter((x) => x.id !== id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'addappt') {
+    const q = (f) => document.querySelector('[data-appt="' + f + '"][data-id="' + CSS.escape(id) + '"]');
+    if (!q('date').value) { q('date').focus(); return; }
+    S.addAppointment(st, { myProgramId: id, apptKind: q('kind').value, due: q('date').value, time: q('time').value, place: q('place').value.trim(), note: q('note').value.trim() });
+    if (q('kind').value === 'intake' && st.myPrograms[id].status !== 'in') st.myPrograms[id].status = 'intake';
+    save(false); renderMine();
+  } else if (act === 'addpaper') {
+    const el = $('paper-new');
+    if (!el.value.trim()) { el.focus(); return; }
+    S.addPaper(st, el.value.trim()); save(); renderSteps();
+  }
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
@@ -537,6 +592,10 @@ document.addEventListener('input', (ev) => {
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
     return;
   }
+  if (el.getAttribute && el.getAttribute('data-paper') === 'where') {
+    const pp = app.state.papers.find((x) => x.id === el.getAttribute('data-id')); if (pp) { pp.where = el.value; save(); }
+    return;
+  }
   const f = el.getAttribute && el.getAttribute('data-f');
   if (f && el.tagName !== 'SELECT') { app.state.myPrograms[el.getAttribute('data-id')][f] = el.value; save(); }
 });
@@ -555,6 +614,10 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
+  if (el.getAttribute('data-paper') === 'have') {
+    const pp = app.state.papers.find((x) => x.id === el.getAttribute('data-id')); if (pp) { pp.have = el.value; save(false); }
+    return;
+  }
   if (el.getAttribute('data-step')) {
     const s = el.getAttribute('data-step');
     if (el.checked) app.state.steps[s] = 'done'; else delete app.state.steps[s];
@@ -582,6 +645,30 @@ document.addEventListener('change', async (ev) => {
 });
 
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+// In-app links replace the history entry instead of adding one, so after Quick exit
+// the Back button does not step back through this app's screens.
+document.addEventListener('click', (ev) => {
+  if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  const a = ev.target.closest('a[href^="#"]');
+  if (!a) return;
+  const v = a.getAttribute('href').slice(1);
+  if (!VIEWS.includes(v)) return;
+  ev.preventDefault();
+  history.replaceState(null, '', '#' + v);
+  route(); window.scrollTo(0, 0);
+  const m = $('app'); if (m) m.focus({ preventScroll: true });
+}, true);
+
+$('exit').addEventListener('click', quickExit);
+// Press Escape twice quickly to leave.
+let lastEsc = 0;
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape') return;
+  const now = Date.now();
+  if (now - lastEsc < 800) quickExit();
+  lastEsc = now;
+});
 
 /* ---------- start ---------- */
 async function start() {

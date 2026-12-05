@@ -13,8 +13,13 @@ export function emptyState() {
     calls: [],
     tasks: [],
     steps: {},
+    papers: defaultPapers(),
   };
 }
+
+// Paperwork intake usually asks for. Ids are stable; labels are in i18n under paper.<id>.
+export const PAPER_IDS = ['id', 'coverage', 'meds', 'assessment', 'referral', 'prescriptions'];
+export function defaultPapers() { return PAPER_IDS.map((id) => ({ id, have: 'no', where: '' })); }
 
 export function normalize(p) {
   const s = emptyState();
@@ -24,6 +29,11 @@ export function normalize(p) {
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];
   s.steps = p.steps && typeof p.steps === 'object' ? p.steps : {};
+  if (Array.isArray(p.papers)) {
+    const have = new Map(p.papers.map((x) => [x.id, x]));
+    s.papers = defaultPapers().map((d) => ({ ...d, ...(have.get(d.id) || {}) }))
+      .concat(p.papers.filter((x) => !PAPER_IDS.includes(x.id)));
+  }
   return s;
 }
 
@@ -139,4 +149,15 @@ export function snoozeTask(state, taskId, on = today()) {
   if (!tk) return;
   if (!tk.snoozedFrom) tk.snoozedFrom = tk.due;
   tk.due = addDays(on, 1);
+}
+
+/** Add an appointment (assessment, intake or other). Stored as a task so Today and calendar export treat it the same way. */
+export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }) {
+  return addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
+}
+
+export function addPaper(state, label) {
+  const p = { id: uid('p'), label, have: 'no', where: '' };
+  state.papers.push(p);
+  return p;
 }
