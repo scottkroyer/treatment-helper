@@ -234,7 +234,7 @@ function taskCard(tk, day, primary) {
     '</div></div>';
   h += '<div class="row">';
   if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
-  h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
+  if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
   h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
   h += '</div></article>';
@@ -398,7 +398,7 @@ function renderMine() {
     h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
       '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
       '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
-    h += '<details' + (mp.status === 'intake' && !appts.length ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
+    h += '<details' + (mp.status === 'intake' && !appts.some((tk) => tk.due >= day) ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
       '<label class="f">' + esc(t('appt.kind')) + '<select data-appt="kind" data-id="' + esc(id) + '">' +
       ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '">' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
       '<label class="f">' + esc(t('appt.date')) + '<input type="date" data-appt="date" data-id="' + esc(id) + '" min="' + day + '"></label>' +
@@ -698,8 +698,10 @@ window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); })
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   renderSum(); updateBadge();
-  if (app.view === 'today') renderToday();
+  if (app.view === 'today' || app.view === 'mylist') render();
 });
+// Keep "Next appointment" current while the page stays open.
+setInterval(() => { if (document.visibilityState === 'visible') renderSum(); }, 60000);
 
 // In-app links replace the history entry instead of adding one, so after Quick exit
 // the Back button does not step back through this app's screens.
