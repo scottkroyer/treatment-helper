@@ -1,0 +1,57 @@
+# Treatment Help
+
+A mobile-first web app for finding substance use and mental health programs in every US state and Canadian province and territory, especially programs that treat both together. It also guides and tracks the process (calls, follow-ups, waitlist check-ins, steps to intake) for people who need help remembering what comes next.
+
+It grew out of the [MN Women's Treatment Tracker](https://github.com/scottkroyer/mn-womens-tx-planner) prototype, which stays unchanged.
+
+## Privacy rule
+
+Everything a person enters stays on their device, in IndexedDB (localStorage as a fallback). No accounts, no sync, no analytics, no cookies, no third-party fonts or scripts. The production build sets a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`), so the page cannot contact any other site. Reminders are `.ics` files built on the device and handed to the phone's own calendar, with discreet titles by default.
+
+## What it does
+
+- **Today:** one "Do this next" card (overdue tasks, then today's tasks, then the next open step), then anything else due and the next 7 days. "I did it", "Not today", and "Add to calendar" on each, with undo.
+- **Find programs:** country, state or province, need (both / substance use / mental health / everything), audience radio (Anyone / Women only / Men only / LGBTQ) plus a Youth checkbox that combines with any choice, and search. Links to official locators.
+- **My list:** log each call with one tap per outcome; the app proposes a follow-up date (waitlist check-ins repeat). Status, contact, quoted wait, check-in rule, notes, questions to ask, call history.
+- **Steps:** eight stages from "where you are" to "after the program", with US and Canada wording where it differs.
+- **Crisis help:** always one tap away. National lines, lines for the chosen audience, and local lines for the chosen region. 911 and 988 are built in as a fallback if the dataset cannot load.
+- **Settings:** backup to a file and restore, import from the Minnesota prototype (its backup text or its saved data on the same site), erase everything.
+- **Languages:** English, French, Spanish, Simplified Chinese. All non-English text is machine-drafted and needs native-speaker review.
+
+## Dataset
+
+Programs and crisis lines are not in the code. The app reads `data/manifest.json` and then one bundle per country (`data/US.json`, `data/CA.json`) at run time, from the same site. A new bundle is used only if its sha256 matches the manifest and its schema major version is known; otherwise the app keeps the last good copy it saved on the device. That lets a scheduled job replace the data without rebuilding the app.
+
+The schema, import tools and the refresh job are maintained separately (see the dataset design). `npm run validate:data` checks the files in `public/data/` against the manifest before every build.
+
+Saved items reference programs by id only. When a record's id changes, the dataset lists the old id in `aliases`, and the app moves saved notes to the new id.
+
+## Develop
+
+```sh
+npm install
+npm run dev      # local dev server
+npm test         # unit tests (node:test, no extra dependencies)
+npm run build    # checks data, builds to dist/, writes the offline service worker
+npm run preview  # serve dist/
+```
+
+`dist/` is plain static files with relative paths, so it works under a GitHub Pages subpath. Serve over HTTPS for the service worker and hash checks.
+
+## Code map
+
+| Path | What |
+|---|---|
+| `src/main.js` | App controller and views |
+| `src/data/load.js` | The only module that knows where the dataset lives; hash and version checks |
+| `src/data/filter.js` | Need, audience, youth and region filters; crisis line grouping |
+| `src/store/` | On-device storage and the tracking model (programs, calls, tasks, steps), prototype import |
+| `src/today.js` | Chooses what Today shows |
+| `src/ics.js` | Calendar files |
+| `src/content/guide.js` | Stages, steps, questions, statuses, call outcomes (text is in `src/i18n/`) |
+| `src/i18n/` | One file per language; `key.US` / `key.CA` override a key for one country |
+| `sw/sw.js` | Service worker template; the build fills in the file list |
+
+## What this is not
+
+An organizer. It does not give medical advice, make referrals, or endorse programs. In immediate danger, call 911. For a mental health or substance use crisis, call or text 988 (US and Canada).

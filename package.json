@@ -1,0 +1,17 @@
+{
+  "name": "treatment-helper",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mobile-first directory and on-device planner for substance use and mental health treatment, US and Canada.",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate:data && vite build",
+    "preview": "vite preview",
+    "validate:data": "node scripts/check-data.mjs public/data",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

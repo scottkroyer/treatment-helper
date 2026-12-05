@@ -1,0 +1,48 @@
+// Picks what the Today screen shows. Pure: takes state and a date, returns plain data.
+import { STAGES } from './content/guide.js';
+import { addDays } from './util.js';
+
+export function stepDone(state, stepId) {
+  if (stepId === 'region') return !!state.profile.region || state.steps.region === 'done';
+  return state.steps[stepId] === 'done' || state.steps[stepId] === 'skipped';
+}
+
+export function firstOpenStep(state) {
+  for (const st of STAGES) for (const s of st.steps) if (!stepDone(state, s)) return { stage: st.id, step: s };
+  return null;
+}
+
+export function openTasks(state) {
+  return state.tasks.filter((tk) => !tk.done && (!tk.myProgramId || state.myPrograms[tk.myProgramId]));
+}
+
+/**
+ * Order: overdue tasks, then today's tasks, then the first open step.
+ * Returns {next, also, upcoming, dueCount}. next.type is 'task' | 'step' | 'start' | null.
+ */
+export function plan(state, day) {
+  const open = openTasks(state).slice().sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+  const overdue = open.filter((tk) => tk.due < day);
+  const dueToday = open.filter((tk) => tk.due === day);
+  const week = addDays(day, 7);
+  const upcoming = open.filter((tk) => tk.due > day && tk.due <= week);
+  const now = overdue.concat(dueToday);
+  let next = null;
+  if (now.length) next = { type: 'task', task: now[0] };
+  else if (!state.profile.region && !Object.keys(state.myPrograms).length) next = { type: 'start' };
+  else {
+    const s = firstOpenStep(state);
+    if (s) next = { type: 'step', ...s };
+  }
+  return { next, also: now.slice(1), upcoming, dueCount: now.length };
+}
+
+export function summary(state, day) {
+  const ids = Object.keys(state.myPrograms);
+  return {
+    onList: ids.length,
+    waitlisted: ids.filter((id) => state.myPrograms[id].status === 'wait').length,
+    intake: ids.filter((id) => state.myPrograms[id].status === 'intake').length,
+    due: plan(state, day).dueCount,
+  };
+}
