@@ -124,15 +124,16 @@ body:not([data-view="today"]) .exit-hint{display:none}
 
 /* Header row, prototype-style buttons */
 .toprow{margin-top:10px}
-.small-btn{padding:6px 12px;min-height:40px;font-size:.95rem}
-.exit-btn{border-color:var(--ink);color:var(--ink)}
-.lang{width:auto!important;min-height:40px;padding:6px 8px}
+.small-btn{padding:6px 12px;font-size:.95rem}
+.btn.exit-btn{border-color:var(--ink);color:var(--ink)}
+.btn.danger.small-btn{background:var(--bad);color:#fff}
+.lang{width:auto!important;min-height:44px;padding:6px 8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Filters: compact, like the prototype's filter row */
 #v-find .filtercard{background:none;border:0;padding:0;margin:0 0 6px}
 #v-find .filtercard+.filtercard{margin-top:0}
 #v-find legend{font-weight:400;font-size:.85rem;color:var(--muted);margin-bottom:4px}
 #v-find fieldset{margin:0 0 10px}
-#v-find .choices label{padding:4px 10px;min-height:36px;font-size:.92rem}
+#v-find .choices label{padding:4px 10px;min-height:44px;font-size:.92rem}
 #v-find label.f{margin-top:0}
 .grp .muted{font-family:var(--body);font-size:.9rem;font-weight:400}
