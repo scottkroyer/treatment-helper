@@ -14,6 +14,13 @@
    "url": "https://www.saskatchewan.ca/residents/health/accessing-health-care-services/mental-health-and-addictions-support-services/alcohol-and-drug-support/alcohol-and-drug-services",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -151,6 +158,502 @@
    "status": "active",
    "note": {
     "en": "Involuntary detox and stabilization for youth 12 to 17. No direct line published; call 811 HealthLine."
+   }
+  },
+  {
+   "id": "cur:sk-armand-bekkattla-treatment-centre-clearwater-river",
+   "name": "Armand Bekkattla Treatment Centre",
+   "region": "CA-SK",
+   "locality": "Clearwater River",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13068222033",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:sk-athabasca-health-authority-athabasca-basin-black-lake",
+   "name": "Athabasca Health Authority (Athabasca Basin)",
+   "region": "CA-SK",
+   "locality": "Black Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13064392200",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12+; out-patient."
+   }
+  },
+  {
+   "id": "cur:sk-battle-river-treaty-6-health-centre-north-battleford",
+   "name": "Battle River Treaty 6 Health Centre",
+   "region": "CA-SK",
+   "locality": "North Battleford",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13069372044",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12+; out-patient."
+   }
+  },
+  {
+   "id": "cur:sk-cree-nation-miyoyawin-centre-treatment-haven-canwood",
+   "name": "Cree Nation Miyoyawin Centre (Treatment Haven)",
+   "region": "CA-SK",
+   "locality": "Canwood",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13064682072",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:sk-ekweskeet-detox-healing-lodge-onion-lake",
+   "name": "Ekweskeet Detox & Healing Lodge",
+   "region": "CA-SK",
+   "locality": "Onion Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13063442094",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:sk-leading-thunderbird-lodge-fort-quappelle",
+   "name": "Leading Thunderbird Lodge",
+   "region": "CA-SK",
+   "locality": "Fort Qu'Appelle",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13063325659",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "ageMax": 24,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Men; ages 12 to 24; in-patient."
+   }
+  },
+  {
+   "id": "cur:sk-mistahey-musqua-treatment-centre-meadow-lake",
+   "name": "Mistahey Musqua Treatment Centre",
+   "region": "CA-SK",
+   "locality": "Meadow Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13068372184",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:sk-saulteaux-healing-and-wellness-treatment-centre-kamsack",
+   "name": "Saulteaux Healing and Wellness Treatment Centre",
+   "region": "CA-SK",
+   "locality": "Kamsack",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13065424110",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:sk-white-buffalo-treatment-centre-prince-albert",
+   "name": "White Buffalo Treatment Centre",
+   "region": "CA-SK",
+   "locality": "Prince Albert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13067645250",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "ageMax": 24,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Transgender, Non-Binary; ages 12 to 24; in-patient, out-patient. Does not admit men; also serves transgender and non-binary people."
+   }
+  },
+  {
+   "id": "cur:sk-yuasni-tipi-family-treatment-centre-prince-albert",
+   "name": "Yuasni Tipi Family Treatment Centre",
+   "region": "CA-SK",
+   "locality": "Prince Albert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13069537270",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12+; in-patient."
    }
   }
  ],

@@ -14,6 +14,13 @@
    "url": "https://www2.gov.bc.ca/gov/content/governments/about-the-bc-government/mental-health-and-addictions-strategy/youth-substance-use-beds",
    "license": "Government of BC (reference)",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nwt-hss-facility",
+   "name": "NWT Health and Social Services: Facility-based addictions treatment",
+   "url": "https://www.hss.gov.nt.ca/en/services/addictions/nwt-facility-based-treatment-options-addictions",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -1203,6 +1210,53 @@
    "status": "active",
    "note": {
     "en": "Listed as female. Inhalant program for youth and families. Access: Through First Nations Health Authority Mental Health and Wellness Supports. No cost to youth and families. No direct line published; 8-1-1 HealthLink BC can direct you."
+   }
+  },
+  {
+   "id": "cur:bc-cedars-recovery-cobble-hill",
+   "name": "Cedars Recovery",
+   "region": "CA-BC",
+   "locality": "Cobble Hill",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18667162006",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "affirming",
+    "youth": "adults_only",
+    "ageMin": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nwt-hss-facility"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "From the NWT Health and Social Services list of contracted facilities."
+   },
+   "status": "active",
+   "website": "https://cedarsrecovery.com",
+   "note": {
+    "en": "Co-ed residential addiction treatment for adults 19+, with living arrangements for LGBTQ2S+ clients. Also used by the NWT for out-of-territory treatment."
    }
   }
  ],

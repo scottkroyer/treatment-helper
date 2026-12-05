@@ -14,6 +14,13 @@
    "url": "https://mha.easternhealth.ca/children-and-youth/treatment-centres-for-children-and-youth/",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -110,6 +117,55 @@
    "status": "active",
    "note": {
     "en": "Youth mental health treatment centre, ages 12 to 18. Direct phone not yet found."
+   }
+  },
+  {
+   "id": "cur:nl-charles-j-andrew-healing-centre-sheshatshiu",
+   "name": "Charles J Andrew Healing Centre",
+   "region": "CA-NL",
+   "locality": "Sheshatshiu",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17094978995",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12+; in-patient."
    }
   }
  ],

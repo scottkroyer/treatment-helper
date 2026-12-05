@@ -1,0 +1,156 @@
+{
+ "overlayFor": "CA-YT",
+ "sources": [
+  {
+   "id": "yt-sarah-steele",
+   "name": "Government of Yukon: Mental Wellness and Substance Use (Sarah Steele Building)",
+   "url": "https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:yt-withdrawal-management-services-sarah-steele-buildi-whitehorse",
+   "name": "Withdrawal Management Services (Sarah Steele Building)",
+   "region": "CA-YT",
+   "locality": "Whitehorse",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18676678473",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "yt-sarah-steele"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Source lists this number for after hours and weekends."
+   },
+   "status": "active",
+   "orgName": "Government of Yukon, Mental Wellness and Substance Use Services",
+   "website": "https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building",
+   "note": {
+    "en": "Withdrawal management in Whitehorse. Number shown is for after hours and weekends."
+   }
+  },
+  {
+   "id": "cur:yt-integrated-and-intensive-services-live-in-treatmen-whitehorse",
+   "name": "Integrated and Intensive Services (live-in treatment)",
+   "region": "CA-YT",
+   "locality": "Whitehorse",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18674563838",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "yt-sarah-steele"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Government of Yukon, Mental Wellness and Substance Use Services",
+   "website": "https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building",
+   "note": {
+    "en": "Live-in substance use treatment open to all genders. Phone Mon-Fri 8:00-4:30."
+   }
+  },
+  {
+   "id": "cur:yt-adult-counselling-mental-wellness-and-substance-us-whitehorse",
+   "name": "Adult Counselling (Mental Wellness and Substance Use)",
+   "region": "CA-YT",
+   "locality": "Whitehorse",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18674563838",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "yt-sarah-steele"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Government of Yukon, Mental Wellness and Substance Use Services",
+   "website": "https://yukon.ca/en/health-and-wellness/mental-wellness/access-adult-counselling-services",
+   "note": {
+    "en": "Free adult counselling for mental wellness and substance use."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

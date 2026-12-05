@@ -1,0 +1,214 @@
+{
+ "overlayFor": "CA-PE",
+ "sources": [
+  {
+   "id": "pe-patf",
+   "name": "Health PEI: Provincial Addictions Treatment Facility",
+   "url": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:pe-inpatient-withdrawal-management-unit-mount-herbert",
+   "name": "Inpatient Withdrawal Management Unit",
+   "region": "CA-PE",
+   "locality": "Mount Herbert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18882998399",
+     "role": "intake"
+    },
+    {
+     "kind": "call",
+     "value": "+19023684048",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "pe-patf"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Youth are admitted only in emergencies (see note)."
+   },
+   "status": "active",
+   "orgName": "Health PEI",
+   "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
+   "note": {
+    "en": "28-bed withdrawal unit at the Provincial Addictions Treatment Facility, 2814 Route 215. Men and women; youth admitted in emergencies."
+   }
+  },
+  {
+   "id": "cur:pe-transition-unit-mount-herbert",
+   "name": "Transition Unit",
+   "region": "CA-PE",
+   "locality": "Mount Herbert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19023684765",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_short"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "pe-patf"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Health PEI",
+   "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
+   "note": {
+    "en": "Transition unit at the Provincial Addictions Treatment Facility, following withdrawal management."
+   }
+  },
+  {
+   "id": "cur:pe-community-addiction-services-province-wide",
+   "name": "Community Addiction Services",
+   "region": "CA-PE",
+   "locality": "Province-wide",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19023684120",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient",
+    "assessment"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "pe-patf"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Health PEI",
+   "website": "https://www.princeedwardisland.ca/en/information/health-pei/community-addiction-services",
+   "note": {
+    "en": "Community-based addiction counselling and assessment."
+   }
+  },
+  {
+   "id": "cur:pe-strength-program-youth-and-family-addiction-servic-mount-herbert",
+   "name": "Strength Program (Youth and Family Addiction Services)",
+   "region": "CA-PE",
+   "locality": "Mount Herbert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19023686130",
+     "role": "main",
+     "label": {
+      "en": "Health PEI general line"
+     }
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "pe-patf"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Source gives no direct number; using the Health PEI general line. Age range not stated."
+   },
+   "status": "active",
+   "orgName": "Health PEI",
+   "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
+   "note": {
+    "en": "16-week residential and day treatment for youth with substance use and mental health concerns."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}
