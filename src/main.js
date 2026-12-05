@@ -190,6 +190,11 @@ function timeLabel(hm) {
   return new Date(2000, 0, 1, h, m).toLocaleTimeString(getLang(), { hour: 'numeric', minute: '2-digit' });
 }
 
+function apptDateLabel(due, day) {
+  if (due === day) return '<span class="due">' + esc(t('common.today')) + '</span>';
+  return '<span>' + esc(new Date(due + 'T12:00').toLocaleDateString(getLang(), { weekday: 'long', month: 'short', day: 'numeric' })) + '</span>';
+}
+
 function dueLabel(due, day) {
   if (due < day) return '<span class="due">' + esc(t('today.overdue', { date: niceDate(due, getLang()) })) + '</span>';
   if (due === day) return '<span class="muted">' + esc(t('today.dueToday')) + '</span>';
@@ -197,10 +202,20 @@ function dueLabel(due, day) {
 }
 
 /* ---------- header summary ---------- */
+function nextApptSum() {
+  const day = today();
+  const a = app.state.tasks.filter((tk) => tk.kind === 'appt' && !tk.done && tk.due >= day && (!tk.myProgramId || app.state.myPrograms[tk.myProgramId]))
+    .sort((x, y) => ((x.due + (x.time || '')) < (y.due + (y.time || '')) ? -1 : 1))[0];
+  if (!a) return '';
+  const when = (a.due === day ? t('common.today') : niceDate(a.due, getLang())) + (a.time ? ' ' + timeLabel(a.time) : '');
+  return '<a class="sum-appt" href="#today">' + esc(t('sum.nextAppt')) + ' <b>' + esc(when) + '</b></a>';
+}
+
 function renderSum() {
   const s = summary(app.state, today());
   $('sum').innerHTML = '<div><b>' + s.onList + '</b>' + esc(t('sum.onList')) + '</div><div><b>' + s.waitlisted + '</b>' + esc(t('sum.waitlisted')) +
-    '</div><div><b>' + s.intake + '</b>' + esc(t('sum.intake')) + '</div><div class="' + (s.due ? 'due' : '') + '"><b>' + s.due + '</b>' + esc(t('sum.due')) + '</div>';
+    '</div><div><b>' + s.intake + '</b>' + esc(t('sum.intake')) + '</div><div class="' + (s.due ? 'due' : '') + '"><b>' + s.due + '</b>' + esc(t('sum.due')) + '</div>' +
+    nextApptSum();
 }
 
 /* ---------- Today ---------- */
@@ -209,7 +224,7 @@ function taskCard(tk, day, primary) {
   const ph = firstPhone(p);
   let h = '<article class="card' + (primary ? ' next' : '') + '">';
   if (primary) h += '<h2>' + esc(t('today.next')) + '</h2>';
-  h += '<div class="head"><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + dueLabel(tk.due, day) +
+  h += '<div class="head"><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + (tk.kind === 'appt' ? apptDateLabel(tk.due, day) : dueLabel(tk.due, day)) +
     (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') +
     (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div>' +
     (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') +
@@ -223,6 +238,13 @@ function taskCard(tk, day, primary) {
   h += '<button class="btn ghost" data-act="ics" data-id="' + tk.id + '">' + esc(t('today.calendar')) + '</button>';
   h += '</div></article>';
   return h;
+}
+
+/** Appointments after today (today's are already in "Do this next" / "Also due"), soonest first. */
+function upcomingAppointments(day) {
+  return app.state.tasks
+    .filter((tk) => tk.kind === 'appt' && !tk.done && tk.due > day && (!tk.myProgramId || app.state.myPrograms[tk.myProgramId]))
+    .sort((a, b) => ((a.due + (a.time || '')) < (b.due + (b.time || '')) ? -1 : 1));
 }
 
 function renderToday() {
@@ -242,9 +264,14 @@ function renderToday() {
   if (pl.also.length) {
     h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
-  if (pl.upcoming.length) {
-    h += '<details><summary>' + esc(t('today.upcoming')) + ' <span class="muted">(' + pl.upcoming.length + ')</span></summary><div class="list">' +
-      pl.upcoming.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
+  const appts = upcomingAppointments(day);
+  if (appts.length) {
+    h += '<h2 class="grp">' + esc(t('appt.upcoming')) + '</h2><div class="list">' + appts.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  }
+  const later = pl.upcoming.filter((tk) => tk.kind !== 'appt');
+  if (later.length) {
+    h += '<details><summary>' + esc(t('today.upcoming')) + ' <span class="muted">(' + later.length + ')</span></summary><div class="list">' +
+      later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
   }
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
   if (anyOpen) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
@@ -337,6 +364,23 @@ function renderMine() {
       (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
     if (p) h += contactsHtml(p.contacts, { compact: true });
+    // Appointments, shown first because they are fixed times the person must not miss
+    const appts = app.state.tasks.filter((tk) => tk.myProgramId === id && tk.kind === 'appt' && !tk.done)
+      .sort((a, b) => ((a.due + (a.time || '')) < (b.due + (b.time || '')) ? -1 : 1));
+    if (appts.length) {
+      h += '<h3 class="grp">' + esc(t('appt.section')) + '</h3><div class="list">';
+      appts.forEach((tk) => {
+        const just = app.justSavedAppt === tk.id;
+        h += '<div class="card appt-card' + (just ? ' just' : '') + '" id="appt-' + tk.id + '"' + (just ? ' tabindex="-1"' : '') + '>' +
+          (just ? '<p class="saved-note" role="status"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t('appt.savedWhere', { date: niceDate(tk.due, getLang()) })) + '</p>' : '') +
+          '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
+          (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
+          '<div class="row"><button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + tk.id + '">' + esc(t('today.calendar')) + '</button>' +
+          (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
+          '<button class="linkbtn" data-act="taskdel" data-id="' + tk.id + '">' + esc(t('common.delete')) + '</button></div></div>';
+      });
+      h += '</div>';
+    }
     // Call logging
     h += '<div class="row"><button class="btn" data-act="logcall" data-id="' + esc(id) + '" aria-expanded="' + (app.outcomeOpen === id) + '">' + esc(t('mine.logCall')) + '</button></div>';
     if (app.outcomeOpen === id) {
@@ -349,7 +393,7 @@ function renderMine() {
         '<div class="row"><button class="btn" data-act="propok">' + esc(t('mine.followUpAdd')) + '</button><button class="btn ghost" data-act="propskip">' + esc(t('mine.followUpSkip')) + '</button></div></div>';
     }
     // Tasks
-    const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done).sort((a, b) => (a.due < b.due ? -1 : 1));
+    const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && tk.kind !== 'appt').sort((a, b) => (a.due < b.due ? -1 : 1));
     h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
     if (tasks.length) {
       h += '<ul class="tasks">' + tasks.map((tk) => '<li><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) +
@@ -361,14 +405,14 @@ function renderMine() {
     h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
       '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
       '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
-    h += '<details' + (mp.status === 'intake' && !tasks.some((tk) => tk.kind === 'appt') ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
+    h += '<details' + (mp.status === 'intake' && !appts.length ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
       '<label class="f">' + esc(t('appt.kind')) + '<select data-appt="kind" data-id="' + esc(id) + '">' +
       ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '">' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
       '<label class="f">' + esc(t('appt.date')) + '<input type="date" data-appt="date" data-id="' + esc(id) + '" min="' + day + '"></label>' +
       '<label class="f">' + esc(t('appt.time')) + '<input type="time" data-appt="time" data-id="' + esc(id) + '"></label>' +
       '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" autocomplete="off"></label></div>' +
       '<label class="f">' + esc(t('appt.note')) + '<input type="text" data-appt="note" data-id="' + esc(id) + '" autocomplete="off" placeholder="' + esc(t('appt.notePh')) + '"></label>' +
-      '<div class="row"><button class="btn" data-act="addappt" data-id="' + esc(id) + '">' + esc(t('appt.save')) + '</button></div></details>';
+      '<div class="row"><button class="btn" data-act="addappt" data-id="' + esc(id) + '">' + esc(t('appt.save')) + '</button><span class="due" data-appt-msg="' + esc(id) + '" role="status"></span></div></details>';
     // Fields
     h += '<div class="two">';
     h += '<label class="f">' + esc(t('mine.status')) + '<select data-f="status" data-id="' + esc(id) + '">' +
@@ -483,6 +527,7 @@ function render() {
 }
 
 function route() {
+  if (app.view && location.hash.replace('#', '') !== 'mylist') app.justSavedAppt = null;
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
   render();
@@ -544,10 +589,17 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'taskdel') { const u = snapshot(); st.tasks = st.tasks.filter((x) => x.id !== id); save(); render(); toast(t('common.delete'), u); }
   else if (act === 'addappt') {
     const q = (f) => document.querySelector('[data-appt="' + f + '"][data-id="' + CSS.escape(id) + '"]');
-    if (!q('date').value) { q('date').focus(); return; }
-    S.addAppointment(st, { myProgramId: id, apptKind: q('kind').value, due: q('date').value, time: q('time').value, place: q('place').value.trim(), note: q('note').value.trim() });
+    if (!q('date').value) {
+      const m = document.querySelector('[data-appt-msg="' + CSS.escape(id) + '"]'); if (m) m.textContent = t('appt.needDate');
+      q('date').focus(); return;
+    }
+    const tk = S.addAppointment(st, { myProgramId: id, apptKind: q('kind').value, due: q('date').value, time: q('time').value, place: q('place').value.trim(), note: q('note').value.trim() });
     if (q('kind').value === 'intake' && st.myPrograms[id].status !== 'in') st.myPrograms[id].status = 'intake';
-    save(false); renderMine();
+    app.justSavedAppt = tk.id;
+    save(); renderMine();
+    const card = $('appt-' + tk.id);
+    if (card) { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); }
+    toast(t('appt.savedTitle'));
   } else if (act === 'addpaper') {
     const el = $('paper-new');
     if (!el.value.trim()) { el.focus(); return; }

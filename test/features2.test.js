@@ -40,3 +40,14 @@ test('ics: timed appointment uses local time and a 1-hour alarm', () => {
   const late = buildIcs([{ uid: 'b', date: '2026-12-31', time: '23:30', title: 'x' }]);
   assert.match(late, /DTEND:20270101T003000/);
 });
+
+test('a future appointment is not hidden: plan() keeps it out of "due", app lists it separately', () => {
+  const st = S.emptyState();
+  st.profile.region = 'US-MN';
+  S.addProgram(st, 'x');
+  const a = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-20', time: '09:00' });
+  const p = plan(st, '2026-12-10');
+  assert.equal(p.dueCount, 0);
+  assert.ok(!p.upcoming.some((tk) => tk.id === a.id), 'more than 7 days out: not in the 7-day list');
+  assert.ok(st.tasks.some((tk) => tk.id === a.id && tk.kind === 'appt'), 'stored as an appointment for the Appointments sections');
+});
