@@ -103,6 +103,8 @@ function buildCountry(country) {
     }
   }
 
+  // sourceRecordId only matters for matching on refresh; the device never shows it, so keep it out of dist.
+  for (const [id, p] of programs) if ('sourceRecordId' in p) { const { sourceRecordId, ...rest } = p; programs.set(id, rest); }
   const list = [...programs.values()].sort((a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name));
   log.push(`${country}: ${imported} imported, ${list.length} programs total, ${tombstoned} tombstoned, ${crisis.crisisLines.length} crisis lines`);
   return {
