@@ -20,14 +20,20 @@ test('audience radio + youth checkbox', () => {
 });
 
 test('Minnesota women-only programs from the dataset', () => {
+  // Counts follow the dataset, so check invariants and the curated MN records rather than totals.
   const all = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'any', youth: false });
-  assert.equal(all.length, 20);
+  const curated = all.filter((p) => p.curated);
+  assert.equal(curated.length, 20, 'all 20 curated prototype programs are present');
+  assert.ok(all.every((p) => p.region === 'US-MN'));
   const women = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'women', youth: false });
-  assert.equal(women.length, 19, 'RADIAS audience is unknown in the dataset, so it is not shown as women-only');
-  assert.equal(filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'men', youth: false }).length, 0);
-  assert.equal(filterPrograms(US.programs, { region: 'US-WI', need: 'any', audience: 'any', youth: false }).length, 0);
+  assert.ok(women.every((p) => p.audience.gender === 'women_only'));
+  assert.equal(women.filter((p) => p.curated).length, 19);
+  assert.ok(!women.some((p) => p.id === 'cur:mn-radias'), 'RADIAS audience is unknown in the dataset, so it is not shown as women-only');
+  const men = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'men', youth: false });
+  assert.ok(men.every((p) => p.audience.gender === 'men_only'));
+  assert.ok(filterPrograms(US.programs, { region: 'US-WI', need: 'any', audience: 'any', youth: false }).every((p) => p.region === 'US-WI'));
   const both = filterPrograms(US.programs, { region: 'US-MN', need: 'both', audience: 'any', youth: false });
-  assert.ok(both.length > 0 && both.length <= 20);
+  assert.ok(both.length > 0 && both.length <= all.length);
   assert.ok(both.every((p) => p.care.coOccurring === 'yes' || (p.care.substanceUse && p.care.mentalHealth)));
   const q = filterPrograms(US.programs, { region: 'US-MN', need: 'any', audience: 'any', youth: false, q: 'rochester' });
   assert.ok(q.length >= 2 && q.every((p) => /rochester/i.test(p.locality + p.name)));

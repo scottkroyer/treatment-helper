@@ -13,7 +13,8 @@ const fake = (over = {}) => async (url) => { const f = over[url] || files[url]; 
 test('loads a bundle whose hash matches, then keeps it when a tampered one arrives', async () => {
   const good = await loadCountry('US', fake());
   assert.equal(good.stale, false);
-  assert.equal(good.bundle.programs.length, 20);
+  assert.equal(good.bundle.programs.length, JSON.parse(files['data/US.json']).programs.length);
+  assert.ok(good.bundle.programs.some((p) => p.id === 'cur:mn-wayside' || (p.aliases || []).includes('cur:mn-wayside')));
   const m = JSON.parse(files['data/manifest.json']);
   m.datasetVersion = '2099.01.01-1';
   const tampered = Buffer.from(files['data/US.json'].toString().replace('Wayside', 'Evil'));
