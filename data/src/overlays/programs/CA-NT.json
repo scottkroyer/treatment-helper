@@ -1,0 +1,64 @@
+{
+ "overlayFor": "CA-NT",
+ "sources": [
+  {
+   "id": "nwt-hss-facility",
+   "name": "NWT Health and Social Services: Facility-based addictions treatment",
+   "url": "https://www.hss.gov.nt.ca/en/services/addictions/nwt-facility-based-treatment-options-addictions",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:nt-residential-addictions-treatment-program",
+   "name": "NWT Residential Addictions Treatment Program (referral office)",
+   "region": "CA-NT",
+   "locality": "Yellowknife (territory-wide)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18677679061",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "case_management"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nwt-hss-facility"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "This is the territorial office that arranges funded out-of-territory treatment, not a treatment site. Email resaddictionstx@gov.nt.ca."
+   },
+   "status": "active",
+   "orgName": "NWT Department of Health and Social Services",
+   "website": "https://www.hss.gov.nt.ca/en/services/addictions/nwt-facility-based-treatment-options-addictions",
+   "note": {
+    "en": "The NWT has no in-territory treatment facility. Start with your local health centre or community counsellor, who completes the application with you. This office coordinates placement at contracted facilities (Aventa, Cedars, Fresh Start, Renascent, Sunrise, Thorpe)."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

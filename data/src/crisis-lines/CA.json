@@ -28,6 +28,48 @@
    "url": "https://novascotia.ca/dhw/addictions/important-numbers.asp",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "translifeline",
+   "name": "Trans Lifeline: Hotline",
+   "url": "https://translifeline.org/hotline/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "suicide-ca",
+   "name": "suicide.ca: 1 866 APPELLE 24/7 help line",
+   "url": "https://suicide.ca/en/lets-talk-about-suicide/learn-about-suicide/24-7-help-line",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "connexontario",
+   "name": "ConnexOntario",
+   "url": "https://www.connexontario.ca/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "bc-helpstartshere",
+   "name": "BC Help Starts Here: 310Mental Health Support",
+   "url": "https://helpstartshere.gov.bc.ca/resource/310-mental-health-support",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nt-helplines",
+   "name": "NWT Health and Social Services: Help lines",
+   "url": "https://www.hss.gov.nt.ca/en/services/mental-wellness-and-addictions-recovery/help-lines",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nu-helpline",
+   "name": "Nunavut Kamatsiaqtut Help Line",
+   "url": "https://nunavuthelpline.ca/helpline",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "crisisLines": [
@@ -335,19 +377,19 @@
     "en"
    ],
    "hours": {
-    "en": "Hours vary"
+    "en": "Mon-Fri 10 AM-6 PM Pacific (1-9 PM Eastern)"
    },
    "is24x7": false,
    "sourceIds": [
-    "afsp-lgbtq"
+    "translifeline"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "Seen on a third-party list on 2026-12-05. Confirm on the operator's own site."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
-   "priority": 60
+   "priority": 60,
+   "sourceUrl": "https://translifeline.org/hotline/"
   },
   {
    "id": "cl:ab-mhline",
@@ -685,6 +727,14 @@
     {
      "kind": "call",
      "value": "+18662773553"
+    },
+    {
+     "kind": "text",
+     "value": "535353"
+    },
+    {
+     "kind": "chat",
+     "value": "https://suicide.ca/"
     }
    ],
    "topics": [
@@ -704,15 +754,19 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "suicide-ca"
    ],
    "verification": {
-    "level": "unconfirmed",
+    "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "Seen in search results (suicide.ca); numeric form from memory. Check whether 9-8-8 has replaced it."
+    "note": "Languages not stated on the source; French and English kept from earlier entry (guess)."
    },
    "status": "active",
-   "priority": 44
+   "priority": 44,
+   "description": {
+    "en": "24/7 suicide prevention line for Quebec. Text and chat are for people in Quebec only. 9-8-8 also reaches it."
+   },
+   "sourceUrl": "https://suicide.ca/"
   },
   {
    "id": "cl:qc-teljeunes",
@@ -826,6 +880,11 @@
     {
      "kind": "call",
      "value": "+18665312600"
+    },
+    {
+     "kind": "text",
+     "value": "247247",
+     "keyword": "CONNEX"
     }
    ],
    "topics": [
@@ -847,15 +906,16 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "connexontario"
    ],
    "verification": {
-    "level": "unconfirmed",
+    "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "From memory; canada.ca lists no Ontario phone line."
+    "note": "Source says calls are supported in many languages."
    },
    "status": "active",
-   "priority": 45
+   "priority": 45,
+   "sourceUrl": "https://www.connexontario.ca/"
   },
   {
    "id": "cl:bc-310mental",
@@ -890,15 +950,16 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "bc-helpstartshere"
    ],
    "verification": {
-    "level": "unconfirmed",
+    "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "From memory; canada.ca lists no BC phone line. No area code needed."
+    "note": "Dial with no area code. Hours and languages not stated on the source; 24/7 kept from earlier entry (guess)."
    },
    "status": "active",
-   "priority": 45
+   "priority": 45,
+   "sourceUrl": "https://helpstartshere.gov.bc.ca/resource/310-mental-health-support"
   },
   {
    "id": "cl:ns-mha-crisis",
@@ -942,6 +1003,111 @@
    },
    "status": "active",
    "priority": 45
+  },
+  {
+   "id": "cl:nt-811",
+   "name": {
+    "en": "NWT 811 Helpline (mental health and addictions)"
+   },
+   "scope": {
+    "level": "region",
+    "regions": [
+     "CA-NT"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811"
+    },
+    {
+     "kind": "call",
+     "value": "+18442591793"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "substance_use",
+    "suicide"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "nt-helplines"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "priority": 50,
+   "description": {
+    "en": "Free, confidential support from a registered nurse for mental health and addiction concerns. Also offered in other official NWT languages."
+   },
+   "sourceUrl": "https://www.hss.gov.nt.ca/en/services/mental-wellness-and-addictions-recovery/help-lines"
+  },
+  {
+   "id": "cl:nu-kamatsiaqtut",
+   "name": {
+    "en": "Nunavut Kamatsiaqtut Help Line"
+   },
+   "scope": {
+    "level": "region",
+    "regions": [
+     "CA-NU"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18002653333"
+    },
+    {
+     "kind": "call",
+     "value": "+18679793333"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "suicide"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "nu-helpline"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "priority": 50,
+   "description": {
+    "en": "Anonymous, confidential listening line run by trained volunteers. Many volunteers also speak Inuktitut."
+   },
+   "sourceUrl": "https://nunavuthelpline.ca/helpline"
   }
  ]
 }
