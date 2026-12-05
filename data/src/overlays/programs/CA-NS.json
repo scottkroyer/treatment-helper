@@ -1,0 +1,288 @@
+{
+ "overlayFor": "CA-NS",
+ "sources": [
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "ns-iwm",
+   "name": "Nova Scotia Health MHA: Inpatient withdrawal management program",
+   "url": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:ns-eagles-nest-recovery-house-nadaca-indian-brook",
+   "name": "Eagle's Nest Recovery House (NADACA)",
+   "region": "CA-NS",
+   "locality": "Indian Brook",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19027582776",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:ns-mikmaw-lodge-treatment-centre-nadaca-eskasoni",
+   "name": "Mi'kmaw Lodge Treatment Centre (NADACA)",
+   "region": "CA-NS",
+   "locality": "Eskasoni",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19023792262",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:ns-inpatient-withdrawal-management-dartmouth-dartmouth",
+   "name": "Inpatient Withdrawal Management (Dartmouth)",
+   "region": "CA-NS",
+   "locality": "Dartmouth",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18559221122",
+     "role": "intake",
+     "label": {
+      "en": "MHA Intake"
+     }
+    },
+    {
+     "kind": "call",
+     "value": "+19024251095",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ns-iwm"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Nova Scotia Health",
+   "website": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
+   "note": {
+    "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake. Temporarily paused as of the source page; call MHA Intake first."
+   }
+  },
+  {
+   "id": "cur:ns-inpatient-withdrawal-management-sydney-sydney",
+   "name": "Inpatient Withdrawal Management (Sydney)",
+   "region": "CA-NS",
+   "locality": "Sydney",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18559221122",
+     "role": "intake",
+     "label": {
+      "en": "MHA Intake"
+     }
+    },
+    {
+     "kind": "call",
+     "value": "+19025632040",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ns-iwm"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Nova Scotia Health",
+   "website": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
+   "note": {
+    "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
+   }
+  },
+  {
+   "id": "cur:ns-inpatient-withdrawal-management-all-saints-springh-springhill",
+   "name": "Inpatient Withdrawal Management (All Saints Springhill Hospital)",
+   "region": "CA-NS",
+   "locality": "Springhill",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18559221122",
+     "role": "intake",
+     "label": {
+      "en": "MHA Intake"
+     }
+    },
+    {
+     "kind": "call",
+     "value": "+19025978647",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ns-iwm"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Nova Scotia Health",
+   "website": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
+   "note": {
+    "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

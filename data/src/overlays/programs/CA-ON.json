@@ -14,6 +14,20 @@
    "url": "https://torontocentralhealthline.ca/printService.aspx?id=159031",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nwt-hss-facility",
+   "name": "NWT Health and Social Services: Facility-based addictions treatment",
+   "url": "https://www.hss.gov.nt.ca/en/services/addictions/nwt-facility-based-treatment-options-addictions",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -116,6 +130,699 @@
    "website": "https://pineriverinstitute.com",
    "note": {
     "en": "Wilderness, residential, transition and aftercare phases for youth with addictive behaviours, often with co-occurring mental health issues. 59 funded beds. No referral needed."
+   }
+  },
+  {
+   "id": "cur:on-anishnabie-naadmaagi-gamig-blind-river",
+   "name": "Anishnabie Naadmaagi Gamig",
+   "region": "CA-ON",
+   "locality": "Blind River",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17053561681",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-anishnawbe-health-toronto-toronto",
+   "name": "Anishnawbe Health Toronto",
+   "region": "CA-ON",
+   "locality": "Toronto",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14163600486",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; out-patient."
+   }
+  },
+  {
+   "id": "cur:on-dilico-anishinabek-family-care-fort-william-first-nation",
+   "name": "Dilico Anishinabek Family Care",
+   "region": "CA-ON",
+   "locality": "Fort William First Nation",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18076237963",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-ka-na-chi-hih-healing-lodge-thunder-bay",
+   "name": "Ka-na-chi-hih Healing Lodge",
+   "region": "CA-ON",
+   "locality": "Thunder Bay",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18076304255",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 18,
+    "ageMax": 24,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18 to 24; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:on-migisi-alcohol-drug-treatment-centre-rat-portage-38a",
+   "name": "Migisi Alcohol & Drug Treatment Centre",
+   "region": "CA-ON",
+   "locality": "Rat Portage 38A",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18075485959",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-mino-ayaa-ta-win-healing-centre-fort-frances",
+   "name": "Mino Ayaa Ta Win Healing Centre",
+   "region": "CA-ON",
+   "locality": "Fort Frances",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18072747373",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:on-native-horizons-treatment-centre-hagersville",
+   "name": "Native Horizons Treatment Centre",
+   "region": "CA-ON",
+   "locality": "Hagersville",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19057685144",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-ngwaagan-gamig-recovery-centre-wikwemikong",
+   "name": "Ngwaagan Gamig Recovery Centre",
+   "region": "CA-ON",
+   "locality": "Wikwemikong",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17058592324",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:on-nimkee-nipigawagan-healing-centre-muncey",
+   "name": "Nimkee Nipigawagan Healing Centre",
+   "region": "CA-ON",
+   "locality": "Muncey",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15192642277",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 24,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12 to 24; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:on-wee-che-wayo-gamik-family-treatment-centre-muskrat-dam",
+   "name": "Wee Che Wayo Gamik Family Treatment Centre",
+   "region": "CA-ON",
+   "locality": "Muskrat Dam",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18074712554",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_and_adults",
+    "ageMin": 12,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-sagashtawao-healing-lodge-moosonee",
+   "name": "Sagashtawao Healing Lodge",
+   "region": "CA-ON",
+   "locality": "Moosonee",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17053363450",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:on-renascent-graham-munro-centre-for-women-toronto",
+   "name": "Renascent Graham Munro Centre for Women",
+   "region": "CA-ON",
+   "locality": "Toronto",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18662321212",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nwt-hss-facility"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "From the NWT Health and Social Services list of contracted facilities."
+   },
+   "status": "active",
+   "orgName": "Renascent",
+   "website": "https://renascent.ca",
+   "note": {
+    "en": "Residential addiction treatment for adults 18+, concurrent-capable. Also used by the NWT for out-of-territory treatment."
+   }
+  },
+  {
+   "id": "cur:on-renascent-paul-j-sullivan-centre-for-men-whitby",
+   "name": "Renascent Paul J. Sullivan Centre for Men",
+   "region": "CA-ON",
+   "locality": "Whitby",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18662321212",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nwt-hss-facility"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "From the NWT Health and Social Services list of contracted facilities."
+   },
+   "status": "active",
+   "orgName": "Renascent",
+   "website": "https://renascent.ca",
+   "note": {
+    "en": "Residential addiction treatment for adults 18+, concurrent-capable. Also used by the NWT for out-of-territory treatment."
+   }
+  },
+  {
+   "id": "cur:on-renascent-madison-avenue-centre-for-men-toronto",
+   "name": "Renascent Madison Avenue Centre for Men",
+   "region": "CA-ON",
+   "locality": "Toronto",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18662321212",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nwt-hss-facility"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "From the NWT Health and Social Services list of contracted facilities."
+   },
+   "status": "active",
+   "orgName": "Renascent",
+   "website": "https://renascent.ca",
+   "note": {
+    "en": "Residential addiction treatment for adults 18+, concurrent-capable. Also used by the NWT for out-of-territory treatment."
    }
   }
  ],

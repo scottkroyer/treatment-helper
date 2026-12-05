@@ -7,6 +7,20 @@
    "url": "https://portage.ca/en/quebec/english-adolescent-program/",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "qc-outaouais-dir",
+   "name": "CISSS de l'Outaouais: 2025 Outaouais Addiction Resources Directory",
+   "url": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -147,6 +161,695 @@
    "website": "https://portage.ca",
    "note": {
     "en": "General line for all Portage programs, including the mother and child centre and the adult and mental health programs."
+   }
+  },
+  {
+   "id": "cur:qc-centre-de-readaptation-wapan-la-tuque",
+   "name": "Centre de réadaptation Wapan",
+   "region": "CA-QC",
+   "locality": "La Tuque",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18195237641",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:qc-centre-miam-uapukun-maliotenam",
+   "name": "Centre Miam Uapukun",
+   "region": "CA-QC",
+   "locality": "Maliotenam",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14189272254",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:qc-centre-walgwan-gesgapegiag",
+   "name": "Centre Walgwan",
+   "region": "CA-QC",
+   "locality": "Gesgapegiag",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14187593006",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 17,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12 to 17; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:qc-mawiomi-treatment-services-gesgapegiag",
+   "name": "Mawiomi Treatment Services",
+   "region": "CA-QC",
+   "locality": "Gesgapegiag",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14188861036",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:qc-onento-kon-healing-lodge-kanesatake",
+   "name": "Onen'to:kon Healing Lodge",
+   "region": "CA-QC",
+   "locality": "Kanesatake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14504798353",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:qc-wanaki-centre-maniwaki",
+   "name": "Wanaki Centre",
+   "region": "CA-QC",
+   "locality": "Maniwaki",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18194497000",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   }
+  },
+  {
+   "id": "cur:qc-rsap-specialized-assessment-program-adults-gatineau",
+   "name": "RSAP Specialized Assessment Program (adults)",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197765584",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "assessment"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Specialized addiction assessment and referral. Also reachable via 811 option 2."
+   }
+  },
+  {
+   "id": "cur:qc-specialized-addiction-rehabilitation-outpatient-ad-gatineau",
+   "name": "Specialized Addiction Rehabilitation, outpatient (adults)",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197765584",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Outpatient group, individual or couple services at CLSCs across the region."
+   }
+  },
+  {
+   "id": "cur:qc-rive-intensive-outpatient-adults-gatineau",
+   "name": "RIVE Intensive Outpatient (adults)",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197765584",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "intensive_outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "8-week half-day intensive outpatient rehabilitation."
+   }
+  },
+  {
+   "id": "cur:qc-addiction-housing-services-adults-gatineau",
+   "name": "Addiction Housing Services (adults)",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197765584",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential_short"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Residential detoxification, rehabilitation and reintegration stays of 1 to 4 weeks."
+   }
+  },
+  {
+   "id": "cur:qc-clinique-parachute-gatineau",
+   "name": "Clinique Parachute",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197765584",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "opioid_treatment_program"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Outpatient withdrawal and opioid agonist therapy; naloxone kits. Also Maniwaki CLSC 819-449-2513 and Basse-Lièvre 819-986-6006."
+   }
+  },
+  {
+   "id": "cur:qc-le-parcours-youth-outpatient-gatineau",
+   "name": "Le Parcours youth outpatient",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197717761",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 17
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Outpatient individual, group, parent and family services for youth 12 to 17."
+   }
+  },
+  {
+   "id": "cur:qc-le-circuit-youth-intensive-outpatient-gatineau",
+   "name": "Le Circuit youth intensive outpatient",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18197717761",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "intensive_outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 25
+   },
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "CISSS de l'Outaouais",
+   "website": "https://cisss-outaouais.gouv.qc.ca/wp-content/uploads/2025/08/Repertoire-Ress-Dep-VF-JUIN-2025_EN.pdf",
+   "note": {
+    "en": "Intensive outpatient services for youth 12 to 17, and adults 18 to 25 in adult outpatient care."
+   }
+  },
+  {
+   "id": "cur:qc-domaine-perce-neige-gatineau",
+   "name": "Domaine Perce-Neige",
+   "region": "CA-QC",
+   "locality": "Gatineau",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18556363976",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "qc-outaouais-dir"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Local number in the directory looks mistyped; using the toll-free number only. Language assumed French (guess)."
+   },
+   "status": "active",
+   "note": {
+    "en": "Residential: short withdrawal support, 20-week therapy, 90-day reintegration. Men and women 18+."
    }
   }
  ],

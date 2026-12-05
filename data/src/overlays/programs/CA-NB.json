@@ -14,6 +14,13 @@
    "url": "https://www2.gnb.ca/content/gnb/en/departments/health/Addiction/RegionalAddictionServicesYouthTreatmentProgram.html",
    "license": "reference",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "isc-fni-centres",
+   "name": "Indigenous Services Canada: Substance use treatment centres for First Nations and Inuit",
+   "url": "https://www.sac-isc.gc.ca/eng/1576090254932/1576090371511",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "records": [
@@ -111,6 +118,153 @@
    "status": "active",
    "note": {
     "en": "Community-based treatment for youth 12 to 19, delivered by regional addiction services. Voluntary."
+   }
+  },
+  {
+   "id": "cur:nb-lone-eagle-healing-centre-elsipogtog",
+   "name": "Lone Eagle Healing Centre",
+   "region": "CA-NB",
+   "locality": "Elsipogtog",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15065238244",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:nb-rising-sun-treatment-centre-eel-ground",
+   "name": "Rising Sun Treatment Centre",
+   "region": "CA-NB",
+   "locality": "Eel Ground",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15066274626",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   }
+  },
+  {
+   "id": "cur:nb-wolastoqewiyik-healing-lodge-tobique-first-nation",
+   "name": "Wolastoqewiyik Healing Lodge",
+   "region": "CA-NB",
+   "locality": "Tobique First Nation",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15062735403",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "isc-fni-centres"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
+   },
+   "status": "active",
+   "note": {
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
    }
   }
  ],

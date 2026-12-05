@@ -33,5 +33,5 @@ dist/                               built bundles (committed)
 
 - No US programs beyond 20 Minnesota curated records; US youth programs need the SAMHSA import.
 - SAMHSA has no stable facility id; ids are name + street + ZIP, so a move or rename tombstones the old record.
-- No programs yet for NS, PE, YT, NT, NU; ON and QC are thin.
+- NT and NU have no in-territory treatment programs (NWT contracts out-of-territory facilities; Nunavut's Iqaluit recovery centre was still under construction). ON and QC are still thin outside Indigenous centres, Renascent and the Outaouais region. NS youth (IWK) not added: site could not be read.
 - 15 records are `unconfirmed` (run `npm run validate:dataset` to list them).

@@ -21,6 +21,13 @@
    "url": "https://afsp.org/lgbtq-crisis-and-support-resources",
    "license": "reference only",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "ns-dhw-numbers",
+   "name": "Nova Scotia: Addictions important numbers",
+   "url": "https://novascotia.ca/dhw/addictions/important-numbers.asp",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "crisisLines": [
@@ -889,6 +896,49 @@
     "level": "unconfirmed",
     "lastVerified": "2026-12-05",
     "note": "From memory; canada.ca lists no BC phone line. No area code needed."
+   },
+   "status": "active",
+   "priority": 45
+  },
+  {
+   "id": "cl:ns-mha-crisis",
+   "name": {
+    "en": "Nova Scotia Provincial Mental Health and Addictions Crisis Line"
+   },
+   "scope": {
+    "level": "region",
+    "regions": [
+     "CA-NS"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18884298167"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "substance_use"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "ns-dhw-numbers"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
    "priority": 45
