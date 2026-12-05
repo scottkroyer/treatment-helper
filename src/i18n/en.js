@@ -300,6 +300,8 @@ export default {
   'sum.nextAppt': "Next appointment:",
   'appt.went': "I went",
   'appt.past': "Was {date}. Did you go?",
+  'appt.pastDate': "That date has passed. Choose today or a later date.",
+  'appt.savedWhereToday': "It is listed here, and on Today near the top. Add it to your calendar to get a reminder.",
   'common.saved': 'Saved',
   'common.delete': 'Delete',
   'common.cancel': 'Cancel',

@@ -293,6 +293,8 @@ export default {
   'sum.nextAppt': "Próxima cita:",
   'appt.went': "Ya fui",
   'appt.past': "Era el {date}. ¿Fue?",
+  'appt.pastDate': "Esa fecha ya pasó. Elija hoy o una fecha posterior.",
+  'appt.savedWhereToday': "Aparece aquí y arriba en Hoy. Agréguela a su calendario para recibir un recordatorio.",
   'common.saved': 'Guardado',
   'common.delete': 'Borrar',
   'common.cancel': 'Cancelar',

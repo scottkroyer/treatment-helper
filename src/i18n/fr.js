@@ -293,6 +293,8 @@ export default {
   'sum.nextAppt': "Prochain rendez-vous :",
   'appt.went': "J’y suis allé",
   'appt.past': "Était le {date}. Y êtes-vous allé?",
+  'appt.pastDate': "Cette date est passée. Choisissez aujourd’hui ou plus tard.",
+  'appt.savedWhereToday': "Il figure ici, et en haut de la page Aujourd’hui. Ajoutez-le à votre calendrier pour avoir un rappel.",
   'common.saved': 'Enregistré',
   'common.delete': 'Supprimer',
   'common.cancel': 'Annuler',

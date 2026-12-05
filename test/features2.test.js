@@ -57,3 +57,12 @@ test('appointment lists: upcoming, per program (incl. missed), and next one by t
   S.removeProgram(st, 'y');
   assert.ok(!upcomingAppointments(st, '2026-12-10').some((t) => t.id === later.id), 'removed program drops its appointments');
 });
+
+test('untimed appointment does not hide a timed one on the same day', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  const untimed = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10' });
+  const timed = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10', time: '15:00' });
+  assert.equal(nextAppointment(st, '2026-12-10', '09:00').id, timed.id);
+  assert.equal(nextAppointment(st, '2026-12-10', '16:00').id, untimed.id);
+});

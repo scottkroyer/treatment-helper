@@ -49,7 +49,8 @@ export function summary(state, day) {
   };
 }
 
-const apptKey = (tk) => tk.due + ' ' + (tk.time || '');
+// Untimed appointments sort after timed ones on the same day.
+const apptKey = (tk) => tk.due + ' ' + (tk.time || '99:99');
 const live = (state) => (tk) => tk.kind === 'appt' && !tk.done && (!tk.myProgramId || state.myPrograms[tk.myProgramId]);
 
 /** Open appointments for one saved program, soonest first (past ones included, so they can be marked done). */
