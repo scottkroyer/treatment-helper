@@ -15,16 +15,12 @@
 <body>
 <a class="skip" href="#app" data-i18n="nav.today">Today</a>
 <header class="wrap top">
-  <div class="topbar">
-    <h1 data-i18n="app.title">Treatment Help</h1>
-    <div class="topacts">
-      <a class="crisis-btn" href="#crisis" data-i18n="app.crisisButton">Crisis help</a>
-      <button type="button" class="exit-btn" id="exit" data-i18n="exit.button">Leave quickly</button>
-    </div>
-  </div>
-  <div class="row lang-row">
-    <label for="lang" class="muted small" data-i18n="app.language">Language</label>
-    <select id="lang"></select>
+  <h1 data-i18n="app.title">Treatment Help</h1>
+  <div class="row toprow">
+    <a class="btn danger small-btn" href="#crisis" data-i18n="app.crisisButton">Crisis help</a>
+    <button type="button" class="btn ghost small-btn exit-btn" id="exit" data-i18n="exit.button">Leave quickly</button>
+    <label for="lang" class="sr" data-i18n="app.language">Language</label>
+    <select id="lang" class="lang"></select>
   </div>
   <p class="tagline" data-i18n="app.tagline"></p>
   <p class="priv" data-i18n="app.privacy"></p>

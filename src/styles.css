@@ -19,14 +19,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:6px 10px;z-index:9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header.top{padding:16px 16px 10px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.topbar h1{font-size:1.5rem}
-.crisis-btn{flex:none;background:var(--bad);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
-.lang-row{margin-top:8px}
-.lang-row select{width:auto;padding:4px 8px}
-.tagline{margin:8px 0 0;color:var(--muted);max-width:62ch}
-.priv{margin:10px 0 0;background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;font-size:.95rem}
+header.top{padding:20px 16px 12px}
+header.top h1{font-size:1.6rem}
+.tagline{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.priv{margin:10px 0 0;color:var(--ink);background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}
 .sum b{font-variant-numeric:tabular-nums;font-size:1.05rem;margin-right:4px}
@@ -118,8 +114,6 @@ body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 #v-steps .checks .linkbtn{margin-left:32px;padding:2px 0 8px}
 
 /* Quick exit */
-.topacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.exit-btn{flex:none;background:var(--card);color:var(--ink);border:2px solid var(--ink);font-weight:700;border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
 body:not([data-view="today"]) .exit-hint{display:none}
 .papers li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .papers li:last-child{border-bottom:0}
@@ -127,3 +121,20 @@ body:not([data-view="today"]) .exit-hint{display:none}
 .papers input{grid-column:1 / -1}
 .appt{border-left:4px solid var(--accent);padding-left:10px}
 .papers input[type=text]{width:100%;height:auto;margin:0;flex:auto}
+
+/* Header row, prototype-style buttons */
+.toprow{margin-top:10px}
+.small-btn{padding:6px 12px;font-size:.95rem}
+.btn.exit-btn{border:2px solid var(--ink);color:var(--ink);background:var(--card)}
+.btn.danger.small-btn{background:#a8322d;border-color:#a8322d;color:#fff} /* same dark red in light and dark mode: white text stays readable */
+.lang{width:auto!important;min-height:44px;padding:6px 8px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* Filters: compact, like the prototype's filter row */
+#v-find .filtercard{background:none;border:0;padding:0;margin:0 0 6px}
+#v-find .filtercard+.filtercard{margin-top:0}
+#v-find legend{font-weight:400;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+#v-find fieldset{margin:0 0 10px}
+#v-find .choices label{padding:4px 10px;min-height:44px;font-size:.92rem}
+#v-find .filtercard label.f{margin-top:0}
+#v-find .filtercard input,#v-find .filtercard select,#v-find input[type=search]{background:var(--card)}
+.grp .muted{font-family:var(--body);font-size:.9rem;font-weight:400}
