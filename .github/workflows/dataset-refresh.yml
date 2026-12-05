@@ -18,7 +18,7 @@ jobs:
       - name: Keep the published bundles for continuity checks
         run: cp -r public/data /tmp/prev-dist
       - name: Import public sources
-        # SAMHSA importer is a first draft: field mapping is unverified (see data/README.md).
+        # Fails if SAMHSA returns no rows at all. Needs repo setting: Actions may create pull requests.
         run: node data/tools/import-samhsa.mjs
       - name: Build
         run: node data/tools/build.mjs --previous /tmp/prev-dist
