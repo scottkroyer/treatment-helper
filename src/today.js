@@ -48,3 +48,22 @@ export function summary(state, day) {
     due: plan(state, day).dueCount,
   };
 }
+
+const apptKey = (tk) => tk.due + ' ' + (tk.time || '');
+const live = (state) => (tk) => tk.kind === 'appt' && !tk.done && (!tk.myProgramId || state.myPrograms[tk.myProgramId]);
+
+/** Open appointments for one saved program, soonest first (past ones included, so they can be marked done). */
+export function appointmentsFor(state, myProgramId) {
+  return state.tasks.filter((tk) => tk.myProgramId === myProgramId && live(state)(tk)).sort((a, b) => (apptKey(a) < apptKey(b) ? -1 : 1));
+}
+
+/** Appointments after today, soonest first (today's are shown by plan()). */
+export function upcomingAppointments(state, day) {
+  return state.tasks.filter((tk) => live(state)(tk) && tk.due > day).sort((a, b) => (apptKey(a) < apptKey(b) ? -1 : 1));
+}
+
+/** The next appointment that has not started yet. nowHm is 'HH:MM' local time. */
+export function nextAppointment(state, day, nowHm) {
+  return state.tasks.filter((tk) => live(state)(tk) && (tk.due > day || (tk.due === day && (!tk.time || tk.time >= nowHm))))
+    .sort((a, b) => (apptKey(a) < apptKey(b) ? -1 : 1))[0] || null;
+}

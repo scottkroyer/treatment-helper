@@ -6,7 +6,7 @@ import * as S from './store/state.js';
 import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
-import { plan, summary, stepDone } from './today.js';
+import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment } from './today.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
@@ -191,6 +191,7 @@ function timeLabel(hm) {
 }
 
 function apptDateLabel(due, day) {
+  if (due < day) return '<span class="due">' + esc(t('appt.past', { date: niceDate(due, getLang()) })) + '</span>';
   if (due === day) return '<span class="due">' + esc(t('common.today')) + '</span>';
   return '<span>' + esc(new Date(due + 'T12:00').toLocaleDateString(getLang(), { weekday: 'long', month: 'short', day: 'numeric' })) + '</span>';
 }
@@ -204,8 +205,8 @@ function dueLabel(due, day) {
 /* ---------- header summary ---------- */
 function nextApptSum() {
   const day = today();
-  const a = app.state.tasks.filter((tk) => tk.kind === 'appt' && !tk.done && tk.due >= day && (!tk.myProgramId || app.state.myPrograms[tk.myProgramId]))
-    .sort((x, y) => ((x.due + (x.time || '')) < (y.due + (y.time || '')) ? -1 : 1))[0];
+  const d = new Date();
+  const a = nextAppointment(app.state, day, String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
   if (!a) return '';
   const when = (a.due === day ? t('common.today') : niceDate(a.due, getLang())) + (a.time ? ' ' + timeLabel(a.time) : '');
   return '<a class="sum-appt" href="#today">' + esc(t('sum.nextAppt')) + ' <b>' + esc(when) + '</b></a>';
@@ -240,13 +241,6 @@ function taskCard(tk, day, primary) {
   return h;
 }
 
-/** Appointments after today (today's are already in "Do this next" / "Also due"), soonest first. */
-function upcomingAppointments(day) {
-  return app.state.tasks
-    .filter((tk) => tk.kind === 'appt' && !tk.done && tk.due > day && (!tk.myProgramId || app.state.myPrograms[tk.myProgramId]))
-    .sort((a, b) => ((a.due + (a.time || '')) < (b.due + (b.time || '')) ? -1 : 1));
-}
-
 function renderToday() {
   const day = today();
   const pl = plan(app.state, day);
@@ -264,7 +258,7 @@ function renderToday() {
   if (pl.also.length) {
     h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
-  const appts = upcomingAppointments(day);
+  const appts = upcomingAppointments(app.state, day);
   if (appts.length) {
     h += '<h2 class="grp">' + esc(t('appt.upcoming')) + '</h2><div class="list">' + appts.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
@@ -365,8 +359,7 @@ function renderMine() {
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
     if (p) h += contactsHtml(p.contacts, { compact: true });
     // Appointments, shown first because they are fixed times the person must not miss
-    const appts = app.state.tasks.filter((tk) => tk.myProgramId === id && tk.kind === 'appt' && !tk.done)
-      .sort((a, b) => ((a.due + (a.time || '')) < (b.due + (b.time || '')) ? -1 : 1));
+    const appts = appointmentsFor(app.state, id);
     if (appts.length) {
       h += '<h3 class="grp">' + esc(t('appt.section')) + '</h3><div class="list">';
       appts.forEach((tk) => {
@@ -375,7 +368,8 @@ function renderMine() {
           (just ? '<p class="saved-note" role="status"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t('appt.savedWhere', { date: niceDate(tk.due, getLang()) })) + '</p>' : '') +
           '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
           (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
-          '<div class="row"><button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + tk.id + '">' + esc(t('today.calendar')) + '</button>' +
+          '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('appt.went')) + '</button>' : '') +
+          (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + tk.id + '">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
           '<button class="linkbtn" data-act="taskdel" data-id="' + tk.id + '">' + esc(t('common.delete')) + '</button></div></div>';
       });
@@ -396,8 +390,7 @@ function renderMine() {
     const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && tk.kind !== 'appt').sort((a, b) => (a.due < b.due ? -1 : 1));
     h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
     if (tasks.length) {
-      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) +
-        (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + (tk.place ? ' · ' + esc(tk.place) : '') + '</div></div><div class="row">' +
+      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
         '<button class="btn ghost" data-act="taskdone" data-id="' + tk.id + '">' + esc(t('today.done')) + '</button>' +
         '<button class="btn ghost" data-act="ics" data-id="' + tk.id + '" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
         '<button class="linkbtn" data-act="taskdel" data-id="' + tk.id + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
@@ -433,6 +426,7 @@ function renderMine() {
     h += '<div class="row"><button class="btn danger" data-act="remove" data-id="' + esc(id) + '">' + esc(t('mine.remove')) + '</button></div></article>';
   });
   $('v-mylist').innerHTML = h + '</div>';
+  app.justSavedAppt = null; // the confirmation shows once, right after saving
 }
 function cssId(id) { return id.replace(/[^a-zA-Z0-9_-]/g, '_'); }
 
@@ -527,7 +521,6 @@ function render() {
 }
 
 function route() {
-  if (app.view && location.hash.replace('#', '') !== 'mylist') app.justSavedAppt = null;
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
   render();
@@ -666,6 +659,9 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
+  if (el.getAttribute('data-appt') === 'date') {
+    const m = document.querySelector('[data-appt-msg="' + CSS.escape(el.getAttribute('data-id')) + '"]'); if (m) m.textContent = '';
+  }
   if (el.getAttribute('data-paper') === 'have') {
     const pp = app.state.papers.find((x) => x.id === el.getAttribute('data-id')); if (pp) { pp.have = el.value; save(false); }
     return;

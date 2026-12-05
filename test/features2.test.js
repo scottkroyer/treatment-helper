@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../src/store/state.js';
-import { plan } from '../src/today.js';
+import { plan, upcomingAppointments, appointmentsFor, nextAppointment } from '../src/today.js';
 import { buildIcs } from '../src/ics.js';
 
 test('appointments: today\'s appointment comes before today\'s tasks, after overdue; missed ones drop out', () => {
@@ -41,13 +41,19 @@ test('ics: timed appointment uses local time and a 1-hour alarm', () => {
   assert.match(late, /DTEND:20270101T003000/);
 });
 
-test('a future appointment is not hidden: plan() keeps it out of "due", app lists it separately', () => {
+test('appointment lists: upcoming, per program (incl. missed), and next one by time', () => {
   const st = S.emptyState();
-  st.profile.region = 'US-MN';
-  S.addProgram(st, 'x');
-  const a = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-20', time: '09:00' });
-  const p = plan(st, '2026-12-10');
-  assert.equal(p.dueCount, 0);
-  assert.ok(!p.upcoming.some((tk) => tk.id === a.id), 'more than 7 days out: not in the 7-day list');
-  assert.ok(st.tasks.some((tk) => tk.id === a.id && tk.kind === 'appt'), 'stored as an appointment for the Appointments sections');
+  S.addProgram(st, 'x'); S.addProgram(st, 'y');
+  const past = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-08', time: '10:00' });
+  const early = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10', time: '08:00' });
+  const later = S.addAppointment(st, { myProgramId: 'y', due: '2026-12-20', time: '09:00' });
+  const far = S.addAppointment(st, { myProgramId: 'x', due: '2027-01-15' });
+  assert.deepEqual(upcomingAppointments(st, '2026-12-10').map((t) => t.id), [later.id, far.id], 'after today, any distance out');
+  assert.deepEqual(appointmentsFor(st, 'x').map((t) => t.id), [past.id, early.id, far.id], 'missed ones stay so they can be marked done');
+  assert.equal(nextAppointment(st, '2026-12-10', '07:00').id, early.id);
+  assert.equal(nextAppointment(st, '2026-12-10', '09:00').id, later.id, 'today\'s 8:00 has passed');
+  S.completeTask(st, early.id, '2026-12-10');
+  assert.ok(!appointmentsFor(st, 'x').some((t) => t.id === early.id));
+  S.removeProgram(st, 'y');
+  assert.ok(!upcomingAppointments(st, '2026-12-10').some((t) => t.id === later.id), 'removed program drops its appointments');
 });
