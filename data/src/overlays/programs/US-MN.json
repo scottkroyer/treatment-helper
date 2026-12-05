@@ -1,0 +1,1009 @@
+{
+ "overlayFor": "US-MN",
+ "sources": [
+  {
+   "id": "mn-prototype",
+   "name": "MN Women's Treatment Tracker prototype (Dec 2026)",
+   "url": "https://github.com/scottkroyer/mn-womens-tx-planner",
+   "license": "project",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:mn-anchor",
+   "aliases": [
+    "proto:anchor"
+   ],
+   "name": "Anchor House (People Incorporated)",
+   "region": "US-MN",
+   "locality": "St. Paul",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16517740011",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": false,
+    "mentalHealth": true,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "mh_residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Central Access line, weekdays 7 a.m. to 5 p.m. 13 beds. The only mental-health-licensed program on this list. Admission is by referral and needs a mental illness diagnosis."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-wayside",
+   "aliases": [
+    "proto:wayside"
+   ],
+   "name": "Wayside Women's Treatment Center",
+   "region": "US-MN",
+   "locality": "St. Louis Park",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16512425540",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Up to 41 women with co-occurring substance use and mental health diagnoses. Trauma-informed."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-anew",
+   "aliases": [
+    "proto:anew"
+   ],
+   "name": "ANEW Chemical Health Services",
+   "region": "US-MN",
+   "locality": "St. Paul",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16516003955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women only. Residential treatment, plus outpatient treatment with sober housing."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-tapestry",
+   "aliases": [
+    "proto:tapestry"
+   ],
+   "name": "EOSIS Tapestry",
+   "region": "US-MN",
+   "locality": "St. Paul",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16514897740",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women-only residential care for substance use and co-occurring mental health."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-mntcmpls",
+   "aliases": [
+    "proto:mntcmpls"
+   ],
+   "name": "MnTC Minneapolis women's houses, including Freedom Manor",
+   "region": "US-MN",
+   "locality": "Minneapolis",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16123733366",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Minnesota Adult & Teen Challenge. Three women-only houses. One admissions line also covers Rochester, Brainerd and Wellcome Manor. Secular or faith-based track."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-nuway3",
+   "aliases": [
+    "proto:nuway3"
+   ],
+   "name": "NUWAY III",
+   "region": "US-MN",
+   "locality": "Minneapolis",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16127670309",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women-only residential program for substance use and co-occurring mental health concerns."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-parkave",
+   "aliases": [
+    "proto:parkave"
+   ],
+   "name": "Park Avenue Center women's program",
+   "region": "US-MN",
+   "locality": "Minneapolis",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16128717443",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "outpatient_with_lodging",
+    "sober_housing"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women's programs are at 2318 Park Ave S. Covers chemical dependency and co-occurring disorders."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-northstar",
+   "aliases": [
+    "proto:northstar"
+   ],
+   "name": "NorthStar Regional women's residential",
+   "region": "US-MN",
+   "locality": "Chaska",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19524486557",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+18336774673",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women 18 and older with substance use, mental health and psychiatric issues."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-abria",
+   "aliases": [
+    "proto:abria"
+   ],
+   "name": "Abria Recovery Women's Residential",
+   "region": "US-MN",
+   "locality": "Apple Valley",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+19524068105",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Number is the Burnsville office. Ask for the women's residential program."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-newbeg",
+   "aliases": [
+    "proto:newbeg"
+   ],
+   "name": "EOSIS New Beginnings Women's",
+   "region": "US-MN",
+   "locality": "Waverly",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18004878758",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Small-group, trauma-informed program about 40 miles west of Minneapolis."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-radias",
+   "aliases": [
+    "proto:radias"
+   ],
+   "name": "RADIAS Health residential programs",
+   "region": "US-MN",
+   "locality": "Maplewood, Minneapolis, Bloomington",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16512911979",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": false,
+    "mentalHealth": true,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "mh_residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Intake lines by program: Community Foundations 651-221-9880, ReEntry House 612-869-2411, Carlson Drake House 952-888-5611. Ask which of their programs is women-only."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active",
+   "flag": {
+    "en": "Ask which program is women-only"
+   }
+  },
+  {
+   "id": "cur:mn-rechope",
+   "aliases": [
+    "proto:rechope"
+   ],
+   "name": "Recovering Hope",
+   "region": "US-MN",
+   "locality": "Mora",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13203641300",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+18443144673",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown",
+    "other": [
+     "pregnant_parenting",
+     "parents_with_children"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "108 beds. Women, pregnant women, and mothers with children up to age 5. Largest capacity on this list."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-meadow",
+   "aliases": [
+    "proto:meadow"
+   ],
+   "name": "EOSIS Meadow Creek",
+   "region": "US-MN",
+   "locality": "Pine City",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17634444838",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women's residential program."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-mntcbrd",
+   "aliases": [
+    "proto:mntcbrd"
+   ],
+   "name": "MnTC Brainerd Women's Center",
+   "region": "US-MN",
+   "locality": "Brainerd",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16123733366",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient_with_lodging",
+    "sober_housing"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Intensive outpatient with lodging. Stays average about 90 days."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-turnabout",
+   "aliases": [
+    "proto:turnabout"
+   ],
+   "name": "Project Turnabout Willmar Women's Residential",
+   "region": "US-MN",
+   "locality": "Willmar",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13202147744",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+13205644911",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women only. Treats co-occurring disorders."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-wellcome",
+   "aliases": [
+    "proto:wellcome"
+   ],
+   "name": "Wellcome Manor",
+   "region": "US-MN",
+   "locality": "Garden City, near Mankato",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15075463295",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown",
+    "other": [
+     "parents_with_children"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women with or without children. Now part of MnTC, so the MnTC admissions line may also place here."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-mntcroch",
+   "aliases": [
+    "proto:mntcroch"
+   ],
+   "name": "MnTC Rochester Women's Center",
+   "region": "US-MN",
+   "locality": "Rochester",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15072183460",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+16123733366",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Short-term treatment plus a 12-month recovery program for women with co-occurring disorders."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-gables",
+   "aliases": [
+    "proto:gables"
+   ],
+   "name": "The Gables (NUWAY)",
+   "region": "US-MN",
+   "locality": "Rochester",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15072822500",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women's substance use and co-occurring mental health treatment since 1983."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-pathway",
+   "aliases": [
+    "proto:pathway"
+   ],
+   "name": "Pathway House Women's Program",
+   "region": "US-MN",
+   "locality": "Rochester",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15072876121",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Women-only residential program with dual-diagnosis treatment."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  },
+  {
+   "id": "cur:mn-martymann",
+   "aliases": [
+    "proto:martymann"
+   ],
+   "name": "Marty Mann House (CADT)",
+   "region": "US-MN",
+   "locality": "Duluth",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+12187238444",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "note": {
+    "en": "Center for Alcohol and Drug Treatment's residential program for women."
+   },
+   "curated": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "From the prototype. A few prototype numbers came from third-party listings; which ones was not recorded."
+   },
+   "status": "active"
+  }
+ ],
+ "patches": [],
+ "suppress": []
+}

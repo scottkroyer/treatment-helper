@@ -1,0 +1,160 @@
+{
+ "overlayFor": "CA-SK",
+ "sources": [
+  {
+   "id": "sk-calder",
+   "name": "Calder Centre (SHIP / Saskatoon)",
+   "url": "https://www.shipweb.ca/calder-centre",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "sk-gov-ad",
+   "name": "Government of Saskatchewan: Alcohol and drug services",
+   "url": "https://www.saskatchewan.ca/residents/health/accessing-health-care-services/mental-health-and-addictions-support-services/alcohol-and-drug-support/alcohol-and-drug-services",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:sk-calder-youth",
+   "name": "Calder Centre youth inpatient program",
+   "region": "CA-SK",
+   "locality": "Saskatoon",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13066554500",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "sk-calder"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "From shipweb.ca, a third-party health directory; confirm with Saskatchewan Health Authority."
+   },
+   "status": "active",
+   "note": {
+    "en": "12-bed inpatient treatment for adolescents. The centre also has a 32-bed adult program."
+   }
+  },
+  {
+   "id": "cur:sk-calder-adult",
+   "name": "Calder Centre adult inpatient program",
+   "region": "CA-SK",
+   "locality": "Saskatoon",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+13066554500",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "adults_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "sk-calder"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "From shipweb.ca; confirm."
+   },
+   "status": "active",
+   "note": {
+    "en": "32-bed inpatient treatment."
+   }
+  },
+  {
+   "id": "cur:sk-secure-youth-detox",
+   "name": "Secure Youth Detox Unit",
+   "region": "CA-SK",
+   "locality": "Regina (Regina General Hospital)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "inpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 17
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "sk-gov-ad"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "note": {
+    "en": "Involuntary detox and stabilization for youth 12 to 17. No direct line published; call 811 HealthLine."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

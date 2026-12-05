@@ -1,0 +1,1212 @@
+{
+ "overlayFor": "CA-BC",
+ "sources": [
+  {
+   "id": "bc-youth-beds",
+   "name": "BC Ministry of Health: Youth substance use bed-based services list (April 2025)",
+   "url": "https://www2.gov.bc.ca/assets/gov/health/mental-health/youth_substance_use_bed-based_services_maps_and_list.pdf",
+   "license": "Government of BC (reference)",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "bc-youth-beds-page",
+   "name": "BC: Youth substance use beds (access lines)",
+   "url": "https://www2.gov.bc.ca/gov/content/governments/about-the-bc-government/mental-health-and-addictions-strategy/youth-substance-use-beds",
+   "license": "Government of BC (reference)",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:bc-the-recovery-ranch",
+   "name": "The Recovery Ranch",
+   "region": "CA-BC",
+   "locality": "Fort Steele",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "3106478",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 19,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Interior Health: call 310-MHSU (6478) or apply online. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-youth-recovery-house-treatment",
+   "name": "Youth Recovery House (Treatment)",
+   "region": "CA-BC",
+   "locality": "Kelowna",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "3106478",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Interior Health: call 310-MHSU (6478) or apply online. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-youth-recovery-house-withdrawal-management",
+   "name": "Youth Recovery House (Withdrawal Management)",
+   "region": "CA-BC",
+   "locality": "Kelowna",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "3106478",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Interior Health: call 310-MHSU (6478) or apply online. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-a-new-tomorrow",
+   "name": "A New Tomorrow",
+   "region": "CA-BC",
+   "locality": "Kamloops",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "3106478",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Interior Health: call 310-MHSU (6478) or apply online. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-phoenix-centre-youth-detox",
+   "name": "Phoenix Centre youth detox",
+   "region": "CA-BC",
+   "locality": "Kamloops",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "3106478",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Interior Health: call 310-MHSU (6478) or apply online. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-youth-haven",
+   "name": "Youth Haven",
+   "region": "CA-BC",
+   "locality": "Vancouver (confidential location)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 16,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-peak-house",
+   "name": "Peak House",
+   "region": "CA-BC",
+   "locality": "Vancouver",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-renfrew-house",
+   "name": "Renfrew House",
+   "region": "CA-BC",
+   "locality": "Vancouver",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 16,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-young-bear-s-lodge",
+   "name": "Young Bear's Lodge",
+   "region": "CA-BC",
+   "locality": "Vancouver (confidential location)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-covenant-house-foundations",
+   "name": "Covenant House Foundations",
+   "region": "CA-BC",
+   "locality": "Vancouver",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 18,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-covenant-house-sanctuary",
+   "name": "Covenant House Sanctuary",
+   "region": "CA-BC",
+   "locality": "Vancouver",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16042093705",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 16,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Vancouver Coastal Health Central Addictions Intake Team. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-180",
+   "name": "180",
+   "region": "CA-BC",
+   "locality": "Campbell River",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-level-up-at-the-station",
+   "name": "Level Up at the Station",
+   "region": "CA-BC",
+   "locality": "Courtenay",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-tillicum-lelum-youth-beds",
+   "name": "Tillicum Lelum youth beds",
+   "region": "CA-BC",
+   "locality": "Confidential location",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-specialized-youth-detox",
+   "name": "Specialized Youth Detox",
+   "region": "CA-BC",
+   "locality": "Victoria",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-threshold-supportive-recovery",
+   "name": "Threshold Supportive Recovery",
+   "region": "CA-BC",
+   "locality": "Victoria",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-orca-lelum-youth-wellness-centre",
+   "name": "Orca Lelum Youth Wellness Centre",
+   "region": "CA-BC",
+   "locality": "Lantzville",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18888858824",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Island Health MHSU Service Link. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-traverse",
+   "name": "Traverse",
+   "region": "CA-BC",
+   "locality": "Chilliwack",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16046142383",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Fraser Health youth substance use services. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-last-door-youth-program",
+   "name": "Last Door Youth Program",
+   "region": "CA-BC",
+   "locality": "New Westminster",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16046142383",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Fraser Health youth substance use services. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-maple-ridge-treatment-centre-young-adult",
+   "name": "Maple Ridge Treatment Centre (young adult)",
+   "region": "CA-BC",
+   "locality": "Maple Ridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16046142383",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 18,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Fraser Health youth substance use services. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-creekside-withdrawal-management-youth",
+   "name": "Creekside Withdrawal Management (youth)",
+   "region": "CA-BC",
+   "locality": "Surrey",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16046142383",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 14,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Fraser Health youth substance use services. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-phoenix-society-youth-substance-use-treatment-program",
+   "name": "Phoenix Society Youth Substance Use Treatment Program",
+   "region": "CA-BC",
+   "locality": "Surrey",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 17,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Access: Referral from a health care provider to accessandflowyaya@cw.bc.ca. No cost to youth and families. No direct line published; 8-1-1 HealthLink BC can direct you."
+   }
+  },
+  {
+   "id": "cur:bc-healing-house-q-ay-tl-et-ew-xw-coast-mental-health",
+   "name": "Healing House - q'ay'tl'et ew'xw (Coast Mental Health)",
+   "region": "CA-BC",
+   "locality": "Surrey",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "affirming",
+    "youth": "youth_only",
+    "ageMin": 17,
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "For female-identifying and non-binary young people. Access: Referral from a health care provider to accessandflowyaya@cw.bc.ca. No cost to youth and families. No direct line published; 8-1-1 HealthLink BC can direct you."
+   }
+  },
+  {
+   "id": "cur:bc-nechako-youth-treatment-program",
+   "name": "Nechako Youth Treatment Program",
+   "region": "CA-BC",
+   "locality": "Prince George",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+12506457415",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "7 treatment beds and 1 detox bed. Access: Northern Health, youth 18 and under. No cost to youth and families."
+   }
+  },
+  {
+   "id": "cur:bc-nenqayni-wellness-centre-youth-family-inhalant-program",
+   "name": "Nenqayni Wellness Centre Youth & Family Inhalant Program",
+   "region": "CA-BC",
+   "locality": "Williams Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 18,
+    "other": [
+     "indigenous"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "bc-youth-beds"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program from the April 2025 provincial list; phone is the health authority intake line from the BC youth beds page."
+   },
+   "status": "active",
+   "note": {
+    "en": "Listed as female. Inhalant program for youth and families. Access: Through First Nations Health Authority Mental Health and Wellness Supports. No cost to youth and families. No direct line published; 8-1-1 HealthLink BC can direct you."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

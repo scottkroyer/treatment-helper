@@ -1,0 +1,119 @@
+{
+ "overlayFor": "CA-NL",
+ "sources": [
+  {
+   "id": "nl-central-hope-valley",
+   "name": "Central Health: Hope Valley Centre",
+   "url": "https://centralhealth.nl.ca/hope-valley-centre",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nl-eastern-youth",
+   "name": "Eastern Health: Treatment centres for children and youth",
+   "url": "https://mha.easternhealth.ca/children-and-youth/treatment-centres-for-children-and-youth/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:nl-hope-valley",
+   "name": "Hope Valley Centre",
+   "region": "CA-NL",
+   "locality": "Grand Falls-Windsor",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 17
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nl-central-hope-valley"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Town is from memory, not the page; confirm."
+   },
+   "status": "active",
+   "note": {
+    "en": "Provincial youth withdrawal management, stabilization and residential addiction treatment. 12 beds, average stay three months. Referral form on the Central Health site. Direct phone not yet found; 811 HealthLine can connect."
+   }
+  },
+  {
+   "id": "cur:nl-tuckamore",
+   "name": "Tuckamore Youth Treatment Centre",
+   "region": "CA-NL",
+   "locality": "Newfoundland and Labrador",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "811",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": false,
+    "mentalHealth": true,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "mh_residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nl-eastern-youth"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Eastern Health page last updated 2020-06-01."
+   },
+   "status": "active",
+   "note": {
+    "en": "Youth mental health treatment centre, ages 12 to 18. Direct phone not yet found."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

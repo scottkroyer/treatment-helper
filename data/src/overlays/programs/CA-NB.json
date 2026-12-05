@@ -1,0 +1,120 @@
+{
+ "overlayFor": "CA-NB",
+ "sources": [
+  {
+   "id": "portage-atlantic",
+   "name": "Portage Atlantic",
+   "url": "https://portage.ca/en/atlantic/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "nb-youth-tx",
+   "name": "GNB: Regional Addiction Services Youth Treatment Program",
+   "url": "https://www2.gnb.ca/content/gnb/en/departments/health/Addiction/RegionalAddictionServicesYouthTreatmentProgram.html",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:nb-portage-atlantic",
+   "name": "Portage Atlantic",
+   "region": "CA-NB",
+   "locality": "Cassidy Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18887359800",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 14,
+    "ageMax": 21
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "portage-atlantic"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "website": "https://portage.ca/en/atlantic/",
+   "note": {
+    "en": "Residential substance use rehabilitation for youth 14 to 21 from all Atlantic provinces. Free for New Brunswick residents."
+   }
+  },
+  {
+   "id": "cur:nb-youth-treatment-program",
+   "name": "Regional Addiction Services Youth Treatment Program",
+   "region": "CA-NB",
+   "locality": "All health regions",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18663555550",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 19
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "nb-youth-tx"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Program page lists 8 regional numbers without labels; using the provincial Addiction and Mental Health Helpline."
+   },
+   "status": "active",
+   "note": {
+    "en": "Community-based treatment for youth 12 to 19, delivered by regional addiction services. Voluntary."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

@@ -1,0 +1,4841 @@
+{
+ "overlayFor": "CA-AB",
+ "sources": [
+  {
+   "id": "ab-residential-list",
+   "name": "Government of Alberta: Residential addiction treatment service providers (updated 2025-03-26)",
+   "url": "https://www.alberta.ca/lookup/residential-addiction-treatment-service-providers.aspx",
+   "license": "Government of Alberta (reference)",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "ahs-youth",
+   "name": "Alberta Health Services: Treatment services for youth",
+   "url": "https://www.albertahealthservices.ca/amh/Page2546.aspx",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:ab-nightwind-treatment-centre-stony-creek-athabasca-county",
+   "name": "Nightwind Treatment Centre, Stony Creek",
+   "region": "CA-AB",
+   "locality": "Athabasca County",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17806982595",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "T.L.C.C. Inc",
+   "website": "https://NightWind.ca"
+  },
+  {
+   "id": "cur:ab-thorpe-recovery-centre-blackfoot",
+   "name": "Thorpe Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Blackfoot",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17808758890",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Walter A. 'Slim' Thorpe Recovery Centre Society (Alberta)",
+   "website": "https://ThorpeRecoveryCentre.org"
+  },
+  {
+   "id": "cur:ab-bonnyville-indian-metis-rehabilitation-center-bonnyville",
+   "name": "Bonnyville Indian Metis Rehabilitation Center",
+   "region": "CA-AB",
+   "locality": "Bonnyville",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17808263328",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Bonnyville Indian Metis Rehabilitation Center",
+   "website": "https://BIMRC.ca"
+  },
+  {
+   "id": "cur:ab-akoka-tssini-medical-detox-brocket",
+   "name": "Akoka'tssini Medical Detox",
+   "region": "CA-AB",
+   "locality": "Brocket",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14038497544",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Aakom-kiyii Health Services (AKHS) - Akoka'tssini Mental Wellness",
+   "website": "https://aakomkiyiihealthservices.com/"
+  },
+  {
+   "id": "cur:ab-aarc-adolescent-recovery-centre-calgary",
+   "name": "AARC Adolescent Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032535250",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "AARC Adolescent Recovery Centre",
+   "website": "https://AARC.ab.ca"
+  },
+  {
+   "id": "cur:ab-elderberry-calgary",
+   "name": "Elderberry",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14039195715",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Alcove Addiction Recovery for Women Society",
+   "website": "https://www.AlcoveRecovery.ca"
+  },
+  {
+   "id": "cur:ab-family-program-calgary",
+   "name": "Family Program",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14039195715",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Alcove Addiction Recovery for Women Society",
+   "website": "https://www.AlcoveRecovery.ca"
+  },
+  {
+   "id": "cur:ab-aventa-centre-of-excellence-for-women-with-addictions-missio",
+   "name": "Aventa Centre of Excellence for Women with Addictions - Mission Location",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032459050",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Aventa Treatment Foundation for Women",
+   "website": "https://Aventa.org"
+  },
+  {
+   "id": "cur:ab-aventa-centre-of-excellence-for-women-with-addictions-sunalt",
+   "name": "Aventa Centre of Excellence for Women with Addictions - Sunalta Location - Long Term Program",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032459050",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Aventa Treatment Foundation for Women",
+   "website": "https://Aventa.org"
+  },
+  {
+   "id": "cur:ab-detox-and-transitional-program-calgary",
+   "name": "Detox and Transitional Program",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032347388",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "sober_housing",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Calgary Alpha House Society",
+   "website": "https://AlphaHouseCalgary.com"
+  },
+  {
+   "id": "cur:ab-calgary-dream-centre-men-s-recovery-services-calgary",
+   "name": "Calgary Dream Centre Men's Recovery Services",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032435598",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Calgary Dream Centre",
+   "website": "https://CalgaryDreamCentre.com"
+  },
+  {
+   "id": "cur:ab-calgary-dream-centre-transitional-housing-calgary",
+   "name": "Calgary Dream Centre Transitional Housing",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032435598",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Calgary Dream Centre",
+   "website": "https://CalgaryDreamCentre.com"
+  },
+  {
+   "id": "cur:ab-recovery-transition-program-calgary",
+   "name": "Recovery Transition Program",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14036998266",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Calgary Drop-In & Rehab Centre Society",
+   "website": "https://CalgaryDropIn.ca"
+  },
+  {
+   "id": "cur:ab-withdrawal-management-program-calgary",
+   "name": "Withdrawal Management Program",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14036998266",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Calgary Drop-In & Rehab Centre Society",
+   "website": "https://CalgaryDropIn.ca"
+  },
+  {
+   "id": "cur:ab-fresh-start-recovery-centre-site-1-calgary",
+   "name": "Fresh Start Recovery Centre Site 1",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033876266",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Fresh Start Recovery Centre",
+   "website": "https://www.FreshStartRecovery.ca"
+  },
+  {
+   "id": "cur:ab-calgary-pchad-building-c-calgary",
+   "name": "Calgary PChAD (Building C)",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032518000",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hull Services",
+   "website": "https://HullServices.ca",
+   "note": {
+    "en": "Protection of Children Abusing Drugs: a court-ordered safe house for detox and assessment. Parents or guardians apply for a protection order."
+   }
+  },
+  {
+   "id": "cur:ab-recovery-stabilization-detox-calgary",
+   "name": "Recovery Stabilization Detox",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032518000",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hull Services",
+   "website": "https://HullServices.ca"
+  },
+  {
+   "id": "cur:ab-youth-recovery-program-building-a-calgary",
+   "name": "Youth Recovery Program (Building A)",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032518000",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hull Services",
+   "website": "https://HullServices.ca"
+  },
+  {
+   "id": "cur:ab-nam-niwas-calgary",
+   "name": "NAM Niwas",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15877774722",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Northeast Addiction and Mental Health Centre for Holistic Recovery (NAM)",
+   "website": "https://NAMrecovery.com",
+   "note": {
+    "en": "Sites: NAM Niwas 1; NAM Niwas 2; NAM Niwas 3; NAM Niwas 4."
+   }
+  },
+  {
+   "id": "cur:ab-oxford-house-foundation-calgary",
+   "name": "Oxford House Foundation",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032142046",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+14038605106",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Oxford House Foundation of Canada",
+   "website": "https://www.OxfordHouse.ca",
+   "note": {
+    "en": "Sites: Oxford House Foundation (Acadia House); Oxford House Foundation (Allandale House); Oxford House Foundation (Arlington House); Oxford House Foundation (Astoria House)."
+   }
+  },
+  {
+   "id": "cur:ab-1822-house-residential-recovery-calgary",
+   "name": "1822 House - Residential Recovery",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032451196",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Acres (Calgary) Society",
+   "website": "https://www.RecoveryAcres.org",
+   "note": {
+    "en": "Sites: 1822 House - Residential Recovery - Unit 1; 1822 House - Residential Recovery - Unit 2; 1822 House - Residential Recovery - Unit 3; 1822 House - Residential Recovery - Unit 4."
+   }
+  },
+  {
+   "id": "cur:ab-1835-house-residential-addiction-treatment-centre-calgary",
+   "name": "1835 House - Residential Addiction Treatment Centre",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032451196",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Acres (Calgary) Society",
+   "website": "https://www.RecoveryAcres.org"
+  },
+  {
+   "id": "cur:ab-1839-house-residential-addiction-treatment-centre-calgary",
+   "name": "1839 House - Residential Addiction Treatment Centre",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032451196",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Acres (Calgary) Society",
+   "website": "https://www.RecoveryAcres.org"
+  },
+  {
+   "id": "cur:ab-renfrew-recovery-centre-adult-withdrawal-management-services",
+   "name": "Renfrew Recovery Centre - Adult Withdrawal Management Services",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032972507",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-simon-house-recovery-center-5809-calgary",
+   "name": "Simon House Recovery Center #5809",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032472050",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Simon House Residence Society",
+   "website": "https://www.SimonHouse.com"
+  },
+  {
+   "id": "cur:ab-simon-house-recovery-centre-calgary",
+   "name": "Simon House Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14032472050",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Simon House Residence Society",
+   "website": "https://www.SimonHouse.com",
+   "note": {
+    "en": "Sites: Simon House Recovery Centre #5807; Simon House Recovery Centre #5811; Simon House Recovery Centre #5813; Simon House Recovery Centre #5819."
+   }
+  },
+  {
+   "id": "cur:ab-sunrise-healing-lodge-society-calgary",
+   "name": "Sunrise Healing Lodge Society",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804881160",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Sunrise Healing Lodge Society",
+   "website": "https://NASS.ca"
+  },
+  {
+   "id": "cur:ab-calgary-recovery-community-calgary",
+   "name": "Calgary Recovery Community",
+   "region": "CA-AB",
+   "locality": "Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16045259771",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "The Last Door recovery Society",
+   "website": "https://www.lastdoor.org"
+  },
+  {
+   "id": "cur:ab-solstice-integrated-wellness-center-clairmont",
+   "name": "Solstice Integrated Wellness Center",
+   "region": "CA-AB",
+   "locality": "Clairmont",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805327170",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Mountain Plains Community Services Society of the North",
+   "website": "https://MPCSSN.com"
+  },
+  {
+   "id": "cur:ab-lander-treatment-centre-adult-bed-based-treatment-claresholm",
+   "name": "Lander Treatment Centre - Adult Bed-based Treatment",
+   "region": "CA-AB",
+   "locality": "Claresholm",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14036251395",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-kokum-s-house-recovery-cold-lake",
+   "name": "Kokum's House Recovery",
+   "region": "CA-AB",
+   "locality": "Cold Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18259673036",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "COLD LAKE NATIVE FRIENDSHIP CENTRE SOCIETY",
+   "website": "https://CLNFC.com"
+  },
+  {
+   "id": "cur:ab-2nd-floor-women-s-recovery-centre-cold-lake",
+   "name": "2nd Floor Women's Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Cold Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805949903",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Lakeland Fetal Alcohol Spectrum Disorder Society",
+   "website": "https://LCFASD.com/The-2nd-Floor/"
+  },
+  {
+   "id": "cur:ab-opportunity-home-treatment-recovery-centre-drayton-valley",
+   "name": "Opportunity Home Treatment & Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Drayton Valley",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14039313501",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Opportunity Home Treatment & Recovery Centre",
+   "website": "https://www.OpportunityHomeDV.ca"
+  },
+  {
+   "id": "cur:ab-grace-house-drumheller",
+   "name": "Grace House",
+   "region": "CA-AB",
+   "locality": "Drumheller",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14038235437",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Drumheller Society For Recovery",
+   "website": "https://Grace-House.ca"
+  },
+  {
+   "id": "cur:ab-juno-house-edmonton",
+   "name": "Juno House",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17809032911",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "8 Pillars Recovery Foundation",
+   "website": "https://www.8pillarsrecoveryfoundation.com"
+  },
+  {
+   "id": "cur:ab-8-pillars-recovery-foundation-houses-edmonton",
+   "name": "8 Pillars Recovery Foundation houses",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17809032911",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "8 Pillars Recovery Foundation",
+   "website": "https://www.8pillarsrecoveryfoundation.com",
+   "note": {
+    "en": "Sites: Miriam 1 House; Miriam 2 House; Zoey 1 House; Zoey 2 House."
+   }
+  },
+  {
+   "id": "cur:ab-adeara-recovery-centre-edmonton",
+   "name": "Adeara Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804235516",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Adeara Recovery Centre",
+   "website": "https://Adeara.ca"
+  },
+  {
+   "id": "cur:ab-labonte-manor-edmonton",
+   "name": "Labonte Manor",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804235516",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Adeara Recovery Centre",
+   "website": "https://Adeara.ca"
+  },
+  {
+   "id": "cur:ab-envision-mind-care-edmonton",
+   "name": "Envision Mind Care",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17803062345",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Envision Mind Care Inc.",
+   "website": "https://www.EnvisionMindCare.com"
+  },
+  {
+   "id": "cur:ab-homes-4-hope-canada-foundation-edmonton",
+   "name": "Homes 4 Hope Canada Foundation",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15879891954",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Homes 4 Hope Canada Foundation",
+   "website": "https://www.homes4hopecanada.com/"
+  },
+  {
+   "id": "cur:ab-breakout-recovery-community-green-manor-edmonton",
+   "name": "Breakout Recovery Community Green Manor",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17809530195",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hope Mission",
+   "website": "https://www.hopemission.com"
+  },
+  {
+   "id": "cur:ab-wellspring-edwardson-place-edmonton",
+   "name": "Wellspring - Edwardson Place",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804533412",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hope Mission",
+   "website": "https://www.hopemission.com"
+  },
+  {
+   "id": "cur:ab-new-beginnings-building-b-edmonton",
+   "name": "New Beginnings - Building B",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035899094",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Indigenous Recovery Solutions Inc.",
+   "website": "https://www.roscsolutionsgroup.ca"
+  },
+  {
+   "id": "cur:ab-new-beginnings-stabilization-and-recovery-transitions-progra",
+   "name": "New Beginnings Stabilization and Recovery Transitions Program",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035899094",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "sober_housing",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Indigenous Recovery Solutions Inc.",
+   "website": "https://www.roscsolutionsgroup.ca"
+  },
+  {
+   "id": "cur:ab-jellinek-society-edmonton",
+   "name": "Jellinek Society",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804881160",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Jellinek Society",
+   "website": "https://www.Jellinek.ca"
+  },
+  {
+   "id": "cur:ab-our-house-addiction-recovery-centre-edmonton",
+   "name": "Our House Addiction Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804748945",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Our House Edmonton Ltd.",
+   "website": "https://www.OurHouseEdmonton.com"
+  },
+  {
+   "id": "cur:ab-oxford-house-foundation-edmonton",
+   "name": "Oxford House Foundation",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15875767838",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Oxford House Foundation of Canada",
+   "website": "https://www.OxfordHouse.ca",
+   "note": {
+    "en": "Sites: Oxford House Foundation (Beverly Heights Pre-Treatment Home); Oxford House Foundation (Delwood Pre-Treatment Home)."
+   }
+  },
+  {
+   "id": "cur:ab-recovery-acres-edmonton",
+   "name": "Recovery Acres",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804712996",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Acres Society",
+   "website": "https://RecoveryAcres.ca"
+  },
+  {
+   "id": "cur:ab-addiction-recovery-centre-adult-withdrawal-management-servic",
+   "name": "Addiction Recovery Centre - Adult Withdrawal Management Services",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17803425900",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-edmonton-youth-addiction-services-bed-based-treatment-edmont",
+   "name": "Edmonton Youth Addiction Services - Bed-based Treatment",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17806441535",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-edmonton-youth-addiction-services-youth-stabilization-servic",
+   "name": "Edmonton Youth Addiction Services - Youth Stabilization Services",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17806443627",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-edmonton-youth-addiction-services-protection-of-children-abu",
+   "name": "Edmonton Youth Addiction Services Protection of Children Abusing Drugs (PChAD)",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17806441535",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca",
+   "note": {
+    "en": "Protection of Children Abusing Drugs: a court-ordered safe house for detox and assessment. Parents or guardians apply for a protection order."
+   }
+  },
+  {
+   "id": "cur:ab-integrated-stabilization-centre-edmonton",
+   "name": "Integrated Stabilization Centre",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802326439",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://Recoveryalberta.ca"
+  },
+  {
+   "id": "cur:ab-rhema-addiction-centre-alpha-house-edmonton",
+   "name": "Rhema Addiction Centre - Alpha House",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17806046411",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Rhema Care Services",
+   "website": "https://www.rhemacare.ca/"
+  },
+  {
+   "id": "cur:ab-medically-supported-detox-edmonton",
+   "name": "Medically Supported Detox",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804468943",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "The George Spady Centre Society",
+   "website": "https://www.GSpady.org"
+  },
+  {
+   "id": "cur:ab-cornerstone-apartments-edmonton",
+   "name": "Cornerstone Apartments",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17807770618",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "The Governing Council of the Salvation Army in Canada",
+   "website": "https://SalvationArmy.ca"
+  },
+  {
+   "id": "cur:ab-mcdougall-house-edmonton",
+   "name": "McDougall House",
+   "region": "CA-AB",
+   "locality": "Edmonton",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804200691",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "The McDougall House Association",
+   "website": "https://www.McDougallHouse.com"
+  },
+  {
+   "id": "cur:ab-maskekosihk-recovery-community-enoch",
+   "name": "Maskekosihk Recovery Community",
+   "region": "CA-AB",
+   "locality": "Enoch",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18259750607",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Maskekosihk Recovery Community Ltd. / Enoch Cree Nation"
+  },
+  {
+   "id": "cur:ab-foothills-centre-fort-macleod",
+   "name": "Foothills Centre",
+   "region": "CA-AB",
+   "locality": "Fort Macleod",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035534466",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Foothills Alcohol Action Society",
+   "website": "https://FoothillsCentre.ca"
+  },
+  {
+   "id": "cur:ab-pastew-place-detox-centre-society-fort-mcmurray",
+   "name": "Pastew Place Detox Centre Society",
+   "region": "CA-AB",
+   "locality": "Fort McMurray",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17807912525",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Pastew Place Detox Centre Society",
+   "website": "https://www.Pastewplace.ca"
+  },
+  {
+   "id": "cur:ab-fort-mcmurray-recovery-centre-adult-bed-based-treatment-fort",
+   "name": "Fort McMurray Recovery Centre - Adult Bed-based Treatment",
+   "region": "CA-AB",
+   "locality": "Fort McMurray",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17807938300",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-sakihitowin-recovery-living-program-fort-mcmurray",
+   "name": "Sakihitowin Recovery Living Program",
+   "region": "CA-AB",
+   "locality": "Fort McMurray",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17807139794",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+17807136337",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Wood Buffalo Wellness Society",
+   "website": "https://woodbuffalowellnesssociety.com",
+   "note": {
+    "en": "Sites: Sakihitowin Recovery Living Program - House 1; Sakihitowin Recovery Living Program - House 2; Sakihitowin Recovery Living Program - House 3; Sakihitowin Recovery Living Program - House 4; Sakihitowin Recovery Living Program - House 5; Sakihitowin Recovery Living Program - House 6."
+   }
+  },
+  {
+   "id": "cur:ab-her-recovery-glendon",
+   "name": "Her Recovery",
+   "region": "CA-AB",
+   "locality": "Glendon",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802428029",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "women_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Glendon Treatment Center Inc.",
+   "website": "https://HerRecovery.ca",
+   "flag": {
+    "en": "Women only per program name; confirm"
+   }
+  },
+  {
+   "id": "cur:ab-northern-addictions-centre-adult-withdrawal-management-servi",
+   "name": "Northern Addictions Centre - Adult Withdrawal Management Services",
+   "region": "CA-AB",
+   "locality": "Grande Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805386350",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-northern-addictions-centre-adult-bed-based-treatment-grande",
+   "name": "Northern Addictions Centre - Adult Bed-based Treatment",
+   "region": "CA-AB",
+   "locality": "Grande Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805386350",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-hope-haven-second-stage-housing-grande-prairie",
+   "name": "Hope Haven Second Stage Housing",
+   "region": "CA-AB",
+   "locality": "Grande Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805333025",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Rising Above Ministry, Grande Prairie",
+   "website": "https://www.RisingAboveGP.com"
+  },
+  {
+   "id": "cur:ab-rising-above-ministry-grande-prairie",
+   "name": "Rising Above Ministry",
+   "region": "CA-AB",
+   "locality": "Grande Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805333025",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Rising Above Ministry, Grande Prairie",
+   "website": "https://www.RisingAboveGP.com"
+  },
+  {
+   "id": "cur:ab-summit-house-grande-prairie",
+   "name": "Summit House",
+   "region": "CA-AB",
+   "locality": "Grande Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805333025",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Rising Above Ministry, Grande Prairie",
+   "website": "https://www.RisingAboveGP.com"
+  },
+  {
+   "id": "cur:ab-lakeview-recovery-community-gunn",
+   "name": "Lakeview Recovery Community",
+   "region": "CA-AB",
+   "locality": "Gunn",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15873407073",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "ROSC Solutions Group Inc.",
+   "website": "https://www.lakeviewrc.ca"
+  },
+  {
+   "id": "cur:ab-m-i-t-a-a-detox-centre-high-prairie",
+   "name": "M.I.T.A.A. Detox Centre",
+   "region": "CA-AB",
+   "locality": "High Prairie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17805233372",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Metis Indian Town Alcohol Association"
+  },
+  {
+   "id": "cur:ab-narrow-road-home-high-river",
+   "name": "Narrow Road Home",
+   "region": "CA-AB",
+   "locality": "High River",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14037100744",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Narrow Road Society",
+   "website": "https://NarrowRoadHome.com"
+  },
+  {
+   "id": "cur:ab-clear-hills-youth-treatment-centre-hythe",
+   "name": "Clear Hills Youth Treatment Centre",
+   "region": "CA-AB",
+   "locality": "Hythe",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802184606",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Clear Hills Youth Treatment Centre",
+   "website": "https://WWW.clearhills.ca"
+  },
+  {
+   "id": "cur:ab-fresh-start-recovery-centre-lethbridge",
+   "name": "Fresh Start Recovery Centre",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033876266",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Fresh Start Recovery Centre",
+   "website": "https://www.freshstartrecovery.ca",
+   "note": {
+    "en": "Sites: Fresh Start Recovery Centre Site 2; Fresh Start Recovery Centre Site 3."
+   }
+  },
+  {
+   "id": "cur:ab-lethbridge-recovery-centre-adult-withdrawal-management-servi",
+   "name": "Lethbridge Recovery Centre - Adult Withdrawal Management Services",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033886243",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-lethbridge-youth-treatment-centre-bed-based-services-lethbri",
+   "name": "Lethbridge Youth Treatment Centre - Bed based Services",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033887600",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-southern-alcare-manor-lethbridge",
+   "name": "Southern Alcare Manor",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033280955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Southern Alcare Society and Industries",
+   "website": "https://www.SouthernAlcareManor.ca"
+  },
+  {
+   "id": "cur:ab-libertas-home-lethbridge",
+   "name": "Libertas Home",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033201159",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Streets Alive Family Support Association",
+   "website": "https://www.streetsalive.ca"
+  },
+  {
+   "id": "cur:ab-parkside-home-lethbridge",
+   "name": "Parkside Home",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033201159",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Streets Alive Family Support Association",
+   "website": "https://www.streetsalive.ca"
+  },
+  {
+   "id": "cur:ab-segue-home-lethbridge",
+   "name": "Segue Home",
+   "region": "CA-AB",
+   "locality": "Lethbridge",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14033201159",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Streets Alive Family Support Association",
+   "website": "https://www.streetsalive.ca"
+  },
+  {
+   "id": "cur:ab-family-healing-center-lloydminster",
+   "name": "Family Healing Center",
+   "region": "CA-AB",
+   "locality": "Lloydminster",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18772013955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Residents in Recovery Society",
+   "website": "https://www.residentsinrecovery.com/"
+  },
+  {
+   "id": "cur:ab-family-sober-living-complex-lloydminster",
+   "name": "Family Sober Living Complex",
+   "region": "CA-AB",
+   "locality": "Lloydminster",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18772013955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Residents in Recovery Society",
+   "website": "https://www.residentsinrecovery.com/"
+  },
+  {
+   "id": "cur:ab-residents-in-recovery-lloydminster",
+   "name": "Residents in Recovery",
+   "region": "CA-AB",
+   "locality": "Lloydminster",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18772013955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Residents in Recovery Society",
+   "website": "https://www.residentsinrecovery.com/"
+  },
+  {
+   "id": "cur:ab-residents-in-recovery-sober-living-lloydminster",
+   "name": "Residents in Recovery sober living",
+   "region": "CA-AB",
+   "locality": "Lloydminster",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18772013955",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Residents in Recovery Society",
+   "website": "https://www.residentsinrecovery.com/",
+   "note": {
+    "en": "Sites: Sober Living House 1; Sober Living House 2."
+   }
+  },
+  {
+   "id": "cur:ab-lynx-recovery-house-medicine-hat",
+   "name": "Lynx Recovery House",
+   "region": "CA-AB",
+   "locality": "Medicine Hat",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035271588",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "McMan Youth, Family and Community Services Association",
+   "website": "https://www.McManSouth.ca",
+   "note": {
+    "en": "Sites: Lynx Recovery House - 545; Lynx Recovery House - 547; Lynx Recovery House - 549."
+   }
+  },
+  {
+   "id": "cur:ab-medicine-hat-recovery-centre-adult-bed-based-treatment-medic",
+   "name": "Medicine Hat Recovery Centre - Adult Bed-based Treatment",
+   "region": "CA-AB",
+   "locality": "Medicine Hat",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035299021",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-medicine-hat-recovery-centre-adult-withdrawal-management-ser",
+   "name": "Medicine Hat Recovery Centre - Adult Withdrawal Management Services",
+   "region": "CA-AB",
+   "locality": "Medicine Hat",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035299021",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca"
+  },
+  {
+   "id": "cur:ab-shunda-creek-recovery-center-nordegg",
+   "name": "Shunda Creek Recovery Center",
+   "region": "CA-AB",
+   "locality": "Nordegg",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14038290405",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Enviros Wilderness School Association",
+   "website": "https://www.enviros.org"
+  },
+  {
+   "id": "cur:ab-nayoskan-addictions-and-treatment-center-ponoka",
+   "name": "Nayoskan Addictions and Treatment Center",
+   "region": "CA-AB",
+   "locality": "Ponoka",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15877680228",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Maskwacis Health Services (MHS)",
+   "website": "https://www.mymhs.ca"
+  },
+  {
+   "id": "cur:ab-teen-challenge-alberta-men-s-centre-priddis",
+   "name": "Teen Challenge Alberta Men's Centre",
+   "region": "CA-AB",
+   "locality": "Priddis",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14039313501",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "men_only",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Teen Challenge Canada Inc.",
+   "website": "https://www.tcalberta.ca/"
+  },
+  {
+   "id": "cur:ab-safe-harbour-medically-supported-detox-program-red-deer",
+   "name": "Safe Harbour Medically Supported Detox Program",
+   "region": "CA-AB",
+   "locality": "Red Deer",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14035057693",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Central Alberta's Safe Harbour Society Health and Housing",
+   "website": "https://SafeHarbourSociety.org"
+  },
+  {
+   "id": "cur:ab-red-deer-protection-of-children-abusing-drugs-pchad-red-deer",
+   "name": "Red Deer Protection of Children Abusing Drugs (PChAD)",
+   "region": "CA-AB",
+   "locality": "Red Deer",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15874572270",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Recovery Alberta",
+   "website": "https://RecoveryAlberta.ca",
+   "note": {
+    "en": "Protection of Children Abusing Drugs: a court-ordered safe house for detox and assessment. Parents or guardians apply for a protection order."
+   }
+  },
+  {
+   "id": "cur:ab-red-deer-dream-centre-red-deer",
+   "name": "Red Deer Dream Centre",
+   "region": "CA-AB",
+   "locality": "Red Deer",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14034669100",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Red Deer Dream Centre Society",
+   "website": "https://www.RDDC.ca"
+  },
+  {
+   "id": "cur:ab-red-deer-recovery-community-red-deer",
+   "name": "Red Deer Recovery Community",
+   "region": "CA-AB",
+   "locality": "Red Deer",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17783846909",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "The Last Door Recovery Society",
+   "website": "https://www.lastdoor.org"
+  },
+  {
+   "id": "cur:ab-discovery-acres-recovery-wellness-red-deer-county",
+   "name": "Discovery Acres Recovery & Wellness",
+   "region": "CA-AB",
+   "locality": "Red Deer County",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14038370172",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Discovery Acres Recovery & Wellness Inc.",
+   "website": "https://Discoveryacres.ca"
+  },
+  {
+   "id": "cur:ab-hope-in-strathcona-sherwood-park",
+   "name": "Hope in Strathcona",
+   "region": "CA-AB",
+   "locality": "Sherwood Park",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802987187",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Hope in Strathcona : A post recovery home association",
+   "website": "https://hopeinstrathcona.com/"
+  },
+  {
+   "id": "cur:ab-siksika-iitaisokinaapyoyis-healing-lodge-recovery-community",
+   "name": "Siksika Iitaisokinaapyoyis Healing Lodge Recovery Community",
+   "region": "CA-AB",
+   "locality": "Siksika",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14093615126",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long",
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Provincial list shows a 409 area code, which is not an Alberta code. Likely a typo for 403."
+   },
+   "status": "active",
+   "orgName": "Siksika Iitaisokinaapyoyis Healing Lodge Recovery Community",
+   "website": "https://www.siksikarecovery.com",
+   "flag": {
+    "en": "Phone may be wrong"
+   }
+  },
+  {
+   "id": "cur:ab-poundmaker-s-lodge-treatment-centres-st-albert",
+   "name": "Poundmaker's Lodge Treatment Centres",
+   "region": "CA-AB",
+   "locality": "St. Albert",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804581884",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Poundmaker's Lodge Treatment Centres",
+   "website": "https://PoundmakersLodge.ca"
+  },
+  {
+   "id": "cur:ab-blood-tribe-iitakamotsiipiohsopi-recovery-community-btirc-st",
+   "name": "Blood Tribe Iitakamotsiipiohsopi Recovery Community (BTIRC)",
+   "region": "CA-AB",
+   "locality": "Stand Off",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14037373888",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential_long"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Blood Tribe Department of Health Inc.",
+   "website": "https://BTDH.ca"
+  },
+  {
+   "id": "cur:ab-bringing-the-spirit-home-btsh-program-stand-off",
+   "name": "Bringing the Spirit Home (BTSH) Program",
+   "region": "CA-AB",
+   "locality": "Stand Off",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14037373888",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Blood Tribe Department of Health Inc.",
+   "website": "https://BTDH.ca"
+  },
+  {
+   "id": "cur:ab-lethbridge-wellness-shelter-stabilization-unit-stand-off",
+   "name": "Lethbridge Wellness Shelter - Stabilization Unit",
+   "region": "CA-AB",
+   "locality": "Stand Off",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15876125356",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "withdrawal_management"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Blood Tribe Department of Health Inc.",
+   "website": "https://BTDH.ca"
+  },
+  {
+   "id": "cur:ab-building-bridges-care-to-home-stand-off",
+   "name": "Building Bridges Care to Home",
+   "region": "CA-AB",
+   "locality": "Stand Off",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14037372444",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "sober_housing"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Kainai Transition Centre Society",
+   "website": "https://KTCSBloodTribe.com"
+  },
+  {
+   "id": "cur:ab-elk-house-stony-plain",
+   "name": "Elk House",
+   "region": "CA-AB",
+   "locality": "Stony Plain",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802160595",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "2658886 Alberta Inc O/A Sturdy Wings"
+  },
+  {
+   "id": "cur:ab-iskwew-healing-lodge-sturgeon-county",
+   "name": "Iskwew Healing Lodge",
+   "region": "CA-AB",
+   "locality": "Sturgeon County",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17804881160",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Poundmaker's Lodge Treatment Centres",
+   "website": "https://PoundmakersLodge.ca"
+  },
+  {
+   "id": "cur:ab-nightwind-treatment-centre-kihew-house-sturgeon-county",
+   "name": "Nightwind Treatment Centre, Kihew House",
+   "region": "CA-AB",
+   "locality": "Sturgeon County",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17809613200",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "T.L.C.C. Inc",
+   "website": "https://NightWind.ca"
+  },
+  {
+   "id": "cur:ab-whitney-house-sylvan-lake",
+   "name": "Whitney House",
+   "region": "CA-AB",
+   "locality": "Sylvan Lake",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17802780784",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "Elizabeth Szarka-Magpie Counselling",
+   "website": "https://www.libbyszarka.ca/"
+  },
+  {
+   "id": "cur:ab-irecover-alberta-tees",
+   "name": "iRecover Alberta",
+   "region": "CA-AB",
+   "locality": "Tees",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18773874155",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "iRecover Treatment Centers INC.",
+   "website": "https://iRecover.ca/Central-Alberta"
+  },
+  {
+   "id": "cur:ab-nightwind-treatment-centre-grandmother-turtle-house-gmt-west",
+   "name": "Nightwind Treatment Centre, Grandmother Turtle House (GMT)",
+   "region": "CA-AB",
+   "locality": "Westlock",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+17803497010",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ab-residential-list"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
+   },
+   "status": "active",
+   "orgName": "T.L.C.C. Inc",
+   "website": "https://NightWind.ca"
+  },
+  {
+   "id": "cur:ab-ahs-youth-day-treatment",
+   "name": "AHS Youth Intensive Day Treatment",
+   "region": "CA-AB",
+   "locality": "Edmonton, Calgary",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18663322322",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "intensive_outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "ahs-youth"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "note": {
+    "en": "12-week day program for youth who need more than counselling. Calgary has residential support for youth who live too far away. Access through the Addiction Helpline."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

@@ -1,0 +1,701 @@
+{
+ "country": "US",
+ "sources": [
+  {
+   "id": "curated",
+   "name": "Treatment Help curated entries",
+   "url": "https://github.com/scottkroyer/treatment-helper",
+   "license": "curated (project)",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "mn-prototype",
+   "name": "MN Women's Treatment Tracker prototype (Dec 2026)",
+   "url": "https://github.com/scottkroyer/mn-womens-tx-planner",
+   "license": "project",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "afsp-lgbtq",
+   "name": "AFSP LGBTQ crisis and support resources",
+   "url": "https://afsp.org/lgbtq-crisis-and-support-resources",
+   "license": "reference only",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "crisisLines": [
+  {
+   "id": "cl:us-911",
+   "name": {
+    "en": "911 Emergency"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "911"
+    }
+   ],
+   "topics": [
+    "emergency"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "curated"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "priority": 100,
+   "interpretation": true
+  },
+  {
+   "id": "cl:us-988",
+   "name": {
+    "en": "988 Suicide & Crisis Lifeline"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "988"
+    },
+    {
+     "kind": "text",
+     "value": "988"
+    },
+    {
+     "kind": "chat",
+     "value": "https://988lifeline.org/chat"
+    }
+   ],
+   "topics": [
+    "suicide",
+    "mental_health",
+    "substance_use"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "afsp-lgbtq"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Seen on a third-party list on 2026-12-05. Confirm on the operator's own site. Spanish option and interpreter coverage are guesses."
+   },
+   "status": "active",
+   "priority": 95,
+   "interpretation": true,
+   "description": {
+    "en": "Call or text 988. Press 1 for the Veterans Crisis Line. The LGBTQ+ youth 'press 3' option ended in July 2025."
+   }
+  },
+  {
+   "id": "cl:us-veterans",
+   "name": {
+    "en": "Veterans Crisis Line"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "988",
+     "label": {
+      "en": "Call 988, then press 1"
+     }
+    },
+    {
+     "kind": "text",
+     "value": "838255"
+    }
+   ],
+   "topics": [
+    "suicide",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults",
+    "other": [
+     "veterans"
+    ]
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "curated"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Text 838255 from memory, not checked."
+   },
+   "status": "active",
+   "priority": 70
+  },
+  {
+   "id": "cl:us-samhsa-helpline",
+   "name": {
+    "en": "SAMHSA National Helpline"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18006624357"
+    }
+   ],
+   "topics": [
+    "treatment_referral",
+    "substance_use",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "curated"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Number from memory; confirm on samhsa.gov."
+   },
+   "status": "active",
+   "priority": 80,
+   "description": {
+    "en": "Free, confidential treatment referral and information."
+   }
+  },
+  {
+   "id": "cl:us-trevor",
+   "name": {
+    "en": "The Trevor Project"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18664887386"
+    },
+    {
+     "kind": "text",
+     "value": "678678",
+     "keyword": "START"
+    }
+   ],
+   "topics": [
+    "suicide",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "specific",
+    "youth": "youth_only",
+    "ageMax": 24
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "curated"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "AFSP page did not list numbers. Phone and text keyword from memory."
+   },
+   "status": "active",
+   "priority": 75
+  },
+  {
+   "id": "cl:us-translifeline",
+   "name": {
+    "en": "Trans Lifeline (US)"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18775658860"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "suicide"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "specific",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "Hours vary"
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "afsp-lgbtq"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Seen on a third-party list on 2026-12-05. Confirm on the operator's own site. Hours and Spanish are guesses."
+   },
+   "status": "active",
+   "priority": 60
+  },
+  {
+   "id": "cl:us-crisistextline",
+   "name": {
+    "en": "Crisis Text Line"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "text",
+     "value": "741741",
+     "keyword": "HOME"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "suicide"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "afsp-lgbtq"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "AFSP shows keyword TALK; any word starts a chat."
+   },
+   "status": "active",
+   "priority": 65
+  },
+  {
+   "id": "cl:us-ndvh",
+   "name": {
+    "en": "National Domestic Violence Hotline"
+   },
+   "scope": {
+    "level": "national"
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18007997233"
+    },
+    {
+     "kind": "text",
+     "value": "88788",
+     "keyword": "START"
+    }
+   ],
+   "topics": [
+    "domestic_violence",
+    "shelter"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "youth_and_adults"
+   },
+   "languages": [
+    "en",
+    "es"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "curated"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "From memory; confirm on thehotline.org."
+   },
+   "status": "active",
+   "priority": 55
+  },
+  {
+   "id": "cl:mn-hennepin-county-cope-mobile-crisis",
+   "name": {
+    "en": "Hennepin County COPE mobile crisis"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Hennepin County"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16125961223"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "suicide",
+    "crisis_stabilization"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "adults_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "24/7"
+   },
+   "is24x7": true,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "Adults, 24/7"
+   }
+  },
+  {
+   "id": "cl:mn-ramsey-county-adult-crisis-line",
+   "name": {
+    "en": "Ramsey County adult crisis line"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Ramsey County"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16512667900"
+    }
+   ],
+   "topics": [
+    "mental_health",
+    "suicide",
+    "crisis_stabilization"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "24/7. Covers St. Paul and White Bear Lake"
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "24/7. Covers St. Paul and White Bear Lake"
+   }
+  },
+  {
+   "id": "cl:mn-1800-chicago-walk-in-center",
+   "name": {
+    "en": "1800 Chicago walk-in center"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Hennepin County"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16128793115"
+    }
+   ],
+   "topics": [
+    "crisis_stabilization",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "Hennepin County, daily 9 a.m. to 9 p.m."
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "Hennepin County, daily 9 a.m. to 9 p.m."
+   }
+  },
+  {
+   "id": "cl:mn-1800-chicago-crisis-residence",
+   "name": {
+    "en": "1800 Chicago crisis residence"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Hennepin County"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16125405700"
+    }
+   ],
+   "topics": [
+    "crisis_stabilization",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "Phone screening for a 3 to 10 day stay"
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "Phone screening for a 3 to 10 day stay"
+   }
+  },
+  {
+   "id": "cl:mn-hennepin-shelter-hotline",
+   "name": {
+    "en": "Hennepin Shelter Hotline"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Hennepin County"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16122048200"
+    }
+   ],
+   "topics": [
+    "shelter"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "Ask about women-only beds"
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "Ask about women-only beds"
+   }
+  },
+  {
+   "id": "cl:mn-people-incorporated-central-access",
+   "name": {
+    "en": "People Incorporated Central Access"
+   },
+   "scope": {
+    "level": "local",
+    "regions": [
+     "US-MN"
+    ],
+    "localities": [
+     "Twin Cities metro"
+    ]
+   },
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16517740011"
+    }
+   ],
+   "topics": [
+    "crisis_stabilization",
+    "mental_health"
+   ],
+   "audience": {
+    "gender": "any",
+    "lgbtq": "none",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en"
+   ],
+   "hours": {
+    "en": "Crisis residences and IRTS openings, weekdays 7 to 5"
+   },
+   "is24x7": false,
+   "sourceIds": [
+    "mn-prototype"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-01",
+    "note": "Carried over from the prototype; gathered Dec 2026, exact day not recorded."
+   },
+   "status": "active",
+   "priority": 40,
+   "description": {
+    "en": "Crisis residences and IRTS openings, weekdays 7 to 5"
+   }
+  }
+ ]
+}
