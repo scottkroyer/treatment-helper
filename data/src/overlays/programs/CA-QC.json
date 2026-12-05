@@ -782,7 +782,7 @@
    "audience": {
     "gender": "any",
     "lgbtq": "unknown",
-    "youth": "youth_only",
+    "youth": "youth_and_adults",
     "ageMin": 12,
     "ageMax": 25
    },

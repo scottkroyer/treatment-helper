@@ -41,7 +41,7 @@
    "audience": {
     "gender": "any",
     "lgbtq": "unknown",
-    "youth": "adults_only"
+    "youth": "youth_and_adults"
    },
    "languages": [
     "en"
@@ -53,7 +53,7 @@
    "verification": {
     "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "Youth admitted only in emergencies, so marked adults_only."
+    "note": "Youth are admitted only in emergencies (see note)."
    },
    "status": "active",
    "orgName": "Health PEI",

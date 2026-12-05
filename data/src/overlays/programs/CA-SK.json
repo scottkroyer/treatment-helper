@@ -433,7 +433,7 @@
    "audience": {
     "gender": "men_only",
     "lgbtq": "unknown",
-    "youth": "youth_only",
+    "youth": "youth_and_adults",
     "ageMin": 12,
     "ageMax": 24,
     "other": [
@@ -581,9 +581,9 @@
     "outpatient"
    ],
    "audience": {
-    "gender": "unknown",
+    "gender": "women_only",
     "lgbtq": "unknown",
-    "youth": "youth_only",
+    "youth": "youth_and_adults",
     "ageMin": 12,
     "ageMax": 24,
     "other": [
@@ -604,7 +604,7 @@
    },
    "status": "active",
    "note": {
-    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Transgender, Non-Binary; ages 12 to 24; in-patient, out-patient. Not women-only in the strict sense: also serves transgender and non-binary people."
+    "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Transgender, Non-Binary; ages 12 to 24; in-patient, out-patient. Does not admit men; also serves transgender and non-binary people."
    }
   },
   {

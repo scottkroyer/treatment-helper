@@ -307,7 +307,7 @@
    "audience": {
     "gender": "any",
     "lgbtq": "unknown",
-    "youth": "youth_only",
+    "youth": "adults_only",
     "ageMin": 18,
     "ageMax": 24,
     "other": [
@@ -559,7 +559,7 @@
    "audience": {
     "gender": "any",
     "lgbtq": "unknown",
-    "youth": "youth_only",
+    "youth": "youth_and_adults",
     "ageMin": 12,
     "ageMax": 24,
     "other": [
