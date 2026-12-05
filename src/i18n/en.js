@@ -302,6 +302,7 @@ export default {
   'appt.past': "Was {date}. Did you go?",
   'appt.pastDate': "That date has passed. Choose today or a later date.",
   'appt.savedWhereToday': "It is listed here, and on Today near the top. Add it to your calendar to get a reminder.",
+  'appt.missedTitle': "Did you go?",
   'common.saved': 'Saved',
   'common.delete': 'Delete',
   'common.cancel': 'Cancel',

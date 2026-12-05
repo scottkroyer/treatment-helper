@@ -6,7 +6,7 @@ import * as S from './store/state.js';
 import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
-import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment } from './today.js';
+import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
@@ -212,11 +212,16 @@ function nextApptSum() {
   return '<a class="sum-appt" href="#today">' + esc(t('sum.nextAppt')) + ' <b>' + esc(when) + '</b></a>';
 }
 
+let lastDueAnnounced = null;
 function renderSum() {
   const s = summary(app.state, today());
-  $('sum').innerHTML = '<div><b>' + s.onList + '</b>' + esc(t('sum.onList')) + '</div><div><b>' + s.waitlisted + '</b>' + esc(t('sum.waitlisted')) +
+  if (lastDueAnnounced !== null && s.due !== lastDueAnnounced) $('sumlive').textContent = s.due + ' ' + t('sum.due');
+  lastDueAnnounced = s.due;
+  const html = '<div><b>' + s.onList + '</b>' + esc(t('sum.onList')) + '</div><div><b>' + s.waitlisted + '</b>' + esc(t('sum.waitlisted')) +
     '</div><div><b>' + s.intake + '</b>' + esc(t('sum.intake')) + '</div><div class="' + (s.due ? 'due' : '') + '"><b>' + s.due + '</b>' + esc(t('sum.due')) + '</div>' +
     nextApptSum();
+  // Skip identical updates so focus on the "Next appointment" link is not lost.
+  if ($('sum').innerHTML !== html) $('sum').innerHTML = html;
 }
 
 /* ---------- Today ---------- */
@@ -236,7 +241,7 @@ function taskCard(tk, day, primary) {
   if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
-  h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
+  if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
   h += '</div></article>';
   return h;
 }
@@ -257,6 +262,10 @@ function renderToday() {
   }
   if (pl.also.length) {
     h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  }
+  const missed = missedAppointments(app.state, day);
+  if (missed.length) {
+    h += '<h2 class="grp">' + esc(t('appt.missedTitle')) + '</h2><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
   const appts = upcomingAppointments(app.state, day);
   if (appts.length) {
@@ -347,7 +356,7 @@ function renderMine() {
   let h = '<p class="lead">' + esc(t('mine.lead')) + '</p>';
   if (!ids.length) { $('v-mylist').innerHTML = h + '<div class="empty">' + esc(t('mine.empty')) + ' <a href="#find">' + esc(t('nav.find')) + '</a></div>'; return; }
   const day = today();
-  const nextDue = (id) => { const ds = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done).map((tk) => tk.due).sort(); return ds[0] || '9999'; };
+  const nextDue = (id) => { const ds = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && !(tk.kind === 'appt' && tk.due < day)).map((tk) => tk.due).sort(); return ds[0] || '9999'; };
   ids.sort((a, b) => (nextDue(a) < nextDue(b) ? -1 : nextDue(a) > nextDue(b) ? 1 : 0));
   h += '<div class="list">';
   ids.forEach((id) => {
@@ -695,10 +704,12 @@ document.addEventListener('change', async (ev) => {
 
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
+let renderedDay = today();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  renderSum(); updateBadge();
-  if (app.view === 'today' || app.view === 'mylist') render();
+  updateBadge();
+  // Full re-render only on a new day, so half-filled forms survive a quick switch to the calendar.
+  if (today() !== renderedDay) { renderedDay = today(); render(); } else renderSum();
 });
 // Keep "Next appointment" current while the page stays open.
 setInterval(() => { if (document.visibilityState === 'visible') renderSum(); }, 60000);

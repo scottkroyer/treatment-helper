@@ -68,3 +68,8 @@ export function nextAppointment(state, day, nowHm) {
   return state.tasks.filter((tk) => live(state)(tk) && (tk.due > day || (tk.due === day && (!tk.time || tk.time >= nowHm))))
     .sort((a, b) => apptKey(a).localeCompare(apptKey(b)) || String(a.id).localeCompare(String(b.id)))[0] || null;
 }
+
+/** Past appointments not yet marked as attended, most recent first. */
+export function missedAppointments(state, day) {
+  return state.tasks.filter((tk) => live(state)(tk) && tk.due < day).sort((a, b) => apptKey(b).localeCompare(apptKey(a)));
+}

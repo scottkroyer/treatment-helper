@@ -295,6 +295,7 @@ export default {
   'appt.past': "Était le {date}. Y êtes-vous allé?",
   'appt.pastDate': "Cette date est passée. Choisissez aujourd’hui ou plus tard.",
   'appt.savedWhereToday': "Il figure ici, et en haut de la page Aujourd’hui. Ajoutez-le à votre calendrier pour avoir un rappel.",
+  'appt.missedTitle': "Y êtes-vous allé?",
   'common.saved': 'Enregistré',
   'common.delete': 'Supprimer',
   'common.cancel': 'Annuler',
