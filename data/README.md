@@ -33,5 +33,5 @@ dist/                               built bundles (committed)
 
 - US programs come from the SAMHSA import (about 19.1k) plus 20 Minnesota curated records.
 - SAMHSA has no stable facility id; ids are name + street + ZIP, so a move or rename tombstones the old record.
-- NT and NU have no in-territory treatment programs (NWT contracts out-of-territory facilities; Nunavut's Iqaluit recovery centre was still under construction). ON and QC are still thin outside Indigenous centres, Renascent and the Outaouais region. NS youth (IWK) not added: site could not be read.
-- 15 records are `unconfirmed` (run `npm run validate:dataset` to list them).
+- NT and NU have no in-territory treatment programs (NT has only the territorial referral office; NU has none listed). ON and QC are still thin outside Indigenous centres, Renascent and the Outaouais region. NS youth (IWK) not added: site could not be read.
+- 4 program records are `unconfirmed` (run `npm run validate:dataset` to list them). Every crisis line phone number is checked against an operator or government page; a few hours or language details the sources leave out are noted in `verification.note`.

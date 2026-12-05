@@ -130,7 +130,7 @@ function contactsHtml(contacts, { compact } = {}) {
       const num = telHref(c.value);
       const href = 'sms:' + num + (c.keyword ? '?&body=' + encodeURIComponent(c.keyword) : '');
       const txt = c.keyword ? t('contact.textKeyword', { keyword: c.keyword, number: phoneDisplay(c.value) }) : phoneDisplay(c.value);
-      h += '<a href="' + esc(href) + '"><small>' + esc(t('contact.text')) + '</small><span>' + esc(txt) + '</span></a>';
+      h += '<a href="' + esc(href) + '"><small>' + esc(c.label ? t('contact.text') + ' · ' + pick(c.label) : t('contact.text')) + '</small><span>' + esc(txt) + '</span></a>';
     } else if ((c.kind === 'chat' || c.kind === 'web') && !compact) {
       const u = safeUrl(c.value);
       if (u) h += '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"><small>' + esc(t('contact.' + c.kind)) + '</small><span>' + esc(new URL(u).hostname.replace(/^www\./, '')) + '</span></a>';

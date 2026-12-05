@@ -21,6 +21,55 @@
    "url": "https://afsp.org/lgbtq-crisis-and-support-resources",
    "license": "reference only",
    "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "988lifeline",
+   "name": "988 Suicide & Crisis Lifeline",
+   "url": "https://988lifeline.org/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "vcl",
+   "name": "Veterans Crisis Line",
+   "url": "https://www.veteranscrisisline.net/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "samhsa-nh",
+   "name": "SAMHSA National Helpline",
+   "url": "https://www.samhsa.gov/find-help/helplines/national-helpline",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "trevor",
+   "name": "The Trevor Project: Get help",
+   "url": "https://www.thetrevorproject.org/get-help/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "translifeline",
+   "name": "Trans Lifeline: Hotline",
+   "url": "https://translifeline.org/hotline/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "ctl",
+   "name": "Crisis Text Line",
+   "url": "https://www.crisistextline.org/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "ndvh",
+   "name": "National Domestic Violence Hotline",
+   "url": "https://www.thehotline.org/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
   }
  ],
  "crisisLines": [
@@ -84,7 +133,7 @@
     },
     {
      "kind": "chat",
-     "value": "https://988lifeline.org/chat"
+     "value": "https://chat.988lifeline.org/"
     }
    ],
    "topics": [
@@ -106,19 +155,20 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "afsp-lgbtq"
+    "988lifeline"
    ],
    "verification": {
-    "level": "unconfirmed",
+    "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "Seen on a third-party list on 2026-12-05. Confirm on the operator's own site. Spanish option and interpreter coverage are guesses."
+    "note": "Spanish text and chat confirmed on 988lifeline.org; site links interpretation services. Spanish by phone not stated on the home page."
    },
    "status": "active",
    "priority": 95,
    "interpretation": true,
    "description": {
     "en": "Call or text 988. Press 1 for the Veterans Crisis Line. The LGBTQ+ youth 'press 3' option ended in July 2025."
-   }
+   },
+   "sourceUrl": "https://988lifeline.org/"
   },
   {
    "id": "cl:us-veterans",
@@ -139,6 +189,10 @@
     {
      "kind": "text",
      "value": "838255"
+    },
+    {
+     "kind": "chat",
+     "value": "https://www.veteranscrisisline.net/get-help-now/chat/"
     }
    ],
    "topics": [
@@ -161,15 +215,18 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "vcl"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "Text 838255 from memory, not checked."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
-   "priority": 70
+   "priority": 70,
+   "description": {
+    "en": "Dial 988 then press 1, or text 838255. Free and confidential, 24/7."
+   },
+   "sourceUrl": "https://www.veteranscrisisline.net/"
   },
   {
    "id": "cl:us-samhsa-helpline",
@@ -183,6 +240,10 @@
     {
      "kind": "call",
      "value": "+18006624357"
+    },
+    {
+     "kind": "tty",
+     "value": "+18004874889"
     }
    ],
    "topics": [
@@ -204,18 +265,18 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "samhsa-nh"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "Number from memory; confirm on samhsa.gov."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
    "priority": 80,
    "description": {
     "en": "Free, confidential treatment referral and information."
-   }
+   },
+   "sourceUrl": "https://www.samhsa.gov/find-help/helplines/national-helpline"
   },
   {
    "id": "cl:us-trevor",
@@ -234,6 +295,10 @@
      "kind": "text",
      "value": "678678",
      "keyword": "START"
+    },
+    {
+     "kind": "tty",
+     "value": "+18668033699"
     }
    ],
    "topics": [
@@ -254,15 +319,15 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "trevor"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "AFSP page did not list numbers. Phone and text keyword from memory."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
-   "priority": 75
+   "priority": 75,
+   "sourceUrl": "https://www.thetrevorproject.org/get-help/"
   },
   {
    "id": "cl:us-translifeline",
@@ -292,19 +357,22 @@
     "es"
    ],
    "hours": {
-    "en": "Hours vary"
+    "en": "Mon-Fri 10 AM-6 PM Pacific (1-9 PM Eastern)"
    },
    "is24x7": false,
    "sourceIds": [
-    "afsp-lgbtq"
+    "translifeline"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "Seen on a third-party list on 2026-12-05. Confirm on the operator's own site. Hours and Spanish are guesses."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
-   "priority": 60
+   "priority": 60,
+   "description": {
+    "en": "Peer support run by and for trans people. Press 2 for Spanish."
+   },
+   "sourceUrl": "https://translifeline.org/hotline/"
   },
   {
    "id": "cl:us-crisistextline",
@@ -319,6 +387,15 @@
      "kind": "text",
      "value": "741741",
      "keyword": "HOME"
+    },
+    {
+     "kind": "text",
+     "value": "741741",
+     "keyword": "HOLA",
+     "label": {
+      "en": "Spanish",
+      "es": "Español"
+     }
     }
    ],
    "topics": [
@@ -339,15 +416,15 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "afsp-lgbtq"
+    "ctl"
    ],
    "verification": {
-    "level": "unconfirmed",
-    "lastVerified": "2026-12-05",
-    "note": "AFSP shows keyword TALK; any word starts a chat."
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
    },
    "status": "active",
-   "priority": 65
+   "priority": 65,
+   "sourceUrl": "https://www.crisistextline.org/"
   },
   {
    "id": "cl:us-ndvh",
@@ -386,15 +463,16 @@
    },
    "is24x7": true,
    "sourceIds": [
-    "curated"
+    "ndvh"
    ],
    "verification": {
-    "level": "unconfirmed",
+    "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "From memory; confirm on thehotline.org."
+    "note": "Spanish site linked from the home page; phone languages not stated."
    },
    "status": "active",
-   "priority": 55
+   "priority": 55,
+   "sourceUrl": "https://www.thehotline.org/"
   },
   {
    "id": "cl:mn-hennepin-county-cope-mobile-crisis",
