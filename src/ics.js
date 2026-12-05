@@ -36,15 +36,22 @@ function stamp(now) { return now.toISOString().replace(/[-:]/g, '').replace(/\.\
 export function buildIcs(events, now = new Date()) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Treatment Help//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   events.forEach((e) => {
-    lines.push('BEGIN:VEVENT',
-      'UID:' + e.uid + '@treatment-help.invalid',
-      'DTSTAMP:' + stamp(now),
-      'DTSTART;VALUE=DATE:' + ymd(e.date),
-      'DTEND;VALUE=DATE:' + nextDay(e.date),
-      'SUMMARY:' + escText(e.title),
-      'TRANSP:TRANSPARENT');
+    lines.push('BEGIN:VEVENT', 'UID:' + e.uid + '@treatment-help.invalid', 'DTSTAMP:' + stamp(now));
+    if (e.time) {
+      // Floating local time (no time zone): the phone's calendar reads it as local wall-clock time.
+      const hm = e.time.replace(':', '').padEnd(4, '0').slice(0, 4);
+      const [h, m] = [Number(hm.slice(0, 2)), Number(hm.slice(2))];
+      const end = new Date(Date.UTC(2000, 0, 1, h + 1, m));
+      const endHm = String(end.getUTCHours()).padStart(2, '0') + String(end.getUTCMinutes()).padStart(2, '0');
+      const endDate = h === 23 ? nextDay(e.date) : ymd(e.date);
+      lines.push('DTSTART:' + ymd(e.date) + 'T' + hm + '00', 'DTEND:' + endDate + 'T' + endHm + '00', 'SUMMARY:' + escText(e.title));
+    } else {
+      lines.push('DTSTART;VALUE=DATE:' + ymd(e.date), 'DTEND;VALUE=DATE:' + nextDay(e.date), 'SUMMARY:' + escText(e.title), 'TRANSP:TRANSPARENT');
+    }
+    if (e.location) lines.push('LOCATION:' + escText(e.location));
     if (e.description) lines.push('DESCRIPTION:' + escText(e.description));
-    lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escText(e.title), 'TRIGGER;RELATED=START:PT9H', 'END:VALARM', 'END:VEVENT');
+    // [Guess] defaults from the design doc: 1 hour before a timed appointment, 9 a.m. on the day otherwise.
+    lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escText(e.title), 'TRIGGER;RELATED=START:' + (e.time ? '-PT1H' : 'PT9H'), 'END:VALARM', 'END:VEVENT');
   });
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
