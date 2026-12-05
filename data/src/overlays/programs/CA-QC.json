@@ -1,0 +1,156 @@
+{
+ "overlayFor": "CA-QC",
+ "sources": [
+  {
+   "id": "portage",
+   "name": "Portage",
+   "url": "https://portage.ca/en/quebec/english-adolescent-program/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:qc-portage-lac-echo",
+   "name": "Portage youth program (Lac Écho)",
+   "region": "CA-QC",
+   "locality": "Prévost",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14502242944",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 14,
+    "ageMax": 21
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "portage"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "website": "https://portage.ca",
+   "note": {
+    "en": "Residential drug rehabilitation for youth 14 to 21. Free for Quebec residents. Ext. 6162."
+   }
+  },
+  {
+   "id": "cur:qc-portage-st-malachie",
+   "name": "Portage adolescent and young adult centre (Saint-Malachie)",
+   "region": "CA-QC",
+   "locality": "Saint-Malachie",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+14186422472",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 14,
+    "ageMax": 21
+   },
+   "languages": [
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "portage"
+   ],
+   "verification": {
+    "level": "unconfirmed",
+    "lastVerified": "2026-12-05",
+    "note": "Phone came from a social media post quoted on portage.ca; confirm."
+   },
+   "status": "active",
+   "website": "https://portage.ca"
+  },
+  {
+   "id": "cur:qc-portage-head-office",
+   "name": "Portage (head office)",
+   "region": "CA-QC",
+   "locality": "Montreal",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18449390202",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "unknown"
+   },
+   "languages": [
+    "en",
+    "fr"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "portage"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "website": "https://portage.ca",
+   "note": {
+    "en": "General line for all Portage programs, including the mother and child centre and the adult and mental health programs."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

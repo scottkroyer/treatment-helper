@@ -1,0 +1,37 @@
+# Monthly dataset refresh: import -> build -> validate -> open a PR for human review.
+# Nothing auto-publishes. Merging the PR is the publish step (the app serves public/data/).
+name: dataset-refresh
+on:
+  schedule:
+    - cron: '17 9 3 * *'   # 3rd of each month, 09:17 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Keep the published bundles for continuity checks
+        run: cp -r public/data /tmp/prev-dist
+      - name: Import public sources
+        # SAMHSA importer is a first draft: field mapping is unverified (see data/README.md).
+        run: node data/tools/import-samhsa.mjs
+      - name: Build
+        run: node data/tools/build.mjs --previous /tmp/prev-dist
+      - name: Validate (fails on vanished ids or >5% drop in active programs)
+        run: |
+          set -o pipefail
+          node data/tools/validate.mjs data/dist --previous /tmp/prev-dist --max-removed-pct 5 2>&1 | tee /tmp/validate.txt
+      - name: Publish to the app's data folder
+        run: cp data/dist/*.json public/data/
+      - name: Open PR for review
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: dataset/refresh
+          title: 'Dataset refresh'
+          body-path: /tmp/validate.txt
+          commit-message: 'Dataset refresh'

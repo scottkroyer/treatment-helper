@@ -1,0 +1,584 @@
+{
+ "_note": "zh-Hans names are machine-drafted and need native-speaker review. zh-Hant not yet drafted.",
+ "US": [
+  {
+   "code": "US-AL",
+   "name": {
+    "en": "Alabama",
+    "fr": "Alabama",
+    "es": "Alabama",
+    "zh-Hans": "阿拉巴马州"
+   }
+  },
+  {
+   "code": "US-AK",
+   "name": {
+    "en": "Alaska",
+    "fr": "Alaska",
+    "es": "Alaska",
+    "zh-Hans": "阿拉斯加州"
+   }
+  },
+  {
+   "code": "US-AZ",
+   "name": {
+    "en": "Arizona",
+    "fr": "Arizona",
+    "es": "Arizona",
+    "zh-Hans": "亚利桑那州"
+   }
+  },
+  {
+   "code": "US-AR",
+   "name": {
+    "en": "Arkansas",
+    "fr": "Arkansas",
+    "es": "Arkansas",
+    "zh-Hans": "阿肯色州"
+   }
+  },
+  {
+   "code": "US-CA",
+   "name": {
+    "en": "California",
+    "fr": "Californie",
+    "es": "California",
+    "zh-Hans": "加利福尼亚州"
+   }
+  },
+  {
+   "code": "US-CO",
+   "name": {
+    "en": "Colorado",
+    "fr": "Colorado",
+    "es": "Colorado",
+    "zh-Hans": "科罗拉多州"
+   }
+  },
+  {
+   "code": "US-CT",
+   "name": {
+    "en": "Connecticut",
+    "fr": "Connecticut",
+    "es": "Connecticut",
+    "zh-Hans": "康涅狄格州"
+   }
+  },
+  {
+   "code": "US-DE",
+   "name": {
+    "en": "Delaware",
+    "fr": "Delaware",
+    "es": "Delaware",
+    "zh-Hans": "特拉华州"
+   }
+  },
+  {
+   "code": "US-DC",
+   "name": {
+    "en": "District of Columbia",
+    "fr": "District de Columbia",
+    "es": "Distrito de Columbia",
+    "zh-Hans": "哥伦比亚特区"
+   }
+  },
+  {
+   "code": "US-FL",
+   "name": {
+    "en": "Florida",
+    "fr": "Floride",
+    "es": "Florida",
+    "zh-Hans": "佛罗里达州"
+   }
+  },
+  {
+   "code": "US-GA",
+   "name": {
+    "en": "Georgia",
+    "fr": "Géorgie",
+    "es": "Georgia",
+    "zh-Hans": "佐治亚州"
+   }
+  },
+  {
+   "code": "US-HI",
+   "name": {
+    "en": "Hawaii",
+    "fr": "Hawaï",
+    "es": "Hawái",
+    "zh-Hans": "夏威夷州"
+   }
+  },
+  {
+   "code": "US-ID",
+   "name": {
+    "en": "Idaho",
+    "fr": "Idaho",
+    "es": "Idaho",
+    "zh-Hans": "爱达荷州"
+   }
+  },
+  {
+   "code": "US-IL",
+   "name": {
+    "en": "Illinois",
+    "fr": "Illinois",
+    "es": "Illinois",
+    "zh-Hans": "伊利诺伊州"
+   }
+  },
+  {
+   "code": "US-IN",
+   "name": {
+    "en": "Indiana",
+    "fr": "Indiana",
+    "es": "Indiana",
+    "zh-Hans": "印第安纳州"
+   }
+  },
+  {
+   "code": "US-IA",
+   "name": {
+    "en": "Iowa",
+    "fr": "Iowa",
+    "es": "Iowa",
+    "zh-Hans": "艾奥瓦州"
+   }
+  },
+  {
+   "code": "US-KS",
+   "name": {
+    "en": "Kansas",
+    "fr": "Kansas",
+    "es": "Kansas",
+    "zh-Hans": "堪萨斯州"
+   }
+  },
+  {
+   "code": "US-KY",
+   "name": {
+    "en": "Kentucky",
+    "fr": "Kentucky",
+    "es": "Kentucky",
+    "zh-Hans": "肯塔基州"
+   }
+  },
+  {
+   "code": "US-LA",
+   "name": {
+    "en": "Louisiana",
+    "fr": "Louisiane",
+    "es": "Luisiana",
+    "zh-Hans": "路易斯安那州"
+   }
+  },
+  {
+   "code": "US-ME",
+   "name": {
+    "en": "Maine",
+    "fr": "Maine",
+    "es": "Maine",
+    "zh-Hans": "缅因州"
+   }
+  },
+  {
+   "code": "US-MD",
+   "name": {
+    "en": "Maryland",
+    "fr": "Maryland",
+    "es": "Maryland",
+    "zh-Hans": "马里兰州"
+   }
+  },
+  {
+   "code": "US-MA",
+   "name": {
+    "en": "Massachusetts",
+    "fr": "Massachusetts",
+    "es": "Massachusetts",
+    "zh-Hans": "马萨诸塞州"
+   }
+  },
+  {
+   "code": "US-MI",
+   "name": {
+    "en": "Michigan",
+    "fr": "Michigan",
+    "es": "Míchigan",
+    "zh-Hans": "密歇根州"
+   }
+  },
+  {
+   "code": "US-MN",
+   "name": {
+    "en": "Minnesota",
+    "fr": "Minnesota",
+    "es": "Minnesota",
+    "zh-Hans": "明尼苏达州"
+   },
+   "directoryUrl": "https://mn.gov/dhs/mental-health/adult-services/resources/crisis-contacts/"
+  },
+  {
+   "code": "US-MS",
+   "name": {
+    "en": "Mississippi",
+    "fr": "Mississippi",
+    "es": "Misisipi",
+    "zh-Hans": "密西西比州"
+   }
+  },
+  {
+   "code": "US-MO",
+   "name": {
+    "en": "Missouri",
+    "fr": "Missouri",
+    "es": "Misuri",
+    "zh-Hans": "密苏里州"
+   }
+  },
+  {
+   "code": "US-MT",
+   "name": {
+    "en": "Montana",
+    "fr": "Montana",
+    "es": "Montana",
+    "zh-Hans": "蒙大拿州"
+   }
+  },
+  {
+   "code": "US-NE",
+   "name": {
+    "en": "Nebraska",
+    "fr": "Nebraska",
+    "es": "Nebraska",
+    "zh-Hans": "内布拉斯加州"
+   }
+  },
+  {
+   "code": "US-NV",
+   "name": {
+    "en": "Nevada",
+    "fr": "Nevada",
+    "es": "Nevada",
+    "zh-Hans": "内华达州"
+   }
+  },
+  {
+   "code": "US-NH",
+   "name": {
+    "en": "New Hampshire",
+    "fr": "New Hampshire",
+    "es": "Nuevo Hampshire",
+    "zh-Hans": "新罕布什尔州"
+   }
+  },
+  {
+   "code": "US-NJ",
+   "name": {
+    "en": "New Jersey",
+    "fr": "New Jersey",
+    "es": "Nueva Jersey",
+    "zh-Hans": "新泽西州"
+   }
+  },
+  {
+   "code": "US-NM",
+   "name": {
+    "en": "New Mexico",
+    "fr": "Nouveau-Mexique",
+    "es": "Nuevo México",
+    "zh-Hans": "新墨西哥州"
+   }
+  },
+  {
+   "code": "US-NY",
+   "name": {
+    "en": "New York",
+    "fr": "État de New York",
+    "es": "Nueva York",
+    "zh-Hans": "纽约州"
+   }
+  },
+  {
+   "code": "US-NC",
+   "name": {
+    "en": "North Carolina",
+    "fr": "Caroline du Nord",
+    "es": "Carolina del Norte",
+    "zh-Hans": "北卡罗来纳州"
+   }
+  },
+  {
+   "code": "US-ND",
+   "name": {
+    "en": "North Dakota",
+    "fr": "Dakota du Nord",
+    "es": "Dakota del Norte",
+    "zh-Hans": "北达科他州"
+   }
+  },
+  {
+   "code": "US-OH",
+   "name": {
+    "en": "Ohio",
+    "fr": "Ohio",
+    "es": "Ohio",
+    "zh-Hans": "俄亥俄州"
+   }
+  },
+  {
+   "code": "US-OK",
+   "name": {
+    "en": "Oklahoma",
+    "fr": "Oklahoma",
+    "es": "Oklahoma",
+    "zh-Hans": "俄克拉何马州"
+   }
+  },
+  {
+   "code": "US-OR",
+   "name": {
+    "en": "Oregon",
+    "fr": "Oregon",
+    "es": "Oregón",
+    "zh-Hans": "俄勒冈州"
+   }
+  },
+  {
+   "code": "US-PA",
+   "name": {
+    "en": "Pennsylvania",
+    "fr": "Pennsylvanie",
+    "es": "Pensilvania",
+    "zh-Hans": "宾夕法尼亚州"
+   }
+  },
+  {
+   "code": "US-RI",
+   "name": {
+    "en": "Rhode Island",
+    "fr": "Rhode Island",
+    "es": "Rhode Island",
+    "zh-Hans": "罗得岛州"
+   }
+  },
+  {
+   "code": "US-SC",
+   "name": {
+    "en": "South Carolina",
+    "fr": "Caroline du Sud",
+    "es": "Carolina del Sur",
+    "zh-Hans": "南卡罗来纳州"
+   }
+  },
+  {
+   "code": "US-SD",
+   "name": {
+    "en": "South Dakota",
+    "fr": "Dakota du Sud",
+    "es": "Dakota del Sur",
+    "zh-Hans": "南达科他州"
+   }
+  },
+  {
+   "code": "US-TN",
+   "name": {
+    "en": "Tennessee",
+    "fr": "Tennessee",
+    "es": "Tennessee",
+    "zh-Hans": "田纳西州"
+   }
+  },
+  {
+   "code": "US-TX",
+   "name": {
+    "en": "Texas",
+    "fr": "Texas",
+    "es": "Texas",
+    "zh-Hans": "得克萨斯州"
+   }
+  },
+  {
+   "code": "US-UT",
+   "name": {
+    "en": "Utah",
+    "fr": "Utah",
+    "es": "Utah",
+    "zh-Hans": "犹他州"
+   }
+  },
+  {
+   "code": "US-VT",
+   "name": {
+    "en": "Vermont",
+    "fr": "Vermont",
+    "es": "Vermont",
+    "zh-Hans": "佛蒙特州"
+   }
+  },
+  {
+   "code": "US-VA",
+   "name": {
+    "en": "Virginia",
+    "fr": "Virginie",
+    "es": "Virginia",
+    "zh-Hans": "弗吉尼亚州"
+   }
+  },
+  {
+   "code": "US-WA",
+   "name": {
+    "en": "Washington",
+    "fr": "Washington",
+    "es": "Washington",
+    "zh-Hans": "华盛顿州"
+   }
+  },
+  {
+   "code": "US-WV",
+   "name": {
+    "en": "West Virginia",
+    "fr": "Virginie-Occidentale",
+    "es": "Virginia Occidental",
+    "zh-Hans": "西弗吉尼亚州"
+   }
+  },
+  {
+   "code": "US-WI",
+   "name": {
+    "en": "Wisconsin",
+    "fr": "Wisconsin",
+    "es": "Wisconsin",
+    "zh-Hans": "威斯康星州"
+   }
+  },
+  {
+   "code": "US-WY",
+   "name": {
+    "en": "Wyoming",
+    "fr": "Wyoming",
+    "es": "Wyoming",
+    "zh-Hans": "怀俄明州"
+   }
+  }
+ ],
+ "CA": [
+  {
+   "code": "CA-AB",
+   "name": {
+    "en": "Alberta",
+    "fr": "Alberta",
+    "es": "Alberta",
+    "zh-Hans": "艾伯塔省"
+   }
+  },
+  {
+   "code": "CA-BC",
+   "name": {
+    "en": "British Columbia",
+    "fr": "Colombie-Britannique",
+    "es": "Columbia Británica",
+    "zh-Hans": "不列颠哥伦比亚省"
+   }
+  },
+  {
+   "code": "CA-MB",
+   "name": {
+    "en": "Manitoba",
+    "fr": "Manitoba",
+    "es": "Manitoba",
+    "zh-Hans": "曼尼托巴省"
+   }
+  },
+  {
+   "code": "CA-NB",
+   "name": {
+    "en": "New Brunswick",
+    "fr": "Nouveau-Brunswick",
+    "es": "Nuevo Brunswick",
+    "zh-Hans": "新不伦瑞克省"
+   }
+  },
+  {
+   "code": "CA-NL",
+   "name": {
+    "en": "Newfoundland and Labrador",
+    "fr": "Terre-Neuve-et-Labrador",
+    "es": "Terranova y Labrador",
+    "zh-Hans": "纽芬兰与拉布拉多省"
+   }
+  },
+  {
+   "code": "CA-NS",
+   "name": {
+    "en": "Nova Scotia",
+    "fr": "Nouvelle-Écosse",
+    "es": "Nueva Escocia",
+    "zh-Hans": "新斯科舍省"
+   }
+  },
+  {
+   "code": "CA-NT",
+   "name": {
+    "en": "Northwest Territories",
+    "fr": "Territoires du Nord-Ouest",
+    "es": "Territorios del Noroeste",
+    "zh-Hans": "西北地区"
+   }
+  },
+  {
+   "code": "CA-NU",
+   "name": {
+    "en": "Nunavut",
+    "fr": "Nunavut",
+    "es": "Nunavut",
+    "zh-Hans": "努纳武特地区"
+   }
+  },
+  {
+   "code": "CA-ON",
+   "name": {
+    "en": "Ontario",
+    "fr": "Ontario",
+    "es": "Ontario",
+    "zh-Hans": "安大略省"
+   }
+  },
+  {
+   "code": "CA-PE",
+   "name": {
+    "en": "Prince Edward Island",
+    "fr": "Île-du-Prince-Édouard",
+    "es": "Isla del Príncipe Eduardo",
+    "zh-Hans": "爱德华王子岛省"
+   }
+  },
+  {
+   "code": "CA-QC",
+   "name": {
+    "en": "Quebec",
+    "fr": "Québec",
+    "es": "Quebec",
+    "zh-Hans": "魁北克省"
+   }
+  },
+  {
+   "code": "CA-SK",
+   "name": {
+    "en": "Saskatchewan",
+    "fr": "Saskatchewan",
+    "es": "Saskatchewan",
+    "zh-Hans": "萨斯喀彻温省"
+   }
+  },
+  {
+   "code": "CA-YT",
+   "name": {
+    "en": "Yukon",
+    "fr": "Yukon",
+    "es": "Yukón",
+    "zh-Hans": "育空地区"
+   }
+  }
+ ]
+}

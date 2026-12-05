@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# dataset build output is committed and served
+!data/dist/

@@ -1,0 +1,37 @@
+# Dataset: crisis lines and programs
+
+The app reads only `public/data/` (a copy of `data/dist/`). Everything here builds those files.
+Design doc: https://claude.ai/artifact/LLHjHxPrpPPT8KTpP3NfyA
+
+```
+schema/dataset.schema.json          JSON Schema, schemaVersion 1.0.0
+src/regions.json                    US states + DC, Canadian provinces/territories, translated names
+src/crisis-lines/US.json, CA.json   hand-maintained crisis lines
+src/imports/<source>/*.json         written only by importers (never hand-edit)
+src/overlays/programs/<REGION>.json hand-curated: records, patches, links, suppress
+tools/import-samhsa.mjs             SAMHSA FindTreatment importer (DRAFT, never run)
+tools/build.mjs                     merge -> dist, tombstones, sha256
+tools/validate.mjs                  schema + semantic + continuity checks
+dist/                               built bundles (committed)
+```
+
+## Common tasks
+
+- Edit a crisis line or curated program in `src/`, then `npm run build:dataset`.
+  That rebuilds, validates against the published `public/data/`, and copies the result there.
+- Fix an imported program: add a `patches` entry in its region's overlay. Never edit `src/imports/`.
+- The monthly refresh runs in `.github/workflows/dataset-refresh.yml` and opens a PR. It never auto-merges.
+
+## Rules
+
+- Program ids are permanent; the device's saved tracking keys on them. A program that disappears
+  stays as a tombstone (`status: unlisted`). Merging a curated record into an import moves the old id to `aliases`.
+- Mark anything not checked against an official source as `verification.level: "unconfirmed"` with a note.
+- Data ships whole per country so no request reveals which state or province someone looks at.
+
+## Known gaps (2026-12-05)
+
+- No US programs beyond 20 Minnesota curated records; US youth programs need the SAMHSA import.
+- `import-samhsa.mjs` field mapping (gender accepted, age groups, stable facility id) is unverified.
+- No programs yet for NS, PE, YT, NT, NU; ON and QC are thin.
+- 15 records are `unconfirmed` (run `npm run validate:dataset` to list them).

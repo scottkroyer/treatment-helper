@@ -9,7 +9,9 @@
     "build": "npm run validate:data && vite build",
     "preview": "vite preview",
     "validate:data": "node scripts/check-data.mjs public/data",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "validate:dataset": "node data/tools/validate.mjs data/dist",
+    "build:dataset": "node data/tools/build.mjs --previous public/data && node data/tools/validate.mjs data/dist --previous public/data && cp data/dist/*.json public/data/"
   },
   "devDependencies": {
     "vite": "^8.4.1"

@@ -1,0 +1,125 @@
+{
+ "overlayFor": "CA-ON",
+ "sources": [
+  {
+   "id": "on-healthline",
+   "name": "Ontario health services directories (healthline.ca)",
+   "url": "https://champlainhealthline.ca/printService.aspx?id=211858",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "on-healthline-pri",
+   "name": "Toronto Central Healthline: Pine River Institute",
+   "url": "https://torontocentralhealthline.ca/printService.aspx?id=159031",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:on-dave-smith",
+   "name": "Dave Smith Youth Treatment Centre",
+   "region": "CA-ON",
+   "locality": "Carp (Ottawa)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+16135948333",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 21
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "on-healthline"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Directory page updated 2026-04-06."
+   },
+   "status": "active",
+   "website": "https://davesmithcentre.org",
+   "note": {
+    "en": "30-bed live-in substance use treatment for youth 13 to 21, plus family services. Limited psychiatric care. No fees. Admissions ext. 1205."
+   }
+  },
+  {
+   "id": "cur:on-pine-river",
+   "name": "Pine River Institute",
+   "region": "CA-ON",
+   "locality": "Mulmur (near Shelburne)",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+15199259255",
+     "role": "admissions"
+    },
+    {
+     "kind": "call",
+     "value": "+14169551453",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 19
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "on-healthline-pri"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Directory page updated 2026-02-24."
+   },
+   "status": "active",
+   "website": "https://pineriverinstitute.com",
+   "note": {
+    "en": "Wilderness, residential, transition and aftercare phases for youth with addictive behaviours, often with co-occurring mental health issues. 59 funded beds. No referral needed."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}

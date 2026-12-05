@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://treatment-helper/schema/dataset/1.0.0",
+  "title": "Treatment Help dataset bundle",
+  "description": "One country bundle (US or CA) shipped to the device as static data. Crisis lines and programs only; no user data ever goes in here.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "datasetVersion",
+    "country",
+    "generatedAt",
+    "sources",
+    "regions",
+    "crisisLines",
+    "programs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "Semver of this schema. App refuses a bundle whose major it does not know."
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^\\d{4}\\.\\d{2}\\.\\d{2}-\\d+$",
+      "description": "YYYY.MM.DD-N. Bumped on every published refresh."
+    },
+    "country": {
+      "enum": [
+        "US",
+        "CA"
+      ]
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      }
+    },
+    "crisisLines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/crisisLine"
+      }
+    },
+    "programs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/program"
+      }
+    }
+  },
+  "$defs": {
+    "regionCode": {
+      "type": "string",
+      "pattern": "^(US|CA)-[A-Z]{2}$",
+      "description": "ISO 3166-2, e.g. US-MN, CA-QC."
+    },
+    "lang": {
+      "enum": [
+        "en",
+        "fr",
+        "es",
+        "zh-Hans",
+        "zh-Hant"
+      ]
+    },
+    "i18nText": {
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fr": {
+          "type": "string"
+        },
+        "es": {
+          "type": "string"
+        },
+        "zh-Hans": {
+          "type": "string"
+        },
+        "zh-Hant": {
+          "type": "string"
+        }
+      },
+      "description": "English required; app falls back to en when a translation is missing."
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "url",
+        "license",
+        "retrievedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "license": {
+          "type": "string",
+          "description": "e.g. 'US public domain', 'OGL-BC', 'curated (project)'."
+        },
+        "retrievedAt": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "code",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/regionCode"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "directoryUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Official local crisis-line directory, like the prototype's MN DHS link."
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "call",
+            "text",
+            "chat",
+            "tty",
+            "web"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "description": "call/text/tty: E.164 (+16512425540) or short code (988, 811). text may be 'KEYWORD to NUMBER' via 'keyword'. chat/web: https URL."
+        },
+        "keyword": {
+          "type": "string",
+          "description": "Text keyword, e.g. CONNECT for Kids Help Phone 686868."
+        },
+        "role": {
+          "enum": [
+            "main",
+            "intake",
+            "hotline",
+            "admissions"
+          ],
+          "description": "Programs only."
+        },
+        "label": {
+          "$ref": "#/$defs/i18nText"
+        }
+      }
+    },
+    "audience": {
+      "type": "object",
+      "required": [
+        "gender",
+        "lgbtq",
+        "youth"
+      ],
+      "additionalProperties": false,
+      "description": "Drives the app's radio (women-only / men-only / LGBTQ) + youth checkbox. 'unknown' never matches a restrictive filter, but is shown under 'Any'.",
+      "properties": {
+        "gender": {
+          "enum": [
+            "any",
+            "women_only",
+            "men_only",
+            "unknown"
+          ]
+        },
+        "lgbtq": {
+          "enum": [
+            "specific",
+            "affirming",
+            "none",
+            "unknown"
+          ],
+          "description": "specific = program/line built for LGBTQ people; affirming = states LGBTQ-affirming services."
+        },
+        "youth": {
+          "enum": [
+            "youth_only",
+            "youth_and_adults",
+            "adults_only",
+            "unknown"
+          ]
+        },
+        "ageMin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "ageMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "indigenous",
+              "veterans",
+              "pregnant_parenting",
+              "parents_with_children",
+              "deaf_hoh",
+              "seniors",
+              "justice_involved"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "level",
+        "lastVerified"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "phone_confirmed",
+            "official_source",
+            "imported",
+            "unconfirmed"
+          ],
+          "description": "phone_confirmed: a person called. official_source: matches operator's own site. imported: straight from a bulk source. unconfirmed: third-party or guess."
+        },
+        "lastVerified": {
+          "$ref": "#/$defs/date"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "crisisLine": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "contacts",
+        "topics",
+        "audience",
+        "languages",
+        "hours",
+        "sourceIds",
+        "verification",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cl:[a-z0-9-]+$"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "description": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "level"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [
+                "national",
+                "region",
+                "local"
+              ]
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/regionCode"
+              },
+              "minItems": 1
+            },
+            "localities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Counties/cities, free text for now (e.g. 'Hennepin County')."
+            }
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contact"
+          },
+          "minItems": 1
+        },
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "emergency",
+              "suicide",
+              "mental_health",
+              "substance_use",
+              "crisis_stabilization",
+              "treatment_referral",
+              "domestic_violence",
+              "sexual_violence",
+              "shelter",
+              "general_info"
+            ]
+          }
+        },
+        "audience": {
+          "$ref": "#/$defs/audience"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "BCP 47 spoken/written languages served, e.g. en, fr, es, zh, cr (Cree)."
+        },
+        "interpretation": {
+          "type": "boolean",
+          "description": "Offers interpreters for other languages."
+        },
+        "hours": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Human text. 'is24x7' is the machine-readable flag."
+        },
+        "is24x7": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Sort order in the crisis tab; 988 and 911-style lines highest."
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "inactive"
+          ]
+        }
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "region",
+        "locality",
+        "contacts",
+        "care",
+        "services",
+        "settings",
+        "audience",
+        "languages",
+        "sourceIds",
+        "verification",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(samhsa|bc|on|cur):[a-z0-9-]+$",
+          "description": "Stable forever. The device's saved tracking keys on this. Namespace = origin; curated-only records use cur:."
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Earlier ids this record replaced (e.g. a cur: record later matched to samhsa:). App migrates saved data via aliases."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Proper name; not translated."
+        },
+        "orgName": {
+          "type": "string"
+        },
+        "region": {
+          "$ref": "#/$defs/regionCode"
+        },
+        "locality": {
+          "type": "string",
+          "description": "City / town as shown to users. May list several, like the prototype."
+        },
+        "county": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "geo": {
+          "type": "object",
+          "required": [
+            "lat",
+            "lng"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "description": "Distance is computed on the device; location never leaves it."
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contact"
+          },
+          "minItems": 1
+        },
+        "care": {
+          "type": "object",
+          "required": [
+            "substanceUse",
+            "mentalHealth",
+            "coOccurring"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "substanceUse": {
+              "type": "boolean",
+              "description": "True when the source says the program provides this. False means not stated, not 'does not'."
+            },
+            "mentalHealth": {
+              "type": "boolean",
+              "description": "True when the source says the program provides this. False means not stated, not 'does not'."
+            },
+            "coOccurring": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ],
+              "description": "yes only when the source explicitly says it serves co-occurring disorders."
+            }
+          }
+        },
+        "services": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "withdrawal_management",
+              "residential",
+              "residential_short",
+              "residential_long",
+              "mh_residential",
+              "crisis_residence",
+              "inpatient_hospital",
+              "partial_hospitalization",
+              "intensive_outpatient",
+              "outpatient",
+              "outpatient_with_lodging",
+              "opioid_treatment_program",
+              "buprenorphine",
+              "naltrexone",
+              "case_management",
+              "peer_support",
+              "sober_housing",
+              "telehealth",
+              "assessment"
+            ]
+          }
+        },
+        "settings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "residential",
+              "outpatient",
+              "inpatient",
+              "telehealth"
+            ]
+          }
+        },
+        "audience": {
+          "$ref": "#/$defs/audience"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Languages services are offered in, BCP 47. Empty = unknown."
+        },
+        "payment": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "medicaid",
+              "medicare",
+              "private_insurance",
+              "provincial_plan",
+              "self_pay",
+              "sliding_scale",
+              "free",
+              "state_funded",
+              "military",
+              "ihs_tribal"
+            ]
+          }
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        },
+        "note": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "flag": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Short warning label, as in the prototype."
+        },
+        "curated": {
+          "type": "boolean",
+          "description": "True if any field came from the hand-curated overlay."
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "sourceRecordId": {
+          "type": "string",
+          "description": "Id in the upstream source, for re-matching on refresh."
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "closed",
+            "unlisted"
+          ],
+          "description": "closed/unlisted are tombstones kept so saved tracking still shows a name; app hides them from search."
+        },
+        "statusSince": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "schemaVersion": "1.0.0",
+ "datasetVersion": "2026.12.05-2",
+ "generatedAt": "2026-12-05T22:06:55.974Z",
+ "bundles": [
+  {
+   "country": "US",
+   "file": "US.json",
+   "bytes": 30629,
+   "sha256": "28299bd78b6277ddd2a65452424dc708c5099a5a76b918f64dc85abd0ca251e3",
+   "counts": {
+    "programs": 20,
+    "crisisLines": 14
+   }
+  },
+  {
+   "country": "CA",
+   "file": "CA.json",
+   "bytes": 131167,
+   "sha256": "10b4b0cadf539783caf1dbba4d978f0c8b7c12e7173f04451c2984a92774da8f",
+   "counts": {
+    "programs": 149,
+    "crisisLines": 19
+   }
+  }
+ ]
+}

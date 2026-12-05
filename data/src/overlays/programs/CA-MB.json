@@ -1,0 +1,217 @@
+{
+ "overlayFor": "CA-MB",
+ "sources": [
+  {
+   "id": "wrha-youth",
+   "name": "WRHA: Youth mental health services",
+   "url": "https://wrha.mb.ca/mental-health/youth-services/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  },
+  {
+   "id": "wrha-addictions",
+   "name": "WRHA: Addictions recovery services",
+   "url": "https://wrha.mb.ca/mental-health/addictions-recovery-services/",
+   "license": "reference",
+   "retrievedAt": "2026-12-05"
+  }
+ ],
+ "records": [
+  {
+   "id": "cur:mb-compass-youth",
+   "name": "COMPASS Youth Rehabilitation and Recovery Inpatient Treatment",
+   "region": "CA-MB",
+   "locality": "Manitoba",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18777103999",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential"
+   ],
+   "settings": [
+    "residential"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 13,
+    "ageMax": 17
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "wrha-youth"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Shared Health",
+   "note": {
+    "en": "Inpatient treatment for alcohol or drug use, ages 13 to 17. Access through Youth Mental Health and Addictions Centralized Intake."
+   }
+  },
+  {
+   "id": "cur:mb-youth-mha-intake",
+   "name": "Youth Mental Health and Addictions Centralized Intake",
+   "region": "CA-MB",
+   "locality": "Manitoba",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18777103999",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "assessment",
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only"
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "wrha-youth"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "Shared Health",
+   "note": {
+    "en": "One number for youth mental health and addiction services."
+   }
+  },
+  {
+   "id": "cur:mb-wrha-youth-recovery",
+   "name": "WRHA Youth Mental Health & Addiction Recovery Service",
+   "region": "CA-MB",
+   "locality": "Winnipeg",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+18777103999",
+     "role": "intake"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": true,
+    "coOccurring": "yes"
+   },
+   "services": [
+    "outpatient"
+   ],
+   "settings": [
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "youth_only",
+    "ageMin": 12,
+    "ageMax": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "wrha-youth"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05",
+    "note": "Page lists no direct number; uses centralized intake line."
+   },
+   "status": "active",
+   "note": {
+    "en": "Voluntary short-term counselling, in office, virtual or in the community. Winnipeg residents."
+   }
+  },
+  {
+   "id": "cur:mb-wrha-addictions-recovery",
+   "name": "WRHA Addictions Recovery Service",
+   "region": "CA-MB",
+   "locality": "Winnipeg",
+   "contacts": [
+    {
+     "kind": "call",
+     "value": "+12049446229",
+     "role": "main"
+    },
+    {
+     "kind": "call",
+     "value": "+12049446209",
+     "role": "main"
+    }
+   ],
+   "care": {
+    "substanceUse": true,
+    "mentalHealth": false,
+    "coOccurring": "unknown"
+   },
+   "services": [
+    "residential",
+    "outpatient"
+   ],
+   "settings": [
+    "residential",
+    "outpatient"
+   ],
+   "audience": {
+    "gender": "unknown",
+    "lgbtq": "unknown",
+    "youth": "adults_only",
+    "ageMin": 18
+   },
+   "languages": [
+    "en"
+   ],
+   "curated": true,
+   "sourceIds": [
+    "wrha-addictions"
+   ],
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-05"
+   },
+   "status": "active",
+   "orgName": "WRHA",
+   "note": {
+    "en": "Adults 18+. Community-based treatment and 24/7 in-house treatment."
+   }
+  }
+ ],
+ "patches": [],
+ "links": [],
+ "suppress": []
+}
