@@ -200,7 +200,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -295,7 +295,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -347,7 +347,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -401,7 +401,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -460,15 +460,7 @@
    },
    "status": "active",
    "orgName": "Aventa Treatment Foundation for Women",
-   "website": "https://Aventa.org",
-   "address": "610 25 Avenue SW",
-   "addressSource": "https://Aventa.org",
-   "postalCode": "T2S 0L6",
-   "addressConfirmed": false,
-   "addressNote": {
-    "en": "Organization's main address; the program may be at a different location.",
-    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
-   }
+   "website": "https://Aventa.org"
   },
   {
    "id": "cur:ab-detox-and-transitional-program-calgary",
@@ -509,7 +501,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -650,7 +642,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -703,7 +695,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -938,7 +930,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -998,7 +990,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -1238,15 +1230,7 @@
    },
    "status": "active",
    "orgName": "Simon House Residence Society",
-   "website": "https://www.SimonHouse.com",
-   "address": "5819 Bowness Road NW",
-   "addressSource": "https://www.SimonHouse.com",
-   "postalCode": "T3B 0C5",
-   "addressConfirmed": false,
-   "addressNote": {
-    "en": "Organization's main address; the program may be at a different location.",
-    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
-   }
+   "website": "https://www.SimonHouse.com"
   },
   {
    "id": "cur:ab-simon-house-recovery-centre-calgary",
@@ -1285,7 +1269,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -1296,7 +1280,12 @@
    },
    "address": "5819 Bowness Road NW",
    "addressSource": "https://www.SimonHouse.com",
-   "postalCode": "T3B 0C5"
+   "postalCode": "T3B 0C5",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site; this program has several houses and the exact one isn't stated.",
+    "fr": "Adresse indiquée sur le site de l'organisme; ce programme a plusieurs maisons et la bonne n'est pas précisée."
+   }
   },
   {
    "id": "cur:ab-sunrise-healing-lodge-society-calgary",
@@ -1875,7 +1864,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -2559,7 +2548,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -3162,14 +3151,7 @@
    },
    "status": "active",
    "orgName": "Rising Above Ministry, Grande Prairie",
-   "website": "https://www.RisingAboveGP.com",
-   "address": "11007 106 St",
-   "addressSource": "https://www.RisingAboveGP.com",
-   "addressConfirmed": false,
-   "addressNote": {
-    "en": "Organization's main address; the program may be at a different location.",
-    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
-   }
+   "website": "https://www.RisingAboveGP.com"
   },
   {
    "id": "cur:ab-summit-house-grande-prairie",
@@ -3619,7 +3601,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -3670,7 +3652,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -3721,7 +3703,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -4220,7 +4202,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Transcribed from the provincial list by an automated page reader; spot-check phones."
    },
    "status": "active",
@@ -5277,7 +5259,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
    },
    "status": "active",

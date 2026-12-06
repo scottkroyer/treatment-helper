@@ -307,7 +307,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
    },
    "status": "active",
@@ -316,7 +316,12 @@
    },
    "address": "160 Salter Street",
    "addressSource": "https://edu.gov.mb.ca/iee/publications/pdf/indigenous-organizations-in-manitoba.pdf",
-   "postalCode": "R2W 4K1"
+   "postalCode": "R2W 4K1",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's address from a government directory of organizations; not tied to the treatment site.",
+    "fr": "Adresse de l'organisme tirée d'un répertoire gouvernemental; non liée au lieu de traitement."
+   }
   },
   {
    "id": "cur:mb-nelson-house-medicine-lodge-inc-nelson-house",
