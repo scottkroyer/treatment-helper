@@ -321,7 +321,8 @@ function renderToday() {
       later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
   }
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
-  if (anyOpen) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
+  // Chrome etc. on iPhone can't add to Apple Calendar, so there is no bulk file option there.
+  if (anyOpen && !isIosOtherBrowser()) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
   h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
   $('v-today').innerHTML = h;
 }
@@ -744,7 +745,6 @@ document.addEventListener('click', async (ev) => {
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
-  else if (act === 'icsall' && isIosOtherBrowser()) toast(t('cal.iosOtherTitle') + ' ' + t('cal.iosOtherAll'));
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }

@@ -60,28 +60,24 @@ export function buildIcs(events, now = new Date()) {
 }
 
 /**
- * iPhone/iPad Safari (iPadOS reports itself as a Mac with touch). Other iOS browsers (Chrome, Firefox,
- * Edge) and desktop/Android browsers get a plain download instead.
+ * 'safari' | 'app' (installed Home Screen app) | 'other' (Chrome, Firefox, Edge, in-app browsers) | 'none'
+ * (not iPhone/iPad; iPadOS reports itself as a Mac with touch). Only Safari gets the one-tap Add sheet.
  */
-export function isIosSafari() {
+function iosKind() {
   const ua = navigator.userAgent || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  // Not the installed Home Screen app: it has no Back button if Safari showed the file as a page.
-  const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  return ios && !standalone && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua);
+  if (!ios) return 'none';
+  // The installed Home Screen app has no "Safari/" token and no Back button; it gets the file download.
+  if (navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches)) return 'app';
+  return /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua) ? 'safari' : 'other';
 }
+export function isIosSafari() { return iosKind() === 'safari'; }
 
 /**
  * Chrome, Firefox, Edge, the Google app and other in-app browsers on iPhone/iPad. They can't hand a
  * calendar file to Apple Calendar at all (the file only lands in Files, which can't import it).
  */
-export function isIosOtherBrowser() {
-  const ua = navigator.userAgent || '';
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  // The installed Home Screen app has no "Safari/" token but is Safari; it gets the file download.
-  const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  return ios && !standalone && (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua) || !/Safari\//.test(ua));
-}
+export function isIosOtherBrowser() { return iosKind() === 'other'; }
 
 /**
  * Hand a calendar file to the phone's calendar. On iPhone/iPad Safari with this app's service worker
