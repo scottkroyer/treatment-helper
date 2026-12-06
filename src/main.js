@@ -582,6 +582,7 @@ function applyStatic() {
   document.documentElement.lang = getLang();
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const l = t(el.getAttribute('data-i18n-aria')); el.setAttribute('aria-label', l); });
   $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
   renderDataWarn();
 }
@@ -594,6 +595,14 @@ function render() {
   document.querySelectorAll('nav a').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: renderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   renderSum();
+  // The section bar scrolls sideways on phones: keep the current section in view.
+  // Only the bar scrolls (sideways); the page itself never moves.
+  const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
+  if (cur) {
+    const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
+    if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;
+    else if (right + pad > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right + pad - bar.clientWidth;
+  }
 }
 
 function route() {
@@ -868,6 +877,7 @@ document.addEventListener('click', (ev) => {
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
   app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
+  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // Home also closes any call panel left open on My list
   route(); window.scrollTo(0, 0);
   const m = $('app'); if (m) m.focus({ preventScroll: true });
 }, true);
