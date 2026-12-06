@@ -14,7 +14,7 @@ export const STAGES = [
   { id: 'after', steps: ['after'] },
 ];
 
-export const ASK = ['wait', 'cover', 'paper', 'both', 'meds', 'checkin', 'tour'];
+export const ASK = ['wait', 'cover', 'paper', 'both', 'meds', 'checkin', 'tour', 'address'];
 
 // [id, pill tone]
 export const STATUSES = [

@@ -173,6 +173,9 @@ export default {
   'ask.meds': '我可以继续服用现在的药物吗，包括成瘾治疗药物？',
   'ask.checkin': '我需要定期联系才能保住候补名单上的位置吗？多久一次？',
   'ask.tour': '做决定之前可以参观或和工作人员谈谈吗？',
+  'ask.address': "我应该去的街道地址是什么？（即使应用中已显示地址，也请确认。）",
+  'addr.unconfirmed': "地址待确认",
+  'addr.askOnCall': "打电话时请询问街道地址。",
 
   'today.next': '下一步做这个',
   'today.alsoDue': '其他到期事项',

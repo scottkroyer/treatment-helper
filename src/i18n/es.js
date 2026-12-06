@@ -173,6 +173,9 @@ export default {
   'ask.meds': '¿Puedo seguir tomando mis medicamentos, incluidos los de tratamiento de adicciones?',
   'ask.checkin': '¿Tengo que llamar para mantener mi lugar en la lista? ¿Cada cuánto?',
   'ask.tour': '¿Puedo visitar o hablar con el personal antes de decidir?',
+  'ask.address': "¿Cuál es la dirección a la que debo ir? (Confírmela, aunque la aplicación muestre una.)",
+  'addr.unconfirmed': "Dirección por confirmar",
+  'addr.askOnCall': "Pregunte la dirección cuando llame.",
 
   'today.next': 'Haga esto ahora',
   'today.alsoDue': 'También pendiente',

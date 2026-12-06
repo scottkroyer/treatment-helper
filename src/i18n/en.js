@@ -177,6 +177,9 @@ export default {
   'ask.meds': 'Can I keep taking my current medications, including medication for addiction?',
   'ask.checkin': 'Do I need to check in to keep my place on the waitlist? How often?',
   'ask.tour': 'Can I visit or talk to staff before I decide?',
+  'ask.address': "What is the street address where I should go? (Confirm it, even if the app shows one.)",
+  'addr.unconfirmed': "Address needs confirming",
+  'addr.askOnCall': "Ask for the street address when you call.",
 
   // Today
   'today.next': 'Do this next',
