@@ -543,6 +543,7 @@ function render() {
 }
 
 function route() {
+  app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
   render();
@@ -583,6 +584,7 @@ document.addEventListener('click', async (ev) => {
     save();
   } else if (act === 'logcall') { app.outcomeOpen = app.outcomeOpen === id ? '' : id; app.proposal = null; renderMine(); }
   else if (act === 'outcome') {
+    if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
     app.outcomeOpen = '';
     app.proposal = sug ? { id, ...sug } : null;
@@ -601,14 +603,19 @@ document.addEventListener('click', async (ev) => {
     save(false); renderMine();
   } else if (act === 'taskdone') { const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
   else if (act === 'snooze') { const u = snapshot(); S.snoozeTask(st, id); save(); render(); toast(t('today.movedTomorrow'), u); }
-  else if (act === 'taskdel') { const u = snapshot(); st.tasks = st.tasks.filter((x) => x.id !== id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'taskdel') { const u = snapshot(); S.deleteTask(st, id); save(); render(); toast(t('common.delete'), u); }
   else if (act === 'apptmissed') {
     const tk = st.tasks.find((x) => x.id === id);
     if (!tk) return;
     const u = snapshot();
     const mpId = S.missAppointment(st, id);
     save();
-    const undo = () => { app.reschedule = null; u(); };
+    const fromView = app.view;
+    const undo = () => {
+      app.reschedule = null;
+      if (app.view !== fromView) { history.replaceState(null, '', '#' + fromView); app.view = fromView; }
+      u();
+    };
     if (mpId && st.myPrograms[mpId]) {
       // Take them to the program, with the new-appointment form open and a call button ready
       app.reschedule = { id: mpId, kind: tk.apptKind || 'intake' };
@@ -716,7 +723,7 @@ document.addEventListener('change', async (ev) => {
     const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
     mp.questions[el.getAttribute('data-ck')] = el.checked; save(); return;
   }
-  if (el.getAttribute('data-f') === 'status') { app.state.myPrograms[id].status = el.value; save(false); renderMine(); return; }
+  if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
   if (el.id === 'restore' && el.files && el.files[0]) {
     const msg = $('bk-msg');
     try {
