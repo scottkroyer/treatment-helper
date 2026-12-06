@@ -7,7 +7,7 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
-import { buildIcs, downloadIcs, googleCalendarUrl } from './ics.js';
+import { buildIcs, openIcs, clearIcsCache, googleCalendarUrl } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
@@ -619,7 +619,7 @@ function calEvent(tk) {
   const description = [details, tk.note || ''].filter(Boolean).join('\n');
   return { uid: tk.id, date: tk.due, time: tk.time || '', title: (p && p.name) || details, location: tk.place || '', description, details };
 }
-function icsFor(tasks) { downloadIcs(buildIcs(tasks.map(calEvent))); }
+function icsFor(tasks) { openIcs(buildIcs(tasks.map(calEvent))); }
 
 /** "Add to calendar" opens a small chooser in place (no re-render, so nothing typed is lost). */
 function toggleCalPick(b, id) {
@@ -877,6 +877,7 @@ async function start() {
   route();
   updateBadge();
   ensureData();
+  clearIcsCache();
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

@@ -59,6 +59,33 @@ export function buildIcs(events, now = new Date()) {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
+/**
+ * Hand a calendar file to the phone's calendar. When the service worker controls the page, the file is
+ * served from a same-origin URL as text/calendar, which iPhone Safari opens as an "Add to Calendar" sheet
+ * in one tap (other browsers download it, as before). The URL holds only a random id; the event text stays
+ * in this browser's cache. Without a service worker it falls back to a plain download.
+ */
+export async function openIcs(text) {
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID) {
+      const c = await caches.open(CAL_CACHE);
+      await Promise.all((await c.keys()).map((k) => c.delete(k)));
+      const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
+      await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }));
+      location.assign(url.href);
+      return 'sheet';
+    }
+  } catch { /* fall back to a download */ }
+  downloadIcs(text);
+  return 'download';
+}
+
+/** Remove calendar files left from earlier visits. */
+export function clearIcsCache() {
+  try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
+}
+const CAL_CACHE = 'th-cal';
+
 export function downloadIcs(text, filename = 'reminder.ics') {
   const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);

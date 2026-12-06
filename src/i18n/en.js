@@ -194,7 +194,7 @@ export default {
   'today.calendarAll': 'Add all upcoming to calendar',
   'cal.apple': "Apple Calendar",
   'cal.google': "Google Calendar",
-  'cal.appleNote': "Apple Calendar saves a file on this device that most calendar apps can open. Nothing is sent.",
+  'cal.appleNote': "Apple Calendar opens your phone’s calendar to add it (on a computer it saves a file most calendar apps can open). Nothing is sent.",
   'cal.googleNote': "Google Calendar opens Google’s website, so Google will see this entry’s title, date and time. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
   'cal.googleNoteFull': "Google Calendar opens Google’s website, so Google will see this entry’s program name, details, date, time and place. Appointment notes are not sent. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
   'today.overdue': 'Was due {date}',
