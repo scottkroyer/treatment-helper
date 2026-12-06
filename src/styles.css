@@ -138,3 +138,11 @@ body:not([data-view="today"]) .exit-hint{display:none}
 #v-find .filtercard label.f{margin-top:0}
 #v-find .filtercard input,#v-find .filtercard select,#v-find input[type=search]{background:var(--card)}
 .grp .muted{font-family:var(--body);font-size:.9rem;font-weight:400}
+
+/* Appointments */
+.appt-card{border-left:4px solid var(--accent)}
+.appt-card.just{border:2px solid var(--ok);background:var(--okbg)}
+.appt-card.just:focus{outline:none}
+.saved-note{margin:0 0 8px;color:var(--ok)}
+.sum a.sum-appt{background:var(--soft);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;font-size:.9rem;color:var(--ink);text-decoration:none}
+.sum a.sum-appt b{color:var(--accent);margin:0 0 0 4px}

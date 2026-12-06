@@ -48,3 +48,28 @@ export function summary(state, day) {
     due: plan(state, day).dueCount,
   };
 }
+
+// Untimed appointments sort after timed ones on the same day.
+const apptKey = (tk) => tk.due + ' ' + (tk.time || '99:99');
+const live = (state) => (tk) => tk.kind === 'appt' && !tk.done && (!tk.myProgramId || state.myPrograms[tk.myProgramId]);
+
+/** Open appointments for one saved program, soonest first (past ones included, so they can be marked done). */
+export function appointmentsFor(state, myProgramId) {
+  return state.tasks.filter((tk) => tk.myProgramId === myProgramId && live(state)(tk)).sort((a, b) => apptKey(a).localeCompare(apptKey(b)) || String(a.id).localeCompare(String(b.id)));
+}
+
+/** Appointments after today, soonest first (today's are shown by plan()). */
+export function upcomingAppointments(state, day) {
+  return state.tasks.filter((tk) => live(state)(tk) && tk.due > day).sort((a, b) => apptKey(a).localeCompare(apptKey(b)) || String(a.id).localeCompare(String(b.id)));
+}
+
+/** The next appointment that has not started yet. nowHm is 'HH:MM' local time. */
+export function nextAppointment(state, day, nowHm) {
+  return state.tasks.filter((tk) => live(state)(tk) && (tk.due > day || (tk.due === day && (!tk.time || tk.time >= nowHm))))
+    .sort((a, b) => apptKey(a).localeCompare(apptKey(b)) || String(a.id).localeCompare(String(b.id)))[0] || null;
+}
+
+/** Past appointments not yet marked as attended, most recent first. */
+export function missedAppointments(state, day) {
+  return state.tasks.filter((tk) => live(state)(tk) && tk.due < day).sort((a, b) => apptKey(b).localeCompare(apptKey(a)));
+}

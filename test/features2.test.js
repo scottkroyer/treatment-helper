@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../src/store/state.js';
-import { plan } from '../src/today.js';
+import { plan, upcomingAppointments, appointmentsFor, nextAppointment, missedAppointments } from '../src/today.js';
 import { buildIcs } from '../src/ics.js';
 
 test('appointments: today\'s appointment comes before today\'s tasks, after overdue; missed ones drop out', () => {
@@ -39,4 +39,40 @@ test('ics: timed appointment uses local time and a 1-hour alarm', () => {
   assert.ok(!/LOCATION/.test(s));
   const late = buildIcs([{ uid: 'b', date: '2026-12-31', time: '23:30', title: 'x' }]);
   assert.match(late, /DTEND:20270101T003000/);
+});
+
+test('appointment lists: upcoming, per program (incl. missed), and next one by time', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x'); S.addProgram(st, 'y');
+  const past = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-08', time: '10:00' });
+  const early = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10', time: '08:00' });
+  const later = S.addAppointment(st, { myProgramId: 'y', due: '2026-12-20', time: '09:00' });
+  const far = S.addAppointment(st, { myProgramId: 'x', due: '2027-01-15' });
+  assert.deepEqual(upcomingAppointments(st, '2026-12-10').map((t) => t.id), [later.id, far.id], 'after today, any distance out');
+  assert.deepEqual(appointmentsFor(st, 'x').map((t) => t.id), [past.id, early.id, far.id], 'missed ones stay so they can be marked done');
+  assert.equal(nextAppointment(st, '2026-12-10', '07:00').id, early.id);
+  assert.equal(nextAppointment(st, '2026-12-10', '09:00').id, later.id, 'today\'s 8:00 has passed');
+  S.completeTask(st, early.id, '2026-12-10');
+  assert.ok(!appointmentsFor(st, 'x').some((t) => t.id === early.id));
+  S.removeProgram(st, 'y');
+  assert.ok(!upcomingAppointments(st, '2026-12-10').some((t) => t.id === later.id), 'removed program drops its appointments');
+});
+
+test('untimed appointment does not hide a timed one on the same day', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  const untimed = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10' });
+  const timed = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-10', time: '15:00' });
+  assert.equal(nextAppointment(st, '2026-12-10', '09:00').id, timed.id);
+  assert.equal(nextAppointment(st, '2026-12-10', '16:00').id, untimed.id);
+});
+
+test('missed appointments are listed for "Did you go?" until marked', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  const a = S.addAppointment(st, { myProgramId: 'x', due: '2026-12-08' });
+  S.addAppointment(st, { myProgramId: 'x', due: '2026-12-12' });
+  assert.deepEqual(missedAppointments(st, '2026-12-10').map((t) => t.id), [a.id]);
+  S.completeTask(st, a.id, '2026-12-10');
+  assert.equal(missedAppointments(st, '2026-12-10').length, 0);
 });
