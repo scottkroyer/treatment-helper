@@ -391,8 +391,8 @@ function renderMine() {
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
-          (tk.due <= day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>'
-            : '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button>') + '</div></div>';
+          (tk.due <= day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>' : '') +
+          (tk.due >= day ? '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button>' : '') + '</div></div>';
       });
       h += '</div>';
     }

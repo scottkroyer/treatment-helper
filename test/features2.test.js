@@ -172,3 +172,13 @@ test('intake status bookkeeping: hand changes, deletes, attended and open intake
   S.missAppointment(st, h.id, '2026-12-02');
   assert.equal(st.myPrograms.z.status, 'intake');
 });
+
+test('a missed intake never puts a program back to Admitted or Not a fit', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  S.setStatus(st, 'x', 'in');
+  S.setStatus(st, 'x', 'intake');
+  const a = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-01' });
+  S.missAppointment(st, a.id, '2026-12-02');
+  assert.equal(st.myPrograms.x.status, 'intake');
+});

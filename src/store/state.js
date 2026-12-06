@@ -182,7 +182,8 @@ export function addAppointment(state, { myProgramId, apptKind = 'intake', due, t
 function releaseIntake(state, tk) {
   if (tk.kind !== 'appt' || tk.apptKind !== 'intake') return;
   const mp = tk.myProgramId && state.myPrograms[tk.myProgramId];
-  if (!mp || mp.status !== 'intake' || !VALID_STATUS.has(mp.beforeIntake) || mp.beforeIntake === 'intake') return;
+  // Never put a program back to Admitted or Not a fit from here; the person chose to move it off those.
+  if (!mp || mp.status !== 'intake' || !VALID_STATUS.has(mp.beforeIntake) || ['intake', 'in', 'no'].includes(mp.beforeIntake)) return;
   const since = mp.intakeSince || '';
   const blocks = (x) => x !== tk && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId &&
     (!x.done || (!x.missed && String(x.due) >= since)); // went to an intake dated in this episode
