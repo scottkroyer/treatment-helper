@@ -76,3 +76,45 @@ test('missed appointments are listed for "Did you go?" until marked', () => {
   S.completeTask(st, a.id, '2026-12-10');
   assert.equal(missedAppointments(st, '2026-12-10').length, 0);
 });
+
+test('plan and the header agree: a timed appointment comes before an untimed one on the same day', () => {
+  const st = S.emptyState();
+  st.profile.region = 'US-MN';
+  S.addProgram(st, 'x');
+  const untimed = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-10' });
+  const timed = S.addAppointment(st, { myProgramId: 'x', apptKind: 'assessment', due: '2026-12-10', time: '15:00' });
+  const p = plan(st, '2026-12-10');
+  assert.equal(p.next.task.id, timed.id);
+  assert.equal(p.also[0].id, untimed.id);
+  assert.equal(nextAppointment(st, '2026-12-10', '09:00').id, timed.id);
+});
+
+test('missing an intake keeps it as history and puts the program back where it was', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  st.myPrograms.x.status = 'wait';
+  const a = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-01' });
+  assert.equal(st.myPrograms.x.status, 'intake');
+  assert.equal(S.missAppointment(st, a.id, '2026-12-02'), 'x');
+  assert.equal(st.myPrograms.x.status, 'wait');
+  assert.equal(a.missed, true);
+  assert.equal(missedAppointments(st, '2026-12-05').length, 0);
+  // A second booked intake keeps the status
+  S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-03' });
+  const c = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-09' });
+  S.missAppointment(st, st.tasks.find((t) => t.due === '2026-12-03').id, '2026-12-04');
+  assert.equal(st.myPrograms.x.status, 'intake');
+  S.missAppointment(st, c.id, '2026-12-10');
+  assert.equal(st.myPrograms.x.status, 'wait');
+  // No remembered status (set by hand) falls back to "Spoke with them"
+  S.addProgram(st, 'y');
+  const d = S.addAppointment(st, { myProgramId: 'y', apptKind: 'assessment', due: '2026-12-01' });
+  st.myPrograms.y.status = 'intake';
+  S.missAppointment(st, d.id);
+  assert.equal(st.myPrograms.y.status, 'talk');
+  // Admitted stays admitted
+  st.myPrograms.y.status = 'in';
+  const e = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2026-12-01' });
+  S.missAppointment(st, e.id);
+  assert.equal(st.myPrograms.y.status, 'in');
+});

@@ -21,7 +21,8 @@ export function openTasks(state) {
  * Returns {next, also, upcoming, dueCount}. next.type is 'task' | 'step' | 'start' | null.
  */
 export function plan(state, day) {
-  const key = (tk) => tk.due + (tk.kind === 'appt' ? ' 0' + (tk.time || '') : ' 1');
+  // Same order as apptKey below: timed appointments first, an appointment with no time after them.
+  const key = (tk) => tk.due + (tk.kind === 'appt' ? ' 0' + (tk.time || '99:99') : ' 1');
   const open = openTasks(state).slice().sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
   // A missed appointment is not something to "do"; it drops out of Today once its day passes.
   const overdue = open.filter((tk) => tk.due < day && tk.kind !== 'appt');

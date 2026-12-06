@@ -153,7 +153,35 @@ export function snoozeTask(state, taskId, on = today()) {
 
 /** Add an appointment (assessment, intake or other). Stored as a task so Today and calendar export treat it the same way. */
 export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }) {
-  return addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
+  const tk = addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
+  const mp = myProgramId && state.myPrograms[myProgramId];
+  // An intake booking moves the program to "Intake scheduled"; remember where it was so a missed intake can put it back.
+  if (mp && apptKind === 'intake' && mp.status !== 'in') {
+    if (mp.status !== 'intake') mp.beforeIntake = mp.status || 'new';
+    mp.status = 'intake';
+  }
+  return tk;
+}
+
+/**
+ * The person did not make it to an appointment. Keeps it as history (done + missed) and,
+ * if no other intake is still booked, takes the program off "Intake scheduled".
+ * Returns the program id, so the app can offer to reschedule.
+ */
+export function missAppointment(state, taskId, on = today()) {
+  const tk = state.tasks.find((x) => x.id === taskId);
+  if (!tk || tk.kind !== 'appt' || tk.done) return null;
+  tk.done = on;
+  tk.missed = true;
+  const mp = tk.myProgramId && state.myPrograms[tk.myProgramId];
+  if (mp && mp.status === 'intake') {
+    const otherIntake = state.tasks.some((x) => x !== tk && !x.done && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId);
+    if (!otherIntake) {
+      mp.status = VALID_STATUS.has(mp.beforeIntake) && mp.beforeIntake !== 'intake' ? mp.beforeIntake : 'talk';
+      delete mp.beforeIntake;
+    }
+  }
+  return tk.myProgramId || null;
 }
 
 export function addPaper(state, label) {
