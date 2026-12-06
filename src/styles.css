@@ -154,3 +154,7 @@ body:not([data-view="today"]) .exit-hint{display:none}
 .sum a.sum-pill{background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;font-size:.9rem;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .sum a.sum-pill b{color:var(--accent)}
 .filterbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}
+.addr-flag{margin:4px 0 0;font-size:.9rem}
+.addr-flag .flag{margin-right:4px}
+.meta.addr{margin-top:2px}
+.addr-flag[hidden]{display:none}

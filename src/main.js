@@ -125,6 +125,26 @@ function programAddress(id) {
   const cityLine = [p.locality && !/[,;/]/.test(p.locality) ? p.locality : '', [p.region ? p.region.slice(3) : '', p.postalCode || ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return [p.address, cityLine].filter(Boolean).join(', ');
 }
+/**
+ * The dataset marks addresses it could not confirm from an official source (addressConfirmed: false).
+ * Ticking "Confirm the street address" on the call questions counts as confirming it.
+ */
+function addressUnconfirmed(id) {
+  const p = id ? program(id) : null;
+  return !!(p && p.address && p.addressConfirmed === false);
+}
+function addressNeedsConfirm(id) {
+  const mp = id ? app.state.myPrograms[id] : null;
+  return addressUnconfirmed(id) && !(mp && mp.questions && mp.questions.address);
+}
+/** The label is always rendered for an unconfirmed address and hidden once confirmed, so ticking the question needs no re-render. */
+function addressFlagHtml(id, onAppt) {
+  if (!addressUnconfirmed(id)) return '';
+  const p = program(id);
+  const note = p.addressNote ? pick(p.addressNote) : '';
+  return '<p class="addr-flag" data-addr-for="' + esc(id) + '"' + (addressNeedsConfirm(id) ? '' : ' hidden') + '><span class="flag">' + esc(t('addr.unconfirmed')) + '</span> ' +
+    esc(note ? note + ' ' : '') + esc(t(onAppt ? 'addr.confirmBeforeGo' : 'addr.askOnCall')) + '</p>';
+}
 function programName(id) { const p = program(id); return p ? p.name : t('mine.savedProgram'); }
 function regionName(code) { const r = app.index.regions.get(code); return r ? pick(r.name) : code ? code.slice(3) : ''; }
 
@@ -255,7 +275,7 @@ function taskCard(tk, day, primary) {
   h += '<div class="head"><div' + (tk.kind === 'appt' ? ' class="appt"' : '') + '><h3>' + esc(taskTitle(tk)) + '</h3><div class="meta">' + (tk.kind === 'appt' ? apptDateLabel(tk.due, day) : dueLabel(tk.due, day)) +
     (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') +
     (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div>' +
-    (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') +
+    (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' + (tk.myProgramId && tk.place === programAddress(tk.myProgramId) ? addressFlagHtml(tk.myProgramId, true) : '') : '') +
     (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
     (tk.kind === 'appt' && tk.apptKind === 'intake' ? '<p class="note small"><a href="#steps">' + esc(t('appt.bringLink')) + '</a></p>' : '') +
     '</div></div>';
@@ -395,6 +415,7 @@ function renderMine() {
     h += '<article class="card" id="mp-' + esc(cssId(id)) + '"><div class="head"><div><h3>' + esc(p ? p.name : t('mine.savedProgram')) + '</h3><div class="meta">' + esc(p && p.locality || '') +
       (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
+    if (p && p.address) h += '<div class="meta addr">' + esc(programAddress(id)) + '</div>' + addressFlagHtml(id);
     if (p) h += contactsHtml(p.contacts, { compact: true });
     // After "I didn't go": a kind word and an easy way to set a new time
     const resched = app.reschedule && app.reschedule.id === id ? app.reschedule : null;
@@ -413,7 +434,7 @@ function renderMine() {
         h += '<div class="card appt-card' + (just ? ' just' : '') + '" id="appt-' + esc(tk.id) + '"' + (just ? ' tabindex="-1"' : '') + '>' +
           (just ? '<p class="saved-note"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t(tk.due === day ? 'appt.savedWhereToday' : 'appt.savedWhere')) + '</p>' : '') +
           '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
-          (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
+          (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' + (tk.place === programAddress(id) ? addressFlagHtml(id, true) : '') : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
@@ -464,8 +485,13 @@ function renderMine() {
     h += '<label class="f">' + esc(t('mine.notes')) + '<textarea data-f="notes" data-id="' + esc(id) + '">' + e(mp.notes) + '</textarea></label>';
     // Questions
     const done = ASK.filter((a) => mp.questions && mp.questions[a]).length;
-    h += '<details' + (done > 0 && done < ASK.length ? ' open' : '') + '><summary>' + esc(t('mine.questions')) + ' <span class="muted">' + esc(t('mine.answered', { n: done, total: ASK.length })) + '</span></summary><ul class="checks">' +
-      ASK.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul></details>';
+    // An unconfirmed address puts its question first (a stable order, ticked or not). Older saved programs
+    // that answered the first seven questions should not pop open just because "address" was added.
+    const core = ASK.filter((a) => a !== 'address');
+    const coreDone = core.filter((a) => mp.questions && mp.questions[a]).length;
+    const asks = addressUnconfirmed(id) ? ['address'].concat(core) : ASK;
+    h += '<details' + ((coreDone > 0 && coreDone < core.length) || addressNeedsConfirm(id) ? ' open' : '') + '><summary>' + esc(t('mine.questions')) + ' <span class="muted">' + esc(t('mine.answered', { n: done, total: ASK.length })) + '</span></summary><ul class="checks">' +
+      asks.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul></details>';
     // Calls
     const calls = app.state.calls.filter((c) => c.myProgramId === id).sort((a, b) => (a.at < b.at ? 1 : -1));
     h += '<details><summary>' + esc(t('mine.calls')) + ' <span class="muted">(' + calls.length + ')</span></summary>' +
@@ -779,7 +805,11 @@ document.addEventListener('change', async (ev) => {
   const id = el.getAttribute('data-id');
   if (el.getAttribute('data-ck')) {
     const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
-    mp.questions[el.getAttribute('data-ck')] = el.checked; save(); return;
+    const ck = el.getAttribute('data-ck');
+    mp.questions[ck] = el.checked; save();
+    // Confirming a flagged address hides the "needs confirming" labels in place (no re-render)
+    if (ck === 'address') document.querySelectorAll('.addr-flag[data-addr-for="' + CSS.escape(id) + '"]').forEach((f) => { f.hidden = el.checked; });
+    return;
   }
   if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); app.mineFilter = null; if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
   if (el.id === 'restore' && el.files && el.files[0]) {
