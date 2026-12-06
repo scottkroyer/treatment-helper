@@ -1251,13 +1251,15 @@
    "verification": {
     "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "From the NWT Health and Social Services list of contracted facilities."
+    "note": "From the NWT Health and Social Services list of contracted facilities. Address from the provider's or listing's own page (https://cedarsrecovery.com), retrieved 2026-12-06."
    },
    "status": "active",
    "website": "https://cedarsrecovery.com",
    "note": {
     "en": "Co-ed residential addiction treatment for adults 19+, with living arrangements for LGBTQ2S+ clients. Also used by the NWT for out-of-territory treatment."
-   }
+   },
+   "address": "3741 Holland Ave",
+   "postalCode": "V8H 0A4"
   }
  ],
  "patches": [],

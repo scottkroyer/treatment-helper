@@ -55,7 +55,9 @@
    "website": "https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building",
    "note": {
     "en": "Withdrawal management in Whitehorse. Number shown is for after hours and weekends."
-   }
+   },
+   "address": "609 Steele Street",
+   "postalCode": "Y1A 1M9"
   },
   {
    "id": "cur:yt-integrated-and-intensive-services-live-in-treatmen-whitehorse",
@@ -101,7 +103,9 @@
    "website": "https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building",
    "note": {
     "en": "Live-in substance use treatment open to all genders. Phone Mon-Fri 8:00-4:30."
-   }
+   },
+   "address": "609 Steele Street",
+   "postalCode": "Y1A 1M9"
   },
   {
    "id": "cur:yt-adult-counselling-mental-wellness-and-substance-us-whitehorse",

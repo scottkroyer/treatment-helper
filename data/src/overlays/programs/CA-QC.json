@@ -64,13 +64,16 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-05",
+    "note": "Address from the provider's or listing's own page (https://portage.ca/en/quebec/english-adolescent-program/), retrieved 2026-12-06."
    },
    "status": "active",
    "website": "https://portage.ca",
    "note": {
     "en": "Residential drug rehabilitation for youth 14 to 21. Free for Quebec residents. Ext. 6162."
-   }
+   },
+   "address": "1790 chemin du Lac Écho",
+   "postalCode": "J0R 1T0"
   },
   {
    "id": "cur:qc-portage-st-malachie",
@@ -155,13 +158,16 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-05",
+    "note": "Address from the provider's or listing's own page (https://portage.ca/en/atlantic/), retrieved 2026-12-06."
    },
    "status": "active",
    "website": "https://portage.ca",
    "note": {
     "en": "General line for all Portage programs, including the mother and child centre and the adult and mental health programs."
-   }
+   },
+   "address": "865 Square Richmond",
+   "postalCode": "H3J 1V8"
   },
   {
    "id": "cur:qc-centre-de-readaptation-wapan-la-tuque",

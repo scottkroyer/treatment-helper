@@ -1,13 +1,13 @@
 {
  "schemaVersion": "1.0.0",
- "datasetVersion": "2026.12.05-8",
- "generatedAt": "2026-12-05T23:17:38.201Z",
+ "datasetVersion": "2026.12.06-1",
+ "generatedAt": "2026-12-06T02:04:08.933Z",
  "bundles": [
   {
    "country": "US",
    "file": "US.json",
    "bytes": 16904117,
-   "sha256": "bc6b046c397748cd3d798b7835633df6dcd2747effd2ba0a34a63599bd9dd16e",
+   "sha256": "e4d280bb1f8e24f19fe1af35cd8600c6728d82e02406ea90fe2f56a1a10d4977",
    "counts": {
     "programs": 19114,
     "crisisLines": 14
@@ -16,8 +16,8 @@
   {
    "country": "CA",
    "file": "CA.json",
-   "bytes": 195619,
-   "sha256": "f2ba01cc577f0c0dc0c78f6d04cb61071e9fa34b8b4026f85069372c45cecdb1",
+   "bytes": 198411,
+   "sha256": "ba114223e9b3ad08bdd6885d0fc4ba2cdd17fedb7096b7d4a74a8d0f86542cd2",
    "counts": {
     "programs": 215,
     "crisisLines": 22

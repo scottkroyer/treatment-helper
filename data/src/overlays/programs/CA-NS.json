@@ -173,7 +173,8 @@
    "note": {
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake. Temporarily paused as of the source page; call MHA Intake first."
    },
-   "statusSince": "2026-12-05"
+   "statusSince": "2026-12-05",
+   "address": "304 Pleasant Street"
   },
   {
    "id": "cur:ns-inpatient-withdrawal-management-sydney-sydney",
@@ -227,7 +228,8 @@
    "website": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
    "note": {
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
-   }
+   },
+   "address": "1482 George Street"
   },
   {
    "id": "cur:ns-inpatient-withdrawal-management-all-saints-springh-springhill",
@@ -281,7 +283,8 @@
    "website": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program",
    "note": {
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
-   }
+   },
+   "address": "10 Princess Street"
   }
  ],
  "patches": [],

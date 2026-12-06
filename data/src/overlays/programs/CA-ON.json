@@ -71,13 +71,15 @@
    "verification": {
     "level": "official_source",
     "lastVerified": "2026-12-05",
-    "note": "Directory page updated 2026-04-06."
+    "note": "Directory page updated 2026-04-06. Address from the provider's or listing's own page (https://champlainhealthline.ca/printService.aspx?id=211858), retrieved 2026-12-06."
    },
    "status": "active",
    "website": "https://davesmithcentre.org",
    "note": {
     "en": "30-bed live-in substance use treatment for youth 13 to 21, plus family services. Limited psychiatric care. No fees. Admissions ext. 1205."
-   }
+   },
+   "address": "1895 Bradley Side Rd",
+   "postalCode": "K0A 1L0"
   },
   {
    "id": "cur:on-pine-river",
