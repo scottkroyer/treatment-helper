@@ -8,6 +8,8 @@ It grew out of the [MN Women's Treatment Tracker](https://github.com/scottkroyer
 
 Everything a person enters stays on their device, in IndexedDB (localStorage as a fallback). No accounts, no sync, no analytics, no cookies, no third-party fonts or scripts. The production build sets a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`), so the page cannot contact any other site. Reminders are `.ics` files built on the device and handed to the phone's own calendar, with discreet titles by default.
 
+The one opt-in exception: "Add to calendar" also offers **Google Calendar**. That is a link the person taps, which opens Google's site in a new tab with the entry's title, date and time (and place, only when discreet titles are off). The page never contacts Google itself, sends no referrer, says so beside the button, and "Leave quickly" closes that tab.
+
 ## What it does
 
 - **Today:** one "Do this next" card (overdue tasks, then today's tasks, then the next open step), then anything else due and the next 7 days. "I did it", "Not today", and "Add to calendar" on each, with undo.

@@ -3,7 +3,7 @@
 export default {
   'app.title': 'Treatment Help',
   'app.tagline': 'Find substance use and mental health programs, especially ones that treat both together. Track your calls and next steps.',
-  'app.privacy': 'Your notes stay on this device. Nothing you enter is uploaded, shared or tracked. Clearing your browser data erases it, so save a backup in Settings.',
+  'app.privacy': "Your notes stay on this device. Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder. Clearing your browser data erases it, so save a backup in Settings.",
   'app.storageWarn': 'This browser is not saving changes. Save a backup in Settings before you close the page.',
   'app.crisisButton': 'Crisis help',
   'app.language': 'Language',
