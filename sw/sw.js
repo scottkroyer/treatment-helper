@@ -14,8 +14,10 @@ const CAL_TTL = 10 * 60 * 1000;
 const calHeld = new Map();
 function calResponse(text) {
   // X-TH-Cal lets the page check that this worker has the route before it hands off.
-  return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-TH-Cal': '1' } });
+  return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-TH-Cal': '1' } });
 }
+// Leave quickly and Erase everything: forget any calendar file held in memory.
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'cal-clear') calHeld.clear(); });
 async function pruneCal(c) {
   const cutoff = Date.now() - CAL_TTL;
   for (const k of await c.keys()) {

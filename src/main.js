@@ -762,6 +762,7 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'wipe') {
     if (b.getAttribute('data-armed')) {
       await db.clearAll();
+      dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang;
       app.state = S.emptyState(); app.state.profile.lang = lang;

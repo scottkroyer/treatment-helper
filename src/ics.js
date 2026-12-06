@@ -68,7 +68,7 @@ export function isIosSafari() {
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   // Not the installed Home Screen app: it has no Back button if Safari showed the file as a page.
   const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  return ios && !standalone && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return ios && !standalone && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 }
 
 /**
@@ -117,6 +117,8 @@ export function clearIcsCache() {
 /** Leave quickly: drop every calendar file now, without waiting. */
 export function dropIcsCache() {
   try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
+  // The worker also holds the last opened file in memory for a minute; tell it to forget it.
+  try { const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (w) w.postMessage({ type: 'cal-clear' }); } catch { /* ignore */ }
 }
 // Must match CAL_CACHE and CAL_TTL in sw/sw.js.
 const CAL_TTL = 10 * 60 * 1000;
