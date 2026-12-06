@@ -68,14 +68,14 @@ export function isIosSafari() {
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   // Not the installed Home Screen app: it has no Back button if Safari showed the file as a page.
   const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  return ios && !standalone && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return ios && !standalone && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua);
 }
 
 /**
  * Hand a calendar file to the phone's calendar. On iPhone/iPad Safari with this app's service worker
  * running, the file is served from a same-origin URL as text/calendar, which Safari opens as an
  * "Add to Calendar" sheet in one tap. The URL holds only a random id; the event text stays in this
- * browser's cache for at most 10 minutes. Everywhere else (and if the worker can't serve it) it is a
+ * browser's cache, is never served after 10 minutes, and is removed the next time the app opens. Everywhere else (and if the worker can't serve it) it is a
  * plain download, started right away within the tap.
  */
 export async function openIcs(text) {
