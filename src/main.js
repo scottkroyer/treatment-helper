@@ -28,7 +28,8 @@ const FALLBACK_LINES = [
 
 const app = {
   state: S.emptyState(),
-  reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
+  reschedule: null,
+  mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   index: indexBundle(null),
   dataCountry: '',
   dataStale: false,
@@ -116,6 +117,13 @@ function program(id) {
   }
   const rid = resolveId(app.index, id);
   return rid ? app.index.byId.get(rid) : null;
+}
+/** Street address from the dataset, like "1400 East Wasilla Shops Circle, Wasilla, AK 99654", or ''. */
+function programAddress(id) {
+  const p = id ? program(id) : null;
+  if (!p || !p.address) return '';
+  const cityLine = [p.locality && !/[,;/]/.test(p.locality) ? p.locality : '', [p.region ? p.region.slice(3) : '', p.postalCode || ''].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return [p.address, cityLine].filter(Boolean).join(', ');
 }
 function programName(id) { const p = program(id); return p ? p.name : t('mine.savedProgram'); }
 function regionName(code) { const r = app.index.regions.get(code); return r ? pick(r.name) : code ? code.slice(3) : ''; }
@@ -215,13 +223,25 @@ function nextApptSum() {
 }
 
 let lastDueAnnounced = null;
+function setBadge(elId, n, key) {
+  const el = $(elId);
+  if (!el) return;
+  el.hidden = !n;
+  const html = n ? n + '<span class="sr"> ' + esc(t(key)) + '</span>' : '';
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
 function renderSum() {
   const s = summary(app.state, today());
   if (lastDueAnnounced !== null && s.due !== lastDueAnnounced) $('sumlive').textContent = s.due + ' ' + t('sum.due');
   lastDueAnnounced = s.due;
-  const html = '<div><b>' + s.onList + '</b>' + esc(t('sum.onList')) + '</div><div><b>' + s.waitlisted + '</b>' + esc(t('sum.waitlisted')) +
-    '</div><div><b>' + s.intake + '</b>' + esc(t('sum.intake')) + '</div><div class="' + (s.due ? 'due' : '') + '"><b>' + s.due + '</b>' + esc(t('sum.due')) + '</div>' +
-    nextApptSum();
+  // Counts that open the matching programs on My list; a zero count is plain text.
+  const pill = (n, key, filter) => n
+    ? '<a class="sum-pill" href="#mylist" data-filter="' + filter + '"><b>' + n + '</b>' + esc(t(key)) + '</a>'
+    : '<div><b>0</b>' + esc(t(key)) + '</div>';
+  const html = pill(s.waitlisted, 'sum.waitlisted', 'wait') + pill(s.intake, 'sum.intake', 'intake') + nextApptSum();
+  // "Due" and "on my list" are red badges on the Today and My list buttons instead of pills.
+  setBadge('badge-today', s.due, 'sum.due');
+  setBadge('badge-mylist', s.onList, 'sum.onList');
   // Skip identical updates so focus on the "Next appointment" link is not lost.
   if ($('sum').innerHTML !== html) $('sum').innerHTML = html;
 }
@@ -355,9 +375,15 @@ function renderResults() {
 
 /* ---------- My list ---------- */
 function renderMine() {
-  const ids = Object.keys(app.state.myPrograms);
+  let ids = Object.keys(app.state.myPrograms);
   let h = '<p class="lead">' + esc(t('mine.lead')) + '</p>';
-  if (!ids.length) { $('v-mylist').innerHTML = h + '<div class="empty">' + esc(t('mine.empty')) + ' <a href="#find">' + esc(t('nav.find')) + '</a></div>'; return; }
+  const filter = app.mineFilter;
+  if (filter && ids.length) {
+    ids = ids.filter((id) => app.state.myPrograms[id].status === filter);
+    h += '<div class="filterbar" role="status"><span>' + esc(t('mine.filtered', { status: t('status.' + filter), n: ids.length })) + '</span>' +
+      '<button class="btn ghost small-btn" data-act="minefilteroff">' + esc(t('mine.showAll')) + '</button></div>';
+  }
+  if (!Object.keys(app.state.myPrograms).length) { $('v-mylist').innerHTML = h + '<div class="empty">' + esc(t('mine.empty')) + ' <a href="#find">' + esc(t('nav.find')) + '</a></div>'; return; }
   const day = today();
   const nextDue = (id) => { const ds = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && !(tk.kind === 'appt' && tk.due < day)).map((tk) => tk.due).sort(); return ds[0] || '9999'; };
   ids.sort((a, b) => (nextDue(a) < nextDue(b) ? -1 : nextDue(a) > nextDue(b) ? 1 : 0));
@@ -424,7 +450,7 @@ function renderMine() {
       ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '"' + (resched && resched.kind === k ? ' selected' : '') + '>' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
       '<label class="f">' + esc(t('appt.date')) + '<input type="date" data-appt="date" data-id="' + esc(id) + '" min="' + day + '"></label>' +
       '<label class="f">' + esc(t('appt.time')) + '<input type="time" data-appt="time" data-id="' + esc(id) + '"></label>' +
-      '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" autocomplete="off"></label></div>' +
+      '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" value="' + esc(programAddress(id)) + '" autocomplete="off"></label></div>' +
       '<label class="f">' + esc(t('appt.note')) + '<input type="text" data-appt="note" data-id="' + esc(id) + '" autocomplete="off" placeholder="' + esc(t('appt.notePh')) + '"></label>' +
       '<div class="row"><button class="btn" data-act="addappt" data-id="' + esc(id) + '">' + esc(t('appt.save')) + '</button><span class="due" data-appt-msg="' + esc(id) + '" role="status"></span></div></details>';
     // Fields
@@ -557,9 +583,13 @@ function calEvent(tk) {
     const name = tk.myProgramId ? programName(tk.myProgramId) : '';
     const initial = name ? name.trim()[0].toUpperCase() + '.' : '';
     title = (tk.kind === 'other' ? t('ics.reminder') : t('ics.discreet')) + (initial ? ': ' + initial : '');
-  } else title = taskTitle(tk);
-  if (pr.discreet && tk.kind === 'appt') title = t('ics.appt') + title.slice(title.indexOf(':') > -1 ? title.indexOf(':') : title.length);
-  return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: pr.discreet ? '' : tk.place || '' };
+    if (tk.kind === 'appt') title = t('ics.appt') + title.slice(title.indexOf(':') > -1 ? title.indexOf(':') : title.length);
+    return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: '' };
+  }
+  // Not discreet: the title is just the program name; what it is (intake, call back...) and any note go in the description.
+  const name = tk.myProgramId ? programName(tk.myProgramId) : '';
+  const description = [taskTitle(tk), tk.note || ''].filter(Boolean).join('\n');
+  return { uid: tk.id, date: tk.due, time: tk.time || '', title: name || taskTitle(tk), location: tk.place || (tk.kind === 'appt' ? programAddress(tk.myProgramId) : ''), description };
 }
 function icsFor(tasks) { downloadIcs(buildIcs(tasks.map(calEvent))); }
 
@@ -579,7 +609,7 @@ function toggleCalPick(b, id) {
   box.innerHTML = '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' +
     // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
     '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a></div>' +
-    '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + esc(t(ev.location ? 'cal.googleNotePlace' : 'cal.googleNote')) + '</p>';
+    '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull')) + '</p>';
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
@@ -606,6 +636,7 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'logcall') { app.outcomeOpen = app.outcomeOpen === id ? '' : id; app.proposal = null; renderMine(); }
   else if (act === 'outcome') {
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
+    app.mineFilter = null;
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
     app.outcomeOpen = '';
     app.proposal = sug ? { id, ...sug } : null;
@@ -640,6 +671,7 @@ document.addEventListener('click', async (ev) => {
     if (mpId && st.myPrograms[mpId]) {
       // Take them to the program, with the new-appointment form open and a call button ready
       app.reschedule = { id: mpId, kind: tk.apptKind || 'other' };
+      app.mineFilter = null;
       if (app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; }
       render();
       const card = $('resched-' + cssId(mpId));
@@ -647,6 +679,7 @@ document.addEventListener('click', async (ev) => {
     } else render();
     toast(t('appt.missedToast'), undo);
   } else if (act === 'reschednot') { app.reschedule = null; renderMine(); }
+  else if (act === 'minefilteroff') { app.mineFilter = null; renderMine(); const m = $('app'); if (m) m.focus({ preventScroll: true }); }
   else if (act === 'addappt') {
     const q = (f) => document.querySelector('[data-appt="' + f + '"][data-id="' + CSS.escape(id) + '"]');
     const dateErr = !q('date').value ? 'appt.needDate' : q('date').value < today() ? 'appt.pastDate' : '';
@@ -656,6 +689,7 @@ document.addEventListener('click', async (ev) => {
     }
     const tk = S.addAppointment(st, { myProgramId: id, apptKind: q('kind').value, due: q('date').value, time: q('time').value, place: q('place').value.trim(), note: q('note').value.trim() });
     app.justSavedAppt = tk.id;
+    app.mineFilter = null; // saving can change the status; keep the program in view
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     save(); renderMine();
     const card = $('appt-' + tk.id);
@@ -745,7 +779,7 @@ document.addEventListener('change', async (ev) => {
     const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
     mp.questions[el.getAttribute('data-ck')] = el.checked; save(); return;
   }
-  if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
+  if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); app.mineFilter = null; if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
   if (el.id === 'restore' && el.files && el.files[0]) {
     const msg = $('bk-msg');
     try {
@@ -785,6 +819,7 @@ document.addEventListener('click', (ev) => {
   if (!VIEWS.includes(v)) return;
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
+  app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
   route(); window.scrollTo(0, 0);
   const m = $('app'); if (m) m.focus({ preventScroll: true });
 }, true);

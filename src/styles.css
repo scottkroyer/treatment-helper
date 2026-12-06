@@ -149,3 +149,8 @@ body:not([data-view="today"]) .exit-hint{display:none}
 .calpick{flex-basis:100%;width:100%;margin-top:4px}
 .calpick .row{margin-top:8px}
 .calpick .hint{margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#c62828;color:#fff;font-size:.75rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.badge[hidden]{display:none}
+.sum a.sum-pill{background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;font-size:.9rem;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.sum a.sum-pill b{color:var(--accent)}
+.filterbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}

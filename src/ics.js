@@ -69,7 +69,7 @@ export function downloadIcs(text, filename = 'reminder.ics') {
 }
 
 /**
- * A Google Calendar "add event" link for one event ({date, time?, title, location?}).
+ * A Google Calendar "add event" link for one event ({date, time?, title, location?, description?}).
  * Times are left without a time zone, so Google reads them in the person's own calendar time zone.
  */
 export function googleCalendarUrl(e) {
@@ -82,6 +82,7 @@ export function googleCalendarUrl(e) {
     dates = ymd(e.date) + 'T' + hm + '00/' + (h === 23 ? nextDay(e.date) : ymd(e.date)) + 'T' + endHm + '00';
   } else dates = ymd(e.date) + '/' + nextDay(e.date);
   const q = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates });
+  if (e.description) q.set('details', e.description);
   if (e.location) q.set('location', e.location);
   return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
