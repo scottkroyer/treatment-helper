@@ -11,6 +11,8 @@ export default {
   'app.offlineData': 'Mostrando información guardada el {date}.',
 
   'nav.today': 'Hoy',
+
+  'nav.home': 'Inicio (Hoy)',
   'nav.find': 'Buscar programas',
   'nav.mylist': 'Mi lista',
   'nav.steps': 'Pasos',

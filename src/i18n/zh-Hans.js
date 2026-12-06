@@ -11,6 +11,8 @@ export default {
   'app.offlineData': '显示 {date} 保存的项目信息。',
 
   'nav.today': '今天',
+
+  'nav.home': '首页（今天）',
   'nav.find': '查找项目',
   'nav.mylist': '我的列表',
   'nav.steps': '步骤',

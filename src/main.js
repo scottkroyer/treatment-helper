@@ -582,6 +582,7 @@ function applyStatic() {
   document.documentElement.lang = getLang();
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const l = t(el.getAttribute('data-i18n-aria')); el.setAttribute('aria-label', l); el.title = l; });
   $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
   renderDataWarn();
 }
@@ -594,6 +595,9 @@ function render() {
   document.querySelectorAll('nav a').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: renderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   renderSum();
+  // The section bar scrolls sideways on phones: keep the current section in view.
+  const cur = document.querySelector('nav a[aria-current="page"]');
+  if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function route() {
@@ -868,6 +872,7 @@ document.addEventListener('click', (ev) => {
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
   app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
+  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; app.justSavedAppt = null; } // Home: a fresh start on Today
   route(); window.scrollTo(0, 0);
   const m = $('app'); if (m) m.focus({ preventScroll: true });
 }, true);
