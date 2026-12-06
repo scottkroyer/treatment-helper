@@ -7,7 +7,7 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
-import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl } from './ics.js';
+import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
@@ -644,7 +644,10 @@ function toggleCalPick(b, id) {
   const gNote = esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull'));
   // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
   // Apple Calendar is offered only on Apple devices; elsewhere the same on-device file is a smaller "Other calendar" option.
-  box.innerHTML = isAppleDevice()
+  box.innerHTML = isIosOtherBrowser()
+    // Chrome etc. on iPhone can't add to Apple Calendar: say so plainly instead of a download that goes nowhere.
+    ? '<div class="row">' + gLink + '</div><p class="hint"><b>' + esc(t('cal.iosOtherTitle')) + '</b> ' + esc(t('cal.iosOther')) + '</p><p class="hint">' + gNote + '</p>'
+    : isAppleDevice()
     ? '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' + gLink + '</div>' +
       '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + gNote + '</p>'
     : '<div class="row">' + gLink + '<button class="linkbtn" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.other')) + '</button></div>' +
@@ -652,7 +655,7 @@ function toggleCalPick(b, id) {
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
-  box.querySelector('button').focus();
+  const first = box.querySelector('button, a'); if (first) first.focus();
 }
 
 document.addEventListener('click', async (ev) => {
@@ -741,6 +744,7 @@ document.addEventListener('click', async (ev) => {
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
+  else if (act === 'icsall' && isIosOtherBrowser()) toast(t('cal.iosOtherTitle'));
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }

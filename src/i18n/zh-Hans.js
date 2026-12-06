@@ -192,6 +192,8 @@ export default {
   'cal.appleNote': "在 iPhone 和 iPad 的 Safari 中会打开日历来添加；其他情况下会保存一个由“日历”打开的文件。不会发送任何内容。",
   'cal.other': "其他日历（Outlook 等）",
   'cal.otherNote': "“其他日历”会在本设备上保存一个 Outlook 和大多数日历应用都能打开的文件。不会发送任何内容。",
+  'cal.iosOtherTitle': "在 iPhone 上，Apple 日历只能在 Safari 中使用。",
+  'cal.iosOther': "如需使用，请在 Safari 中打开本应用。您的列表只保存在当前浏览器中，请先在“设置”中用“备份”转移。",
   'cal.googleNote': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的标题、日期和时间。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",
   'cal.googleNoteFull': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的项目名称、详情、日期、时间和地点。预约备注不会被发送。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",
   'today.overdue': '原定 {date}',

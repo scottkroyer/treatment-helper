@@ -63,6 +63,16 @@ export function buildIcs(events, now = new Date()) {
  * iPhone/iPad Safari (iPadOS reports itself as a Mac with touch). Other iOS browsers (Chrome, Firefox,
  * Edge) and desktop/Android browsers get a plain download instead.
  */
+/**
+ * Chrome, Firefox, Edge, the Google app and other in-app browsers on iPhone/iPad. They can't hand a
+ * calendar file to Apple Calendar at all (the file only lands in Files, which can't import it).
+ */
+export function isIosOtherBrowser() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return ios && (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua) || !/Safari\//.test(ua));
+}
+
 export function isIosSafari() {
   const ua = navigator.userAgent || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
