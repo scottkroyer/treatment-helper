@@ -650,7 +650,7 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
   else if (act === 'remove') {
-    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); save(); renderMine(); }
+    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(); renderMine(); }
     else { b.setAttribute('data-armed', '1'); b.textContent = t('mine.removeConfirm'); }
   } else if (act === 'protoimport') {
     try {

@@ -182,3 +182,13 @@ test('a missed intake never puts a program back to Admitted or Not a fit', () =>
   S.missAppointment(st, a.id, '2026-12-02');
   assert.equal(st.myPrograms.x.status, 'intake');
 });
+
+test('a call that confirms a booked intake keeps it when the booking is deleted', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'x');
+  S.setStatus(st, 'x', 'talk');
+  const a = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-10' });
+  S.logCall(st, 'x', 'intake');
+  S.deleteTask(st, a.id);
+  assert.equal(st.myPrograms.x.status, 'intake');
+});

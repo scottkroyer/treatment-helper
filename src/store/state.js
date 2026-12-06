@@ -161,6 +161,7 @@ export function setStatus(state, id, status, { by = 'hand', on = today() } = {})
   if (!mp) return;
   if (status === 'intake') {
     if (mp.status !== 'intake') { mp.beforeIntake = mp.status || 'new'; mp.intakeSince = on; mp.intakeBy = by; }
+    else if (by !== 'booking') mp.intakeBy = by; // a call or the person confirmed it: deleting a booking no longer undoes it
   } else { delete mp.beforeIntake; delete mp.intakeSince; delete mp.intakeBy; }
   mp.status = status;
 }
@@ -169,7 +170,7 @@ export function setStatus(state, id, status, { by = 'hand', on = today() } = {})
 export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }) {
   const tk = addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
   const mp = myProgramId && state.myPrograms[myProgramId];
-  if (mp && apptKind === 'intake' && mp.status !== 'in') setStatus(state, myProgramId, 'intake', { by: 'booking' });
+  if (mp && apptKind === 'intake' && mp.status !== 'in' && mp.status !== 'no') setStatus(state, myProgramId, 'intake', { by: 'booking' });
   return tk;
 }
 
