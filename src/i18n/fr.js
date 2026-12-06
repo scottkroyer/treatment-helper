@@ -189,7 +189,7 @@ export default {
   'today.calendarAll': 'Ajouter tout au calendrier',
   'cal.apple': "Calendrier Apple",
   'cal.google': "Google Agenda",
-  'cal.appleNote': "Sur iPhone et iPad, ceci ouvre votre calendrier pour l’ajouter; sur un Mac, cela enregistre un fichier que Calendrier ouvre. Rien n’est envoyé.",
+  'cal.appleNote': "Dans Safari sur iPhone et iPad, ceci ouvre votre calendrier pour l’ajouter; sinon, cela enregistre un fichier que Calendrier ouvre. Rien n’est envoyé.",
   'cal.other': "Autre calendrier (Outlook, etc.)",
   'cal.otherNote': "Autre calendrier enregistre sur cet appareil un fichier qu’Outlook et la plupart des calendriers peuvent ouvrir. Rien n’est envoyé.",
   'cal.googleNote': "Google Agenda ouvre le site de Google, qui verra le titre, la date et l’heure de cette entrée. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",

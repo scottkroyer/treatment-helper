@@ -8,6 +8,22 @@
 const VERSION = '__VERSION__';
 const CACHE = 'th-app-' + VERSION;
 const PRECACHE = __PRECACHE__;
+// Must match CAL_CACHE and CAL_TTL in src/ics.js.
+const CAL_CACHE = 'th-cal';
+const CAL_TTL = 10 * 60 * 1000;
+const calHeld = new Map();
+function calResponse(text) {
+  // X-TH-Cal lets the page check that this worker has the route before it hands off.
+  return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-TH-Cal': '1' } });
+}
+async function pruneCal(c) {
+  const cutoff = Date.now() - CAL_TTL;
+  for (const k of await c.keys()) {
+    const r = await c.match(k);
+    if (!r || Number(r.headers.get('X-Created') || 0) < cutoff) await c.delete(k);
+  }
+  for (const [k, v] of calHeld) if (v.until <= Date.now()) calHeld.delete(k);
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -16,6 +32,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('th-app-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => caches.open(CAL_CACHE).then(pruneCal))
     .then(() => self.clients.claim()));
 });
 
@@ -24,17 +41,21 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.includes('/data/')) return; // network; app falls back to its own last good copy
   if (/\/cal\/[\w-]+\.ics$/.test(url.pathname)) {
-    // Serve a calendar file the page made in the last 10 minutes; older ones are deleted, never served.
-    e.respondWith(caches.open('th-cal').then(async (c) => {
+    // Serve a calendar file the page made in the last 10 minutes. Expired files are deleted, never served.
+    // Once Safari has opened it (a navigation), the file leaves the cache; a copy is kept in memory for a
+    // minute in case Safari asks again while the Add sheet is up.
+    e.respondWith(caches.open(CAL_CACHE).then(async (c) => {
+      await pruneCal(c);
+      const held = calHeld.get(url.pathname);
+      if (held && held.until > Date.now()) return calResponse(held.text);
       const r = await c.match(url.pathname);
-      if (!r || Number(r.headers.get('X-Created') || 0) < Date.now() - 10 * 60 * 1000) {
-        if (r) await c.delete(url.pathname);
-        return new Response('', { status: 404 });
+      if (!r) return new Response('', { status: 404 });
+      const text = await r.text();
+      if (e.request.mode === 'navigate') {
+        await c.delete(url.pathname);
+        calHeld.set(url.pathname, { text, until: Date.now() + 60 * 1000 });
       }
-      const h = new Headers(r.headers);
-      h.set('X-TH-Cal', '1'); // lets the page check that this worker has the route
-      h.delete('X-Created');
-      return new Response(await r.blob(), { status: 200, headers: h });
+      return calResponse(text);
     }));
     return;
   }

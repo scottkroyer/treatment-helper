@@ -66,7 +66,9 @@ export function buildIcs(events, now = new Date()) {
 export function isIosSafari() {
   const ua = navigator.userAgent || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  return ios && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  // Not the installed Home Screen app: it has no Back button if Safari showed the file as a page.
+  const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return ios && !standalone && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 }
 
 /**
@@ -90,6 +92,7 @@ export async function openIcs(text) {
     if (probe.ok && probe.headers.get('X-TH-Cal') === '1') {
       // assign, not replace: if Safari shows the file as a page, Back still returns to the app.
       location.assign(url.href);
+      // The worker deletes the file once Safari opens it; this is a backup if the page stays.
       setTimeout(() => { c.delete(url.pathname).catch(() => {}); }, 60 * 1000);
       return 'sheet';
     }
@@ -115,6 +118,7 @@ export function clearIcsCache() {
 export function dropIcsCache() {
   try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
 }
+// Must match CAL_CACHE and CAL_TTL in sw/sw.js.
 const CAL_TTL = 10 * 60 * 1000;
 const CAL_CACHE = 'th-cal';
 
