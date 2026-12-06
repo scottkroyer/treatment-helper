@@ -60,13 +60,15 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
    },
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
-   }
+   },
+   "address": "44 Eagles Nest Avenue",
+   "addressSource": "https://mha.nshealth.ca/en/services/native-alcohol-and-drug-abuse-counselling-association-nova-scotia-nadaca-0"
   },
   {
    "id": "cur:ns-mikmaw-lodge-treatment-centre-nadaca-eskasoni",
@@ -111,13 +113,16 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
    },
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
-   }
+   },
+   "address": "70 Gabriel Street",
+   "addressSource": "https://mha.nshealth.ca/en/services/native-alcohol-and-drug-abuse-counselling-association-nova-scotia-nadaca-0",
+   "postalCode": "B1W 1B4"
   },
   {
    "id": "cur:ns-inpatient-withdrawal-management-dartmouth-dartmouth",
@@ -174,7 +179,8 @@
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake. Temporarily paused as of the source page; call MHA Intake first."
    },
    "statusSince": "2026-12-05",
-   "address": "304 Pleasant Street"
+   "address": "304 Pleasant Street",
+   "addressSource": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program"
   },
   {
    "id": "cur:ns-inpatient-withdrawal-management-sydney-sydney",
@@ -230,7 +236,8 @@
    "note": {
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
    },
-   "address": "1482 George Street"
+   "address": "1482 George Street",
+   "addressSource": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program"
   },
   {
    "id": "cur:ns-inpatient-withdrawal-management-all-saints-springh-springhill",
@@ -286,7 +293,8 @@
    "note": {
     "en": "Inpatient withdrawal management. Access through Mental Health and Addictions Intake."
    },
-   "address": "10 Princess Street"
+   "address": "10 Princess Street",
+   "addressSource": "https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program"
   }
  ],
  "patches": [],

@@ -633,6 +633,19 @@
         },
         "statusSince": {
           "$ref": "#/$defs/date"
+        },
+        "addressSource": {
+          "type": "string",
+          "format": "uri",
+          "description": "Page the address was taken from."
+        },
+        "addressConfirmed": {
+          "type": "boolean",
+          "description": "false = address came from the organization's main office or an unofficial directory (e.g. 211) without official corroboration; the app shows 'Address needs confirming' and adds a call question. Omitted when an official page or the provider's own site ties the address to this facility (and for SAMHSA imports)."
+        },
+        "addressNote": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Why the address is uncertain, e.g. 'Organization's main office; the program may be elsewhere'."
         }
       }
     }

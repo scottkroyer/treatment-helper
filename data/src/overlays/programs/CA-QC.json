@@ -73,7 +73,8 @@
     "en": "Residential drug rehabilitation for youth 14 to 21. Free for Quebec residents. Ext. 6162."
    },
    "address": "1790 chemin du Lac Écho",
-   "postalCode": "J0R 1T0"
+   "postalCode": "J0R 1T0",
+   "addressSource": "https://portage.ca/en/quebec/english-adolescent-program/"
   },
   {
    "id": "cur:qc-portage-st-malachie",
@@ -167,7 +168,8 @@
     "en": "General line for all Portage programs, including the mother and child centre and the adult and mental health programs."
    },
    "address": "865 Square Richmond",
-   "postalCode": "H3J 1V8"
+   "postalCode": "H3J 1V8",
+   "addressSource": "https://portage.ca/en/atlantic/"
   },
   {
    "id": "cur:qc-centre-de-readaptation-wapan-la-tuque",
@@ -313,12 +315,20 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
    },
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12 to 17; in-patient, out-patient."
+   },
+   "address": "75 rue School",
+   "addressSource": "https://info-aines-mauricie.cioc.ca/record/BGI1126?Ln=en-CA",
+   "postalCode": "G0C 1Y1",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From a 211 community directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire 211; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {
@@ -464,12 +474,20 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; French assumed (guess)."
    },
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
+   },
+   "address": "50 rue Wanaki Mikan",
+   "addressSource": "https://211quebecregions.ca/record/QBC4838?Ln=en-CA",
+   "postalCode": "J9E 0A8",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From a 211 community directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire 211; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {

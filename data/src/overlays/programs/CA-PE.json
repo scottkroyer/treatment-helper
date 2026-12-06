@@ -62,7 +62,8 @@
     "en": "28-bed withdrawal unit at the Provincial Addictions Treatment Facility, 2814 Route 215. Men and women; youth admitted in emergencies."
    },
    "address": "2814 Route 215",
-   "postalCode": "C1A 7N8"
+   "postalCode": "C1A 7N8",
+   "addressSource": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility"
   },
   {
    "id": "cur:pe-transition-unit-mount-herbert",
@@ -111,7 +112,8 @@
     "en": "Transition unit at the Provincial Addictions Treatment Facility, following withdrawal management."
    },
    "address": "2814 Route 215",
-   "postalCode": "C1A 7N8"
+   "postalCode": "C1A 7N8",
+   "addressSource": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility"
   },
   {
    "id": "cur:pe-community-addiction-services-province-wide",
@@ -212,7 +214,8 @@
     "en": "16-week residential and day treatment for youth with substance use and mental health concerns."
    },
    "address": "2814 Route 215",
-   "postalCode": "C1A 7N8"
+   "postalCode": "C1A 7N8",
+   "addressSource": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility"
   }
  ],
  "patches": [],

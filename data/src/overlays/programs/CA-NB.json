@@ -210,12 +210,19 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Listed by Indigenous Services Canada (page modified 2026-08-27). Languages not stated; English assumed."
    },
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   },
+   "address": "31 Riverview Road",
+   "addressSource": "https://cortico.health/clinics/eel-ground-indian-reserve-no.-2-nb/rising-sun-treatment-centre-31117",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From an unofficial directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire non officiel; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {

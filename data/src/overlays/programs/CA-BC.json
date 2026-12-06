@@ -1259,7 +1259,8 @@
     "en": "Co-ed residential addiction treatment for adults 19+, with living arrangements for LGBTQ2S+ clients. Also used by the NWT for out-of-territory treatment."
    },
    "address": "3741 Holland Ave",
-   "postalCode": "V8H 0A4"
+   "postalCode": "V8H 0A4",
+   "addressSource": "https://cedarsrecovery.com"
   }
  ],
  "patches": [],

@@ -102,6 +102,9 @@ function semantic(b, file) {
     if (r.care.coOccurring === 'yes' && !(r.care.substanceUse && r.care.mentalHealth)) err(p, 'coOccurring yes needs substanceUse and mentalHealth true');
     if (!r.care.substanceUse && !r.care.mentalHealth) warn(p, 'neither substanceUse nor mentalHealth set');
     if (r.status !== 'active' && !r.statusSince) err(p, 'tombstone needs statusSince');
+    if (!r.address && (r.addressConfirmed !== undefined || r.addressNote || r.addressSource)) err(p, 'address metadata without address');
+    if (r.addressConfirmed === false && !r.addressNote) err(p, 'addressConfirmed false needs addressNote');
+    if (r.addressConfirmed === true) warn(p, 'omit addressConfirmed when the address is confirmed');
     for (const a of r.aliases || []) {
       if (aliasOwner.has(a)) err(p, `alias ${a} also on ${aliasOwner.get(a)}`);
       aliasOwner.set(a, r.id);
