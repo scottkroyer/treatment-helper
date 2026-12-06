@@ -655,7 +655,7 @@ function toggleCalPick(b, id) {
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
-  const first = box.querySelector('button, a'); if (first) first.focus();
+  const first = box.querySelector('button') || box.querySelector('a'); if (first) first.focus();
 }
 
 document.addEventListener('click', async (ev) => {
@@ -744,7 +744,7 @@ document.addEventListener('click', async (ev) => {
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
-  else if (act === 'icsall' && isIosOtherBrowser()) toast(t('cal.iosOtherTitle'));
+  else if (act === 'icsall' && isIosOtherBrowser()) toast(t('cal.iosOtherTitle') + ' ' + t('cal.iosOtherAll'));
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
