@@ -69,20 +69,35 @@ export async function openIcs(text) {
   try {
     if (navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID) {
       const c = await caches.open(CAL_CACHE);
-      await Promise.all((await c.keys()).map((k) => c.delete(k)));
+      await pruneIcs(c);
       const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
-      await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }));
-      location.assign(url.href);
-      return 'sheet';
+      await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Created': String(Date.now()) } }));
+      // Only hand off if the running worker really serves this route (an older worker would send the
+      // request to the server, which has no such file and would replace the app with a 404 page).
+      const probe = await fetch(url.href, { cache: 'no-store' });
+      if (probe.ok && /text\/calendar/.test(probe.headers.get('Content-Type') || '')) {
+        // assign, not replace: if a browser shows the file as a page, Back still returns to the app.
+        location.assign(url.href);
+        return 'sheet';
+      }
+      await c.delete(url.pathname);
     }
   } catch { /* fall back to a download */ }
   downloadIcs(text);
   return 'download';
 }
 
-/** Remove calendar files left from earlier visits. */
+/** Drop calendar files older than 10 minutes (never the one another tab or tap just made). */
+async function pruneIcs(c) {
+  const cutoff = Date.now() - 10 * 60 * 1000;
+  for (const k of await c.keys()) {
+    const r = await c.match(k);
+    if (!r || Number(r.headers.get('X-Created') || 0) < cutoff) await c.delete(k);
+  }
+}
+/** Remove old calendar files left from earlier visits. */
 export function clearIcsCache() {
-  try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
+  try { if (self.caches) caches.open(CAL_CACHE).then(pruneIcs).catch(() => {}); } catch { /* ignore */ }
 }
 const CAL_CACHE = 'th-cal';
 
