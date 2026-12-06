@@ -28,6 +28,7 @@ const FALLBACK_LINES = [
 
 const app = {
   state: S.emptyState(),
+  reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   index: indexBundle(null),
   dataCountry: '',
   dataStale: false,
@@ -243,7 +244,7 @@ function taskCard(tk, day, primary) {
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
   if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
-  else h += '<button class="btn ghost" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
+  if (tk.kind === 'appt' && tk.due <= day) h += '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
   h += '</div></article>';
   return h;
 }
@@ -369,6 +370,14 @@ function renderMine() {
       (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
     if (p) h += contactsHtml(p.contacts, { compact: true });
+    // After "I didn't go": a kind word and an easy way to set a new time
+    const resched = app.reschedule && app.reschedule.id === id ? app.reschedule : null;
+    if (resched) {
+      const ph = firstPhone(p);
+      h += '<div class="card appt-card just" id="resched-' + esc(cssId(id)) + '" tabindex="-1"><p class="saved-note"><b>' + esc(t('appt.missedOk')) + '</b> ' + esc(t('appt.missedHelp')) + '</p>' +
+        '<div class="row">' + (ph ? '<a class="btn" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>' : '') +
+        '<button class="btn ghost" data-act="reschednot" data-id="' + esc(id) + '">' + esc(t('appt.notNow')) + '</button></div></div>';
+    }
     // Appointments, shown first because they are fixed times the person must not miss
     const appts = appointmentsFor(app.state, id);
     if (appts.length) {
@@ -382,7 +391,8 @@ function renderMine() {
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
-          '<button class="' + (tk.due < day ? 'btn ghost' : 'linkbtn') + '" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t(tk.due < day ? 'appt.didntGo' : 'common.delete')) + '</button></div></div>';
+          (tk.due <= day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>' : '') +
+          (tk.due >= day ? '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button>' : '') + '</div></div>';
       });
       h += '</div>';
     }
@@ -409,9 +419,9 @@ function renderMine() {
     h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
       '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
       '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
-    h += '<details' + (mp.status === 'intake' && !appts.some((tk) => tk.due >= day) ? ' open' : '') + '><summary>' + esc(t('appt.add')) + '</summary><div class="two">' +
+    h += '<details' + (resched || (mp.status === 'intake' && !appts.some((tk) => tk.due >= day)) ? ' open' : '') + '><summary>' + esc(t(resched ? 'appt.newTime' : 'appt.add')) + '</summary><div class="two">' +
       '<label class="f">' + esc(t('appt.kind')) + '<select data-appt="kind" data-id="' + esc(id) + '">' +
-      ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '">' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
+      ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '"' + (resched && resched.kind === k ? ' selected' : '') + '>' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
       '<label class="f">' + esc(t('appt.date')) + '<input type="date" data-appt="date" data-id="' + esc(id) + '" min="' + day + '"></label>' +
       '<label class="f">' + esc(t('appt.time')) + '<input type="time" data-appt="time" data-id="' + esc(id) + '"></label>' +
       '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" autocomplete="off"></label></div>' +
@@ -533,6 +543,7 @@ function render() {
 }
 
 function route() {
+  app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
   render();
@@ -573,6 +584,7 @@ document.addEventListener('click', async (ev) => {
     save();
   } else if (act === 'logcall') { app.outcomeOpen = app.outcomeOpen === id ? '' : id; app.proposal = null; renderMine(); }
   else if (act === 'outcome') {
+    if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
     app.outcomeOpen = '';
     app.proposal = sug ? { id, ...sug } : null;
@@ -591,7 +603,29 @@ document.addEventListener('click', async (ev) => {
     save(false); renderMine();
   } else if (act === 'taskdone') { const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
   else if (act === 'snooze') { const u = snapshot(); S.snoozeTask(st, id); save(); render(); toast(t('today.movedTomorrow'), u); }
-  else if (act === 'taskdel') { const u = snapshot(); st.tasks = st.tasks.filter((x) => x.id !== id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'taskdel') { const u = snapshot(); S.deleteTask(st, id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'apptmissed') {
+    const tk = st.tasks.find((x) => x.id === id);
+    if (!tk || tk.done) return;
+    const u = snapshot();
+    const mpId = S.missAppointment(st, id);
+    save();
+    const fromView = app.view;
+    const undo = () => {
+      app.reschedule = null;
+      if (app.view === 'mylist' && fromView !== 'mylist') { history.replaceState(null, '', '#' + fromView); app.view = fromView; }
+      u();
+    };
+    if (mpId && st.myPrograms[mpId]) {
+      // Take them to the program, with the new-appointment form open and a call button ready
+      app.reschedule = { id: mpId, kind: tk.apptKind || 'other' };
+      if (app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; }
+      render();
+      const card = $('resched-' + cssId(mpId));
+      if (card) { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); }
+    } else render();
+    toast(t('appt.missedToast'), undo);
+  } else if (act === 'reschednot') { app.reschedule = null; renderMine(); }
   else if (act === 'addappt') {
     const q = (f) => document.querySelector('[data-appt="' + f + '"][data-id="' + CSS.escape(id) + '"]');
     const dateErr = !q('date').value ? 'appt.needDate' : q('date').value < today() ? 'appt.pastDate' : '';
@@ -600,8 +634,8 @@ document.addEventListener('click', async (ev) => {
       q('date').focus(); return;
     }
     const tk = S.addAppointment(st, { myProgramId: id, apptKind: q('kind').value, due: q('date').value, time: q('time').value, place: q('place').value.trim(), note: q('note').value.trim() });
-    if (q('kind').value === 'intake' && st.myPrograms[id].status !== 'in') st.myPrograms[id].status = 'intake';
     app.justSavedAppt = tk.id;
+    if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     save(); renderMine();
     const card = $('appt-' + tk.id);
     if (card) { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); }
@@ -616,7 +650,7 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
   else if (act === 'remove') {
-    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); save(); renderMine(); }
+    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(); renderMine(); }
     else { b.setAttribute('data-armed', '1'); b.textContent = t('mine.removeConfirm'); }
   } else if (act === 'protoimport') {
     try {
@@ -689,7 +723,7 @@ document.addEventListener('change', async (ev) => {
     const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
     mp.questions[el.getAttribute('data-ck')] = el.checked; save(); return;
   }
-  if (el.getAttribute('data-f') === 'status') { app.state.myPrograms[id].status = el.value; save(false); renderMine(); return; }
+  if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
   if (el.id === 'restore' && el.files && el.files[0]) {
     const msg = $('bk-msg');
     try {
