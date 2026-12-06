@@ -189,7 +189,7 @@ export default {
   'today.calendarAll': '把所有即将到来的事项加入日历',
   'cal.apple': "Apple 日历",
   'cal.google': "Google 日历",
-  'cal.appleNote': "Apple 日历会打开您的日历来添加。不会发送任何内容。",
+  'cal.appleNote': "在 iPhone 和 iPad 上会打开日历来添加；在 Mac 上会保存一个由“日历”打开的文件。不会发送任何内容。",
   'cal.other': "其他日历（Outlook 等）",
   'cal.otherNote': "“其他日历”会在本设备上保存一个 Outlook 和大多数日历应用都能打开的文件。不会发送任何内容。",
   'cal.googleNote': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的标题、日期和时间。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",

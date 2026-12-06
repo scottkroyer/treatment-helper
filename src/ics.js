@@ -60,28 +60,40 @@ export function buildIcs(events, now = new Date()) {
 }
 
 /**
- * Hand a calendar file to the phone's calendar. When the service worker controls the page, the file is
- * served from a same-origin URL as text/calendar, which iPhone Safari opens as an "Add to Calendar" sheet
- * in one tap (other browsers download it, as before). The URL holds only a random id; the event text stays
- * in this browser's cache. Without a service worker it falls back to a plain download.
+ * iPhone/iPad Safari (iPadOS reports itself as a Mac with touch). Other iOS browsers (Chrome, Firefox,
+ * Edge) and desktop/Android browsers get a plain download instead.
+ */
+export function isIosSafari() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return ios && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+}
+
+/**
+ * Hand a calendar file to the phone's calendar. On iPhone/iPad Safari with this app's service worker
+ * running, the file is served from a same-origin URL as text/calendar, which Safari opens as an
+ * "Add to Calendar" sheet in one tap. The URL holds only a random id; the event text stays in this
+ * browser's cache for at most 10 minutes. Everywhere else (and if the worker can't serve it) it is a
+ * plain download, started right away within the tap.
  */
 export async function openIcs(text) {
+  const sheet = isIosSafari() && navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID;
+  if (!sheet) { downloadIcs(text); return 'download'; }
   try {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID) {
-      const c = await caches.open(CAL_CACHE);
-      await pruneIcs(c);
-      const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
-      await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Created': String(Date.now()) } }));
-      // Only hand off if the running worker really serves this route (an older worker would send the
-      // request to the server, which has no such file and would replace the app with a 404 page).
-      const probe = await fetch(url.href, { cache: 'no-store' });
-      if (probe.ok && /text\/calendar/.test(probe.headers.get('Content-Type') || '')) {
-        // assign, not replace: if a browser shows the file as a page, Back still returns to the app.
-        location.assign(url.href);
-        return 'sheet';
-      }
-      await c.delete(url.pathname);
+    const c = await caches.open(CAL_CACHE);
+    await pruneIcs(c);
+    const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
+    await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Created': String(Date.now()) } }));
+    // Only hand off if the running worker has the cal/ route (it marks its answer). An older worker
+    // would send the navigation to the server, which has no such file.
+    const probe = await fetch(url.href, { cache: 'no-store' });
+    if (probe.ok && probe.headers.get('X-TH-Cal') === '1') {
+      // assign, not replace: if Safari shows the file as a page, Back still returns to the app.
+      location.assign(url.href);
+      setTimeout(() => { c.delete(url.pathname).catch(() => {}); }, 60 * 1000);
+      return 'sheet';
     }
+    await c.delete(url.pathname);
   } catch { /* fall back to a download */ }
   downloadIcs(text);
   return 'download';
@@ -89,7 +101,7 @@ export async function openIcs(text) {
 
 /** Drop calendar files older than 10 minutes (never the one another tab or tap just made). */
 async function pruneIcs(c) {
-  const cutoff = Date.now() - 10 * 60 * 1000;
+  const cutoff = Date.now() - CAL_TTL;
   for (const k of await c.keys()) {
     const r = await c.match(k);
     if (!r || Number(r.headers.get('X-Created') || 0) < cutoff) await c.delete(k);
@@ -99,6 +111,11 @@ async function pruneIcs(c) {
 export function clearIcsCache() {
   try { if (self.caches) caches.open(CAL_CACHE).then(pruneIcs).catch(() => {}); } catch { /* ignore */ }
 }
+/** Leave quickly: drop every calendar file now, without waiting. */
+export function dropIcsCache() {
+  try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
+}
+const CAL_TTL = 10 * 60 * 1000;
 const CAL_CACHE = 'th-cal';
 
 export function downloadIcs(text, filename = 'reminder.ics') {

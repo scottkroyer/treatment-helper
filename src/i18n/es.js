@@ -189,7 +189,7 @@ export default {
   'today.calendarAll': 'Agregar todo al calendario',
   'cal.apple': "Calendario de Apple",
   'cal.google': "Google Calendar",
-  'cal.appleNote': "Calendario de Apple abre su calendario para agregarlo. No se envía nada.",
+  'cal.appleNote': "En iPhone y iPad abre su calendario para agregarlo; en una Mac guarda un archivo que Calendario abre. No se envía nada.",
   'cal.other': "Otro calendario (Outlook, etc.)",
   'cal.otherNote': "Otro calendario guarda en este dispositivo un archivo que Outlook y la mayoría de los calendarios pueden abrir. No se envía nada.",
   'cal.googleNote': "Google Calendar abre el sitio web de Google, así que Google verá el título, la fecha y la hora de esta entrada. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",

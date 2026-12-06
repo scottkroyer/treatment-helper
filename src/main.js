@@ -7,11 +7,12 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
-import { buildIcs, openIcs, clearIcsCache, googleCalendarUrl } from './ics.js';
+import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
 function quickExit() {
+  dropIcsCache();
   try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
   location.replace(EXIT_URL);
 }

@@ -24,7 +24,18 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.includes('/data/')) return; // network; app falls back to its own last good copy
   if (/\/cal\/[\w-]+\.ics$/.test(url.pathname)) {
-    e.respondWith(caches.open('th-cal').then((c) => c.match(url.pathname)).then((r) => r || new Response('', { status: 404 })));
+    // Serve a calendar file the page made in the last 10 minutes; older ones are deleted, never served.
+    e.respondWith(caches.open('th-cal').then(async (c) => {
+      const r = await c.match(url.pathname);
+      if (!r || Number(r.headers.get('X-Created') || 0) < Date.now() - 10 * 60 * 1000) {
+        if (r) await c.delete(url.pathname);
+        return new Response('', { status: 404 });
+      }
+      const h = new Headers(r.headers);
+      h.set('X-TH-Cal', '1'); // lets the page check that this worker has the route
+      h.delete('X-Created');
+      return new Response(await r.blob(), { status: 200, headers: h });
+    }));
     return;
   }
   if (e.request.mode === 'navigate') {

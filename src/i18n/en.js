@@ -194,7 +194,7 @@ export default {
   'today.calendarAll': 'Add all upcoming to calendar',
   'cal.apple': "Apple Calendar",
   'cal.google': "Google Calendar",
-  'cal.appleNote': "Apple Calendar opens your calendar to add it. Nothing is sent.",
+  'cal.appleNote': "On iPhone and iPad this opens your calendar to add it; on a Mac it saves a file that Calendar opens. Nothing is sent.",
   'cal.other': "Other calendar (Outlook, etc.)",
   'cal.otherNote': "Other calendar saves a file on this device that Outlook and most calendar apps can open. Nothing is sent.",
   'cal.googleNote': "Google Calendar opens Google’s website, so Google will see this entry’s title, date and time. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
