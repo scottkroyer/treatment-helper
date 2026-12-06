@@ -56,6 +56,7 @@ self.addEventListener('fetch', (e) => {
       if (e.request.mode === 'navigate') {
         await c.delete(url.pathname);
         calHeld.set(url.pathname, { text, until: Date.now() + 60 * 1000 });
+        setTimeout(() => calHeld.delete(url.pathname), 60 * 1000);
       }
       return calResponse(text);
     }));

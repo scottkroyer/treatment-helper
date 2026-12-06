@@ -81,10 +81,10 @@ export function isIosSafari() {
 export async function openIcs(text) {
   const sheet = isIosSafari() && navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID;
   if (!sheet) { downloadIcs(text); return 'download'; }
+  const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
   try {
     const c = await caches.open(CAL_CACHE);
     await pruneIcs(c);
-    const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
     await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Created': String(Date.now()) } }));
     // Only hand off if the running worker has the cal/ route (it marks its answer). An older worker
     // would send the navigation to the server, which has no such file.
@@ -96,8 +96,9 @@ export async function openIcs(text) {
       setTimeout(() => { c.delete(url.pathname).catch(() => {}); }, 60 * 1000);
       return 'sheet';
     }
-    await c.delete(url.pathname);
   } catch { /* fall back to a download */ }
+  // Not handed off: don't leave the file in the cache.
+  try { await (await caches.open(CAL_CACHE)).delete(url.pathname); } catch { /* ignore */ }
   downloadIcs(text);
   return 'download';
 }
