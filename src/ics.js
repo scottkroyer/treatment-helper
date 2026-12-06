@@ -59,6 +59,72 @@ export function buildIcs(events, now = new Date()) {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
+/**
+ * iPhone/iPad Safari (iPadOS reports itself as a Mac with touch). Other iOS browsers (Chrome, Firefox,
+ * Edge) and desktop/Android browsers get a plain download instead.
+ */
+export function isIosSafari() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // Not the installed Home Screen app: it has no Back button if Safari showed the file as a page.
+  const standalone = navigator.standalone === true || (self.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return ios && !standalone && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Ddg\//.test(ua);
+}
+
+/**
+ * Hand a calendar file to the phone's calendar. On iPhone/iPad Safari with this app's service worker
+ * running, the file is served from a same-origin URL as text/calendar, which Safari opens as an
+ * "Add to Calendar" sheet in one tap. The URL holds only a random id; the event text stays in this
+ * browser's cache, is never served after 10 minutes, and is removed the next time the app opens. Everywhere else (and if the worker can't serve it) it is a
+ * plain download, started right away within the tap.
+ */
+export async function openIcs(text) {
+  const sheet = isIosSafari() && navigator.serviceWorker && navigator.serviceWorker.controller && self.caches && crypto.randomUUID;
+  if (!sheet) { downloadIcs(text); return 'download'; }
+  const url = new URL('cal/' + crypto.randomUUID() + '.ics', location.href);
+  try {
+    const c = await caches.open(CAL_CACHE);
+    await pruneIcs(c);
+    await c.put(url.pathname, new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Created': String(Date.now()) } }));
+    // Only hand off if the running worker has the cal/ route (it marks its answer). An older worker
+    // would send the navigation to the server, which has no such file.
+    const probe = await fetch(url.href, { cache: 'no-store' });
+    if (probe.ok && probe.headers.get('X-TH-Cal') === '1') {
+      // assign, not replace: if Safari shows the file as a page, Back still returns to the app.
+      location.assign(url.href);
+      // The worker deletes the file once Safari opens it; this is a backup if the page stays.
+      setTimeout(() => { c.delete(url.pathname).catch(() => {}); }, 60 * 1000);
+      return 'sheet';
+    }
+  } catch { /* fall back to a download */ }
+  // Not handed off: don't leave the file in the cache.
+  try { await (await caches.open(CAL_CACHE)).delete(url.pathname); } catch { /* ignore */ }
+  downloadIcs(text);
+  return 'download';
+}
+
+/** Drop calendar files older than 10 minutes (never the one another tab or tap just made). */
+async function pruneIcs(c) {
+  const cutoff = Date.now() - CAL_TTL;
+  for (const k of await c.keys()) {
+    const r = await c.match(k);
+    if (!r || Number(r.headers.get('X-Created') || 0) < cutoff) await c.delete(k);
+  }
+}
+/** Remove old calendar files left from earlier visits. */
+export function clearIcsCache() {
+  try { if (self.caches) caches.open(CAL_CACHE).then(pruneIcs).catch(() => {}); } catch { /* ignore */ }
+}
+/** Leave quickly: drop every calendar file now, without waiting. */
+export function dropIcsCache() {
+  try { if (self.caches) caches.delete(CAL_CACHE); } catch { /* ignore */ }
+  // The worker also holds the last opened file in memory for a minute; tell it to forget it.
+  try { const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (w) w.postMessage({ type: 'cal-clear' }); } catch { /* ignore */ }
+}
+// Must match CAL_CACHE and CAL_TTL in sw/sw.js.
+const CAL_TTL = 10 * 60 * 1000;
+const CAL_CACHE = 'th-cal';
+
 export function downloadIcs(text, filename = 'reminder.ics') {
   const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
