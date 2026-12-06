@@ -613,12 +613,12 @@ document.addEventListener('click', async (ev) => {
     const fromView = app.view;
     const undo = () => {
       app.reschedule = null;
-      if (app.view !== fromView) { history.replaceState(null, '', '#' + fromView); app.view = fromView; }
+      if (app.view === 'mylist' && fromView !== 'mylist') { history.replaceState(null, '', '#' + fromView); app.view = fromView; }
       u();
     };
     if (mpId && st.myPrograms[mpId]) {
       // Take them to the program, with the new-appointment form open and a call button ready
-      app.reschedule = { id: mpId, kind: tk.apptKind || 'intake' };
+      app.reschedule = { id: mpId, kind: tk.apptKind || 'other' };
       if (app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; }
       render();
       const card = $('resched-' + cssId(mpId));

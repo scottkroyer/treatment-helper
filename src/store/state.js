@@ -135,7 +135,6 @@ export function completeTask(state, taskId, on = today()) {
   const tk = state.tasks.find((x) => x.id === taskId);
   if (!tk || tk.done) return null;
   tk.done = on;
-  if (tk.kind === 'appt' && tk.apptKind === 'intake' && tk.myProgramId && state.myPrograms[tk.myProgramId]) delete state.myPrograms[tk.myProgramId].beforeIntake;
   if (tk.repeat && tk.repeat.everyDays) {
     const next = { ...tk, id: uid('t'), due: addDays(on, tk.repeat.everyDays) };
     delete next.done;
@@ -152,7 +151,6 @@ export function snoozeTask(state, taskId, on = today()) {
   tk.due = addDays(on, 1);
 }
 
-/** Add an appointment (assessment, intake or other). Stored as a task so Today and calendar export treat it the same way. */
 /**
  * Change a program's status. Moving to "Intake scheduled" remembers the status it came from,
  * so a missed or cancelled intake can put it back; any other move forgets it.
@@ -165,21 +163,29 @@ export function setStatus(state, id, status) {
   mp.status = status;
 }
 
+/** Add an appointment (assessment, intake or other). Stored as a task so Today and calendar export treat it the same way. */
 export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }) {
   const tk = addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
   const mp = myProgramId && state.myPrograms[myProgramId];
-  if (mp && apptKind === 'intake' && mp.status !== 'in') setStatus(state, myProgramId, 'intake');
+  if (mp && apptKind === 'intake' && mp.status !== 'in' && mp.status !== 'intake') {
+    setStatus(state, myProgramId, 'intake');
+    tk.setIntake = true; // this booking is what moved the program to "Intake scheduled"
+  }
   return tk;
 }
 
-/** An intake will not happen (missed or deleted): if no other intake is still coming, take the program off "Intake scheduled". */
+/**
+ * An intake will not happen (missed or deleted): put the program back to the status it had
+ * before "Intake scheduled". Leaves the status alone when another intake is still coming,
+ * when the person already went to an intake, or when the earlier status is not known.
+ */
 function releaseIntake(state, tk, on) {
   if (tk.kind !== 'appt' || tk.apptKind !== 'intake') return;
   const mp = tk.myProgramId && state.myPrograms[tk.myProgramId];
-  if (!mp || mp.status !== 'intake') return;
-  const another = state.tasks.some((x) => x !== tk && !x.done && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId && x.due >= on);
-  if (another) return;
-  setStatus(state, tk.myProgramId, VALID_STATUS.has(mp.beforeIntake) && mp.beforeIntake !== 'intake' ? mp.beforeIntake : 'talk');
+  if (!mp || mp.status !== 'intake' || !VALID_STATUS.has(mp.beforeIntake) || mp.beforeIntake === 'intake') return;
+  const sameProgramIntake = (x) => x !== tk && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId;
+  if (state.tasks.some((x) => sameProgramIntake(x) && ((!x.done && x.due >= on) || (x.done && !x.missed)))) return;
+  setStatus(state, tk.myProgramId, mp.beforeIntake);
 }
 
 /**
@@ -196,12 +202,12 @@ export function missAppointment(state, taskId, on = today()) {
   return tk.myProgramId || null;
 }
 
-/** Delete a task. Deleting a booked intake also releases the "Intake scheduled" status. */
+/** Delete a task. Deleting the intake booking that set "Intake scheduled" also undoes that status. */
 export function deleteTask(state, taskId, on = today()) {
   const tk = state.tasks.find((x) => x.id === taskId);
   if (!tk) return;
   state.tasks = state.tasks.filter((x) => x !== tk);
-  if (!tk.done) releaseIntake(state, tk, on);
+  if (!tk.done && tk.setIntake) releaseIntake(state, tk, on);
 }
 
 export function addPaper(state, label) {
