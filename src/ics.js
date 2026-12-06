@@ -1,5 +1,7 @@
 // Builds .ics calendar files on the device. Nothing is sent anywhere: the file is handed
-// to the phone's own calendar app. Never use web calendar links, which put event text in a URL.
+// to the phone's own calendar app (Apple Calendar on iPhone, or any other calendar app).
+// googleCalendarUrl is the one exception: it builds a link that sends the event's text to Google,
+// so the app only offers it behind an explicit tap, with a note saying so.
 
 function escText(s) {
   return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -64,4 +66,22 @@ export function downloadIcs(text, filename = 'reminder.ics') {
   a.href = url; a.download = filename; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+/**
+ * A Google Calendar "add event" link for one event ({date, time?, title, location?}).
+ * Times are left without a time zone, so Google reads them in the person's own calendar time zone.
+ */
+export function googleCalendarUrl(e) {
+  let dates;
+  if (e.time) {
+    const hm = e.time.replace(':', '').padEnd(4, '0').slice(0, 4);
+    const [h, m] = [Number(hm.slice(0, 2)), Number(hm.slice(2))];
+    const end = new Date(Date.UTC(2000, 0, 1, h + 1, m));
+    const endHm = String(end.getUTCHours()).padStart(2, '0') + String(end.getUTCMinutes()).padStart(2, '0');
+    dates = ymd(e.date) + 'T' + hm + '00/' + (h === 23 ? nextDay(e.date) : ymd(e.date)) + 'T' + endHm + '00';
+  } else dates = ymd(e.date) + '/' + nextDay(e.date);
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates });
+  if (e.location) q.set('location', e.location);
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
