@@ -192,7 +192,7 @@ export default {
   'cal.google': "Google Calendar",
   'cal.appleNote': "Apple Calendar saves a file on this device that most calendar apps can open. Nothing is sent.",
   'cal.googleNote': "Google Calendar opens Google’s website, so Google will see this entry’s title, date and time. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
-  'cal.googleNoteFull': "Google Calendar opens Google’s website, so Google will see this entry’s program name, details, date, time and place. Your notes are not sent. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
+  'cal.googleNoteFull': "Google Calendar opens Google’s website, so Google will see this entry’s program name, details, date, time and place. Appointment notes are not sent. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
   'today.overdue': 'Was due {date}',
   'today.dueToday': 'Due today',
   'today.due': 'Due {date}',

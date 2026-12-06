@@ -187,7 +187,7 @@ export default {
   'cal.google': "Google 日历",
   'cal.appleNote': "Apple 日历会在本设备上保存一个文件，大多数日历应用都能打开。不会发送任何内容。",
   'cal.googleNote': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的标题、日期和时间。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",
-  'cal.googleNoteFull': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的项目名称、详情、日期、时间和地点。您的备注不会被发送。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",
+  'cal.googleNoteFull': "Google 日历会打开 Google 网站，因此 Google 会看到此条目的项目名称、详情、日期、时间和地点。预约备注不会被发送。“快速离开”无法关闭该标签页，如果有人可能看到您的屏幕，请自行关闭。",
   'today.overdue': '原定 {date}',
   'today.dueToday': '今天到期',
   'today.due': '{date} 到期',
