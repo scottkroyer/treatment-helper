@@ -52,15 +52,17 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Youth are admitted only in emergencies (see note)."
+    "lastVerified": "2026-12-06",
+    "note": "Youth are admitted only in emergencies (see note). Address from the cited government page (https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Health PEI",
    "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
    "note": {
     "en": "28-bed withdrawal unit at the Provincial Addictions Treatment Facility, 2814 Route 215. Men and women; youth admitted in emergencies."
-   }
+   },
+   "address": "2814 Route 215",
+   "postalCode": "C1A 7N8"
   },
   {
    "id": "cur:pe-transition-unit-mount-herbert",
@@ -99,14 +101,17 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-06",
+    "note": "Address from the cited government page (https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Health PEI",
    "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
    "note": {
     "en": "Transition unit at the Provincial Addictions Treatment Facility, following withdrawal management."
-   }
+   },
+   "address": "2814 Route 215",
+   "postalCode": "C1A 7N8"
   },
   {
    "id": "cur:pe-community-addiction-services-province-wide",
@@ -197,15 +202,17 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Source gives no direct number; using the Health PEI general line. Age range not stated."
+    "lastVerified": "2026-12-06",
+    "note": "Source gives no direct number; using the Health PEI general line. Age range not stated. Address from the cited government page (https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Health PEI",
    "website": "https://www.princeedwardisland.ca/en/information/health-pei/provincial-addictions-treatment-facility",
    "note": {
     "en": "16-week residential and day treatment for youth with substance use and mental health concerns."
-   }
+   },
+   "address": "2814 Route 215",
+   "postalCode": "C1A 7N8"
   }
  ],
  "patches": [],
