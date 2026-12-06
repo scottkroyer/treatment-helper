@@ -11,7 +11,6 @@ export default {
   'app.offlineData': 'Informations sur les programmes enregistrées le {date}.',
 
   'nav.today': 'Aujourd’hui',
-
   'nav.home': 'Accueil (Aujourd’hui)',
   'nav.find': 'Trouver un programme',
   'nav.mylist': 'Ma liste',

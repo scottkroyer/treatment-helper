@@ -12,7 +12,6 @@ export default {
   'app.offlineData': 'Showing saved program information from {date}.',
 
   'nav.today': 'Today',
-
   'nav.home': 'Home (Today)',
   'nav.find': 'Find programs',
   'nav.mylist': 'My list',
