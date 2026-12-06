@@ -153,8 +153,9 @@ test('intake status bookkeeping: hand changes, deletes, attended and open intake
   // After an attended intake, missing another one keeps the status
   S.addProgram(st, 'y');
   S.setStatus(st, 'y', 'wait');
+  S.setStatus(st, 'y', 'intake', { by: 'booking', on: '2026-11-30' });
   const f = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2026-12-01' });
-  S.completeTask(st, f.id); // went today, after the status became "Intake scheduled"
+  S.completeTask(st, f.id, '2026-12-20'); // marked late; what counts is the appointment's date
   const g = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2026-12-08' });
   S.missAppointment(st, g.id, '2026-12-09');
   assert.equal(st.myPrograms.y.status, 'intake');

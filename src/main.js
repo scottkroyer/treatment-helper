@@ -244,7 +244,7 @@ function taskCard(tk, day, primary) {
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
   if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
-  else h += '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
+  if (tk.kind === 'appt' && tk.due <= day) h += '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
   h += '</div></article>';
   return h;
 }
@@ -374,7 +374,7 @@ function renderMine() {
     const resched = app.reschedule && app.reschedule.id === id ? app.reschedule : null;
     if (resched) {
       const ph = firstPhone(p);
-      h += '<div class="card appt-card just" id="resched-' + esc(cssId(id)) + '" tabindex="-1" role="status"><p class="saved-note"><b>' + esc(t('appt.missedOk')) + '</b> ' + esc(t('appt.missedHelp')) + '</p>' +
+      h += '<div class="card appt-card just" id="resched-' + esc(cssId(id)) + '" tabindex="-1"><p class="saved-note"><b>' + esc(t('appt.missedOk')) + '</b> ' + esc(t('appt.missedHelp')) + '</p>' +
         '<div class="row">' + (ph ? '<a class="btn" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>' : '') +
         '<button class="btn ghost" data-act="reschednot" data-id="' + esc(id) + '">' + esc(t('appt.notNow')) + '</button></div></div>';
     }
@@ -391,7 +391,7 @@ function renderMine() {
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
-          (tk.due < day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>'
+          (tk.due <= day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>'
             : '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button>') + '</div></div>';
       });
       h += '</div>';

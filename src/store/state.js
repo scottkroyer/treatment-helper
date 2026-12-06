@@ -177,7 +177,7 @@ export function addAppointment(state, { myProgramId, apptKind = 'intake', due, t
  * An intake will not happen (missed or deleted): put the program back to the status it had
  * before "Intake scheduled". Leaves the status alone when the earlier status is not known,
  * when any other intake for the program is still open, or when the person went to an intake
- * since the status became "Intake scheduled".
+ * dated on or after the day the status became "Intake scheduled".
  */
 function releaseIntake(state, tk) {
   if (tk.kind !== 'appt' || tk.apptKind !== 'intake') return;
@@ -185,7 +185,7 @@ function releaseIntake(state, tk) {
   if (!mp || mp.status !== 'intake' || !VALID_STATUS.has(mp.beforeIntake) || mp.beforeIntake === 'intake') return;
   const since = mp.intakeSince || '';
   const blocks = (x) => x !== tk && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId &&
-    (!x.done || (!x.missed && String(x.done) >= since));
+    (!x.done || (!x.missed && String(x.due) >= since)); // went to an intake dated in this episode
   if (state.tasks.some(blocks)) return;
   setStatus(state, tk.myProgramId, mp.beforeIntake);
 }
