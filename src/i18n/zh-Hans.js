@@ -296,6 +296,7 @@ export default {
   'appt.pastDate': "该日期已过。请选择今天或以后的日期。",
   'appt.savedWhereToday': "它会显示在这里，以及“今天”页面顶部附近。加入日历即可收到提醒。",
   'appt.missedTitle': "您去了吗？",
+  'appt.didntGo': "我没去",
   'common.saved': '已保存',
   'common.delete': '删除',
   'common.cancel': '取消',

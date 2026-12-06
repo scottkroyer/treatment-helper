@@ -16,6 +16,7 @@ function quickExit() {
   location.replace(EXIT_URL);
 }
 
+let renderedDay = '';
 const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
 const PROTO_KEY = 'mn-wtt-v1';
 
@@ -242,6 +243,7 @@ function taskCard(tk, day, primary) {
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
   if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
+  else h += '<button class="btn ghost" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
   h += '</div></article>';
   return h;
 }
@@ -374,13 +376,13 @@ function renderMine() {
       appts.forEach((tk) => {
         const just = app.justSavedAppt === tk.id;
         h += '<div class="card appt-card' + (just ? ' just' : '') + '" id="appt-' + esc(tk.id) + '"' + (just ? ' tabindex="-1"' : '') + '>' +
-          (just ? '<p class="saved-note" role="status"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t(tk.due === day ? 'appt.savedWhereToday' : 'appt.savedWhere')) + '</p>' : '') +
+          (just ? '<p class="saved-note"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t(tk.due === day ? 'appt.savedWhereToday' : 'appt.savedWhere')) + '</p>' : '') +
           '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
           (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
-          '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button></div></div>';
+          '<button class="' + (tk.due < day ? 'btn ghost' : 'linkbtn') + '" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t(tk.due < day ? 'appt.didntGo' : 'common.delete')) + '</button></div></div>';
       });
       h += '</div>';
     }
@@ -521,6 +523,7 @@ function applyStatic() {
 }
 
 function render() {
+  renderedDay = today();
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
@@ -704,7 +707,6 @@ document.addEventListener('change', async (ev) => {
 
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
-let renderedDay = today();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   updateBadge();
@@ -712,7 +714,10 @@ document.addEventListener('visibilitychange', () => {
   if (today() !== renderedDay) { renderedDay = today(); render(); } else renderSum();
 });
 // Keep "Next appointment" current while the page stays open.
-setInterval(() => { if (document.visibilityState === 'visible') renderSum(); }, 60000);
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  if (today() !== renderedDay) render(); else renderSum();
+}, 60000);
 
 // In-app links replace the history entry instead of adding one, so after Quick exit
 // the Back button does not step back through this app's screens.

@@ -296,6 +296,7 @@ export default {
   'appt.pastDate': "Esa fecha ya pasó. Elija hoy o una fecha posterior.",
   'appt.savedWhereToday': "Aparece aquí y arriba en Hoy. Agréguela a su calendario para recibir un recordatorio.",
   'appt.missedTitle': "¿Fue?",
+  'appt.didntGo': "No fui",
   'common.saved': 'Guardado',
   'common.delete': 'Borrar',
   'common.cancel': 'Cancelar',
