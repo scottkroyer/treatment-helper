@@ -187,7 +187,7 @@ export default {
   'cal.google': "Google Agenda",
   'cal.appleNote': "Calendrier Apple enregistre un fichier sur cet appareil, que la plupart des applications de calendrier peuvent ouvrir. Rien n’est envoyé.",
   'cal.googleNote': "Google Agenda ouvre le site de Google, qui verra le titre, la date et l’heure de cette entrée. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",
-  'cal.googleNoteFull': "Google Agenda ouvre le site de Google, qui verra le nom du programme, les détails, la date, l’heure et le lieu de cette entrée. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",
+  'cal.googleNoteFull': "Google Agenda ouvre le site de Google, qui verra le nom du programme, les détails, la date, l’heure et le lieu de cette entrée. Vos notes ne sont pas envoyées. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",
   'today.overdue': 'Prévu le {date}',
   'today.dueToday': 'Pour aujourd’hui',
   'today.due': 'Pour le {date}',

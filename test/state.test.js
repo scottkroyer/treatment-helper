@@ -79,4 +79,5 @@ test('calendar titles v2: old saved data turns discreet off once; a later choice
   assert.equal(old.profile.calV, 2);
   const chosen = S.normalize({ profile: { discreet: true, calV: 2 }, myPrograms: {} });
   assert.equal(chosen.profile.discreet, true);
+  assert.equal(S.normalize({ profile: { discreet: true }, myPrograms: {} }, { restore: true }).profile.discreet, true);
 });

@@ -21,13 +21,14 @@ export function emptyState() {
 export const PAPER_IDS = ['id', 'coverage', 'meds', 'assessment', 'referral', 'prescriptions'];
 export function defaultPapers() { return PAPER_IDS.map((id) => ({ id, have: 'no', where: '' })); }
 
-export function normalize(p) {
+export function normalize(p, { restore = false } = {}) {
   const s = emptyState();
   if (!p || typeof p !== 'object') return s;
   Object.assign(s.profile, p.profile || {});
   // Calendar titles v2 (Scott, 2026-12-05): entries use the program name by default. Saved data from
   // before had discreet on only because it was the old default, so turn it off once.
-  if (p.profile && p.profile.calV !== 2) { s.profile.discreet = false; s.profile.calV = 2; }
+  // A restored backup keeps whatever it says.
+  if (p.profile && p.profile.calV !== 2) { if (!restore) s.profile.discreet = false; s.profile.calV = 2; }
   s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];

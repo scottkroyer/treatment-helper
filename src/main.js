@@ -28,8 +28,8 @@ const FALLBACK_LINES = [
 
 const app = {
   state: S.emptyState(),
-  reschedule: null,
-  mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those // {id, kind} after "I couldn't make it": shows the reschedule card on My list
+  reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
+  mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
   index: indexBundle(null),
   dataCountry: '',
   dataStale: false,
@@ -79,7 +79,7 @@ function toast(msg, undo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? 5000 : 1400);
 }
-function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); save(); render(); }; }
+function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; save(); render(); }; }
 
 /* ---------- data ---------- */
 async function ensureData() {
@@ -587,9 +587,11 @@ function calEvent(tk) {
     return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: '' };
   }
   // Not discreet: the title is just the program name; what it is (intake, call back...) and any note go in the description.
-  const name = tk.myProgramId ? programName(tk.myProgramId) : '';
-  const description = [taskTitle(tk), tk.note || ''].filter(Boolean).join('\n');
-  return { uid: tk.id, date: tk.due, time: tk.time || '', title: name || taskTitle(tk), location: tk.place || (tk.kind === 'appt' ? programAddress(tk.myProgramId) : ''), description };
+  // The person's own note stays in the on-device file only; the Google link gets just what the entry is.
+  const p = tk.myProgramId ? program(tk.myProgramId) : null;
+  const details = taskTitle(tk);
+  const description = [details, tk.note || ''].filter(Boolean).join('\n');
+  return { uid: tk.id, date: tk.due, time: tk.time || '', title: (p && p.name) || details, location: tk.place || '', description, details };
 }
 function icsFor(tasks) { downloadIcs(buildIcs(tasks.map(calEvent))); }
 
@@ -653,9 +655,9 @@ document.addEventListener('click', async (ev) => {
     if (!ti.value.trim()) { ti.focus(); return; }
     S.addTask(st, { kind: 'other', title: ti.value.trim(), myProgramId: id, due: du.value || today() });
     save(false); renderMine();
-  } else if (act === 'taskdone') { const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
+  } else if (act === 'taskdone') { app.mineFilter = null; const u = snapshot(); S.completeTask(st, id); save(); render(); toast(t('common.saved'), u); }
   else if (act === 'snooze') { const u = snapshot(); S.snoozeTask(st, id); save(); render(); toast(t('today.movedTomorrow'), u); }
-  else if (act === 'taskdel') { const u = snapshot(); S.deleteTask(st, id); save(); render(); toast(t('common.delete'), u); }
+  else if (act === 'taskdel') { app.mineFilter = null; const u = snapshot(); S.deleteTask(st, id); save(); render(); toast(t('common.delete'), u); }
   else if (act === 'apptmissed') {
     const tk = st.tasks.find((x) => x.id === id);
     if (!tk || tk.done) return;
@@ -785,7 +787,7 @@ document.addEventListener('change', async (ev) => {
     try {
       const p = JSON.parse(await el.files[0].text());
       if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); msg.textContent = t('set.protoDone', { n }); }
-      else if (p && p.v === S.SCHEMA && p.myPrograms) { app.state = S.normalize(p); msg.textContent = t('set.restored'); }
+      else if (p && p.v === S.SCHEMA && p.myPrograms) { app.state = S.normalize(p, { restore: true }); msg.textContent = t('set.restored'); }
       else throw new Error('bad');
       setLang(app.state.profile.lang || getLang()); setCountry(app.state.profile.country);
       if (app.index.bundle) S.migrateAliases(app.state, (x) => resolveId(app.index, x));
@@ -795,7 +797,7 @@ document.addEventListener('change', async (ev) => {
   }
 });
 
-window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;

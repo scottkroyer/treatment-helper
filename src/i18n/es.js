@@ -187,7 +187,7 @@ export default {
   'cal.google': "Google Calendar",
   'cal.appleNote': "Calendario de Apple guarda un archivo en este dispositivo que la mayoría de las aplicaciones de calendario pueden abrir. No se envía nada.",
   'cal.googleNote': "Google Calendar abre el sitio web de Google, así que Google verá el título, la fecha y la hora de esta entrada. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",
-  'cal.googleNoteFull': "Google Calendar abre el sitio web de Google, así que Google verá el nombre del programa, los detalles, la fecha, la hora y el lugar de esta entrada. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",
+  'cal.googleNoteFull': "Google Calendar abre el sitio web de Google, así que Google verá el nombre del programa, los detalles, la fecha, la hora y el lugar de esta entrada. Sus notas no se envían. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",
   'today.overdue': 'Era para el {date}',
   'today.dueToday': 'Para hoy',
   'today.due': 'Para el {date}',
