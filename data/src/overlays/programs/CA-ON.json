@@ -79,7 +79,8 @@
     "en": "30-bed live-in substance use treatment for youth 13 to 21, plus family services. Limited psychiatric care. No fees. Admissions ext. 1205."
    },
    "address": "1895 Bradley Side Rd",
-   "postalCode": "K0A 1L0"
+   "postalCode": "K0A 1L0",
+   "addressSource": "https://champlainhealthline.ca/printService.aspx?id=211858"
   },
   {
    "id": "cur:on-pine-river",
@@ -181,6 +182,13 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   },
+   "address": "144 Causley St",
+   "addressSource": "https://startpage.mapquest.com/ca/ontario/anishnabie-naadmaagi-substance-375707459",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From an unofficial directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire non officiel; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {
@@ -230,7 +238,10 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; out-patient."
-   }
+   },
+   "address": "425 Cherry St",
+   "addressSource": "https://torontocentralhealthline.ca/printService.aspx?id=133370",
+   "postalCode": "M5A 0X9"
   },
   {
    "id": "cur:on-dilico-anishinabek-family-care-fort-william-first-nation",
@@ -279,7 +290,10 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
-   }
+   },
+   "address": "120 Carp River Rd",
+   "addressSource": "https://northwesthealthline.ca/printService.aspx?id=141420",
+   "postalCode": "P7J 1K1"
   },
   {
    "id": "cur:on-ka-na-chi-hih-healing-lodge-thunder-bay",
@@ -331,7 +345,9 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18 to 24; in-patient, out-patient."
-   }
+   },
+   "address": "1700 Dease St",
+   "addressSource": "https://northwesthealthline.ca/printService.aspx?id=140793"
   },
   {
    "id": "cur:on-migisi-alcohol-drug-treatment-centre-rat-portage-38a",
@@ -380,7 +396,9 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
-   }
+   },
+   "address": "109 Migisi Rd",
+   "addressSource": "https://www.northwesthealthline.ca/printService.aspx?id=140528"
   },
   {
    "id": "cur:on-mino-ayaa-ta-win-healing-centre-fort-frances",
@@ -431,7 +449,9 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
-   }
+   },
+   "address": "Fire #1107 Mishkiki Miikan Rd (Hwy 11)",
+   "addressSource": "https://northwesthealthline.ca/printService.aspx?id=191878"
   },
   {
    "id": "cur:on-native-horizons-treatment-centre-hagersville",
@@ -480,6 +500,14 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   },
+   "address": "130 New Credit Rd",
+   "addressSource": "https://info-bhn.cioc.ca/record/SIM2470?PrintMd=on",
+   "postalCode": "N0A 1H0",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From a 211 community directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire 211; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {
@@ -531,7 +559,10 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient, out-patient."
-   }
+   },
+   "address": "56 Pitawanakwat Street",
+   "addressSource": "https://www.wiikwemkoong.ca/local-businesses/1734/ngwaagan-gaming-recovery-centre-rainbow-lodge",
+   "postalCode": "P0P 2J0"
   },
   {
    "id": "cur:on-nimkee-nipigawagan-healing-centre-muncey",
@@ -583,7 +614,10 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 12 to 24; in-patient, out-patient."
-   }
+   },
+   "address": "20850 Muncey Rd",
+   "addressSource": "https://wwhealthline.ca/printService.aspx?id=13892",
+   "postalCode": "N0L 1Y0"
   },
   {
    "id": "cur:on-wee-che-wayo-gamik-family-treatment-centre-muskrat-dam",

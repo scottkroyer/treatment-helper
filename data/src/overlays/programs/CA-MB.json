@@ -313,7 +313,10 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; out-patient."
-   }
+   },
+   "address": "160 Salter Street",
+   "addressSource": "https://edu.gov.mb.ca/iee/publications/pdf/indigenous-organizations-in-manitoba.pdf",
+   "postalCode": "R2W 4K1"
   },
   {
    "id": "cur:mb-nelson-house-medicine-lodge-inc-nelson-house",

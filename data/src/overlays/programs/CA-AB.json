@@ -205,7 +205,14 @@
    },
    "status": "active",
    "orgName": "Aakom-kiyii Health Services (AKHS) - Akoka'tssini Mental Wellness",
-   "website": "https://aakomkiyiihealthservices.com/"
+   "website": "https://aakomkiyiihealthservices.com/",
+   "address": "1860 15 Ave",
+   "addressSource": "https://aakomkiyiihealthservices.com",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-aarc-adolescent-recovery-centre-calgary",
@@ -293,7 +300,15 @@
    },
    "status": "active",
    "orgName": "Alcove Addiction Recovery for Women Society",
-   "website": "https://www.AlcoveRecovery.ca"
+   "website": "https://www.AlcoveRecovery.ca",
+   "address": "1937 42 Ave SW",
+   "addressSource": "https://www.AlcoveRecovery.ca",
+   "postalCode": "T2T 2M6",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-family-program-calgary",
@@ -337,7 +352,15 @@
    },
    "status": "active",
    "orgName": "Alcove Addiction Recovery for Women Society",
-   "website": "https://www.AlcoveRecovery.ca"
+   "website": "https://www.AlcoveRecovery.ca",
+   "address": "1937 42 Ave SW",
+   "addressSource": "https://www.AlcoveRecovery.ca",
+   "postalCode": "T2T 2M6",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-aventa-centre-of-excellence-for-women-with-addictions-missio",
@@ -383,7 +406,15 @@
    },
    "status": "active",
    "orgName": "Aventa Treatment Foundation for Women",
-   "website": "https://Aventa.org"
+   "website": "https://Aventa.org",
+   "address": "610 25 Avenue SW",
+   "addressSource": "https://Aventa.org",
+   "postalCode": "T2S 0L6",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-aventa-centre-of-excellence-for-women-with-addictions-sunalt",
@@ -429,7 +460,15 @@
    },
    "status": "active",
    "orgName": "Aventa Treatment Foundation for Women",
-   "website": "https://Aventa.org"
+   "website": "https://Aventa.org",
+   "address": "610 25 Avenue SW",
+   "addressSource": "https://Aventa.org",
+   "postalCode": "T2S 0L6",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-detox-and-transitional-program-calgary",
@@ -475,7 +514,15 @@
    },
    "status": "active",
    "orgName": "Calgary Alpha House Society",
-   "website": "https://AlphaHouseCalgary.com"
+   "website": "https://AlphaHouseCalgary.com",
+   "address": "203 15 Avenue SE",
+   "addressSource": "https://AlphaHouseCalgary.com",
+   "postalCode": "T2G 1G4",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-calgary-dream-centre-men-s-recovery-services-calgary",
@@ -608,7 +655,15 @@
    },
    "status": "active",
    "orgName": "Calgary Drop-In & Rehab Centre Society",
-   "website": "https://CalgaryDropIn.ca"
+   "website": "https://CalgaryDropIn.ca",
+   "address": "1 Dermot Baldwin Way SE",
+   "addressSource": "https://CalgaryDropIn.ca",
+   "postalCode": "T2G 0P8",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-withdrawal-management-program-calgary",
@@ -653,7 +708,15 @@
    },
    "status": "active",
    "orgName": "Calgary Drop-In & Rehab Centre Society",
-   "website": "https://CalgaryDropIn.ca"
+   "website": "https://CalgaryDropIn.ca",
+   "address": "1 Dermot Baldwin Way SE",
+   "addressSource": "https://CalgaryDropIn.ca",
+   "postalCode": "T2G 0P8",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Address shown on the organization's site but not tied to this program by name.",
+    "fr": "Adresse indiquée sur le site de l'organisme, sans lien explicite avec ce programme."
+   }
   },
   {
    "id": "cur:ab-fresh-start-recovery-centre-site-1-calgary",
@@ -700,7 +763,8 @@
    "status": "active",
    "orgName": "Fresh Start Recovery Centre",
    "website": "https://www.FreshStartRecovery.ca",
-   "address": "411 41 Ave NE"
+   "address": "411 41 Ave NE",
+   "addressSource": "https://www.FreshStartRecovery.ca"
   },
   {
    "id": "cur:ab-calgary-pchad-building-c-calgary",
@@ -882,6 +946,14 @@
    "website": "https://NAMrecovery.com",
    "note": {
     "en": "Sites: NAM Niwas 1; NAM Niwas 2; NAM Niwas 3; NAM Niwas 4."
+   },
+   "address": "3015 5 Ave NE, Unit 215 N (Franklin Atrium, North Entrance)",
+   "addressSource": "https://NAMrecovery.com",
+   "postalCode": "T2A 6T8",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
    }
   },
   {
@@ -934,6 +1006,14 @@
    "website": "https://www.OxfordHouse.ca",
    "note": {
     "en": "Sites: Oxford House Foundation (Acadia House); Oxford House Foundation (Allandale House); Oxford House Foundation (Arlington House); Oxford House Foundation (Astoria House)."
+   },
+   "address": "221 62 Ave SE, #220",
+   "postalCode": "T2H 0R5",
+   "addressSource": "https://www.OxfordHouse.ca",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
    }
   },
   {
@@ -1158,7 +1238,15 @@
    },
    "status": "active",
    "orgName": "Simon House Residence Society",
-   "website": "https://www.SimonHouse.com"
+   "website": "https://www.SimonHouse.com",
+   "address": "5819 Bowness Road NW",
+   "addressSource": "https://www.SimonHouse.com",
+   "postalCode": "T3B 0C5",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-simon-house-recovery-centre-calgary",
@@ -1205,7 +1293,10 @@
    "website": "https://www.SimonHouse.com",
    "note": {
     "en": "Sites: Simon House Recovery Centre #5807; Simon House Recovery Centre #5811; Simon House Recovery Centre #5813; Simon House Recovery Centre #5819."
-   }
+   },
+   "address": "5819 Bowness Road NW",
+   "addressSource": "https://www.SimonHouse.com",
+   "postalCode": "T3B 0C5"
   },
   {
    "id": "cur:ab-sunrise-healing-lodge-society-calgary",
@@ -1471,7 +1562,8 @@
    "orgName": "Lakeland Fetal Alcohol Spectrum Disorder Society",
    "website": "https://LCFASD.com/The-2nd-Floor/",
    "address": "4823 50th Street",
-   "postalCode": "T9M 1P1"
+   "postalCode": "T9M 1P1",
+   "addressSource": "https://LCFASD.com/The-2nd-Floor"
   },
   {
    "id": "cur:ab-opportunity-home-treatment-recovery-centre-drayton-valley",
@@ -1517,7 +1609,8 @@
    "orgName": "Opportunity Home Treatment & Recovery Centre",
    "website": "https://www.OpportunityHomeDV.ca",
    "address": "5219 53 Ave",
-   "postalCode": "T7A 0A6"
+   "postalCode": "T7A 0A6",
+   "addressSource": "https://www.OpportunityHomeDV.ca"
   },
   {
    "id": "cur:ab-grace-house-drumheller",
@@ -1563,7 +1656,8 @@
    "orgName": "Drumheller Society For Recovery",
    "website": "https://Grace-House.ca",
    "address": "175 3 Street W",
-   "postalCode": "T0J 0Y0"
+   "postalCode": "T0J 0Y0",
+   "addressSource": "https://Grace-House.ca"
   },
   {
    "id": "cur:ab-juno-house-edmonton",
@@ -1786,7 +1880,15 @@
    },
    "status": "active",
    "orgName": "Envision Mind Care Inc.",
-   "website": "https://www.EnvisionMindCare.com"
+   "website": "https://www.EnvisionMindCare.com",
+   "address": "9807 106 St NW",
+   "addressSource": "https://www.EnvisionMindCare.com",
+   "postalCode": "T5K 1C2",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-homes-4-hope-canada-foundation-edmonton",
@@ -2054,7 +2156,8 @@
    "orgName": "Jellinek Society",
    "website": "https://www.Jellinek.ca",
    "address": "11229 100 Ave NW",
-   "postalCode": "T5K 0J1"
+   "postalCode": "T5K 0J1",
+   "addressSource": "https://www.Jellinek.ca"
   },
   {
    "id": "cur:ab-our-house-addiction-recovery-centre-edmonton",
@@ -2100,7 +2203,8 @@
    "orgName": "Our House Edmonton Ltd.",
    "website": "https://www.OurHouseEdmonton.com",
    "address": "22210 Stony Plain Rd NW",
-   "postalCode": "T5S 2C3"
+   "postalCode": "T5S 2C3",
+   "addressSource": "https://www.OurHouseEdmonton.com"
   },
   {
    "id": "cur:ab-oxford-house-foundation-edmonton",
@@ -2460,7 +2564,15 @@
    },
    "status": "active",
    "orgName": "Rhema Care Services",
-   "website": "https://www.rhemacare.ca/"
+   "website": "https://www.rhemacare.ca/",
+   "address": "15224 94A St",
+   "addressSource": "https://www.rhemacare.ca",
+   "postalCode": "T5E 3X6",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-medically-supported-detox-edmonton",
@@ -2681,7 +2793,8 @@
    "orgName": "Foothills Alcohol Action Society",
    "website": "https://FoothillsCentre.ca",
    "address": "810 18 St",
-   "postalCode": "T0L 0Z0"
+   "postalCode": "T0L 0Z0",
+   "addressSource": "https://FoothillsCentre.ca"
   },
   {
    "id": "cur:ab-pastew-place-detox-centre-society-fort-mcmurray",
@@ -2726,7 +2839,8 @@
    "status": "active",
    "orgName": "Pastew Place Detox Centre Society",
    "website": "https://www.Pastewplace.ca",
-   "address": "505 Sakitawaw Trail South"
+   "address": "505 Sakitawaw Trail South",
+   "addressSource": "https://www.Pastewplace.ca"
   },
   {
    "id": "cur:ab-fort-mcmurray-recovery-centre-adult-bed-based-treatment-fort",
@@ -2871,7 +2985,8 @@
     "en": "Women only per program name; confirm"
    },
    "address": "5201 48 Ave",
-   "postalCode": "T0A 1P0"
+   "postalCode": "T0A 1P0",
+   "addressSource": "https://HerRecovery.ca"
   },
   {
    "id": "cur:ab-northern-addictions-centre-adult-withdrawal-management-servi",
@@ -3047,7 +3162,14 @@
    },
    "status": "active",
    "orgName": "Rising Above Ministry, Grande Prairie",
-   "website": "https://www.RisingAboveGP.com"
+   "website": "https://www.RisingAboveGP.com",
+   "address": "11007 106 St",
+   "addressSource": "https://www.RisingAboveGP.com",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-summit-house-grande-prairie",
@@ -3502,7 +3624,14 @@
    },
    "status": "active",
    "orgName": "Streets Alive Family Support Association",
-   "website": "https://www.streetsalive.ca"
+   "website": "https://www.streetsalive.ca",
+   "address": "711 2A Ave N",
+   "addressSource": "https://www.streetsalive.ca",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-parkside-home-lethbridge",
@@ -3546,7 +3675,14 @@
    },
    "status": "active",
    "orgName": "Streets Alive Family Support Association",
-   "website": "https://www.streetsalive.ca"
+   "website": "https://www.streetsalive.ca",
+   "address": "711 2A Ave N",
+   "addressSource": "https://www.streetsalive.ca",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-segue-home-lethbridge",
@@ -3590,7 +3726,14 @@
    },
    "status": "active",
    "orgName": "Streets Alive Family Support Association",
-   "website": "https://www.streetsalive.ca"
+   "website": "https://www.streetsalive.ca",
+   "address": "711 2A Ave N",
+   "addressSource": "https://www.streetsalive.ca",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-family-healing-center-lloydminster",
@@ -4082,7 +4225,15 @@
    },
    "status": "active",
    "orgName": "Central Alberta's Safe Harbour Society Health and Housing",
-   "website": "https://SafeHarbourSociety.org"
+   "website": "https://SafeHarbourSociety.org",
+   "address": "5246 53 Avenue",
+   "addressSource": "https://SafeHarbourSociety.org",
+   "postalCode": "T4N 5K2",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "Organization's main address; the program may be at a different location.",
+    "fr": "Adresse principale de l'organisme; le programme peut être ailleurs."
+   }
   },
   {
    "id": "cur:ab-red-deer-protection-of-children-abusing-drugs-pchad-red-deer",
@@ -4175,7 +4326,8 @@
    "orgName": "Red Deer Dream Centre Society",
    "website": "https://www.RDDC.ca",
    "address": "4614 50 Ave",
-   "postalCode": "T4N 3Z8"
+   "postalCode": "T4N 3Z8",
+   "addressSource": "https://www.RDDC.ca"
   },
   {
    "id": "cur:ab-red-deer-recovery-community-red-deer",
@@ -4796,7 +4948,8 @@
    "orgName": "iRecover Treatment Centers INC.",
    "website": "https://iRecover.ca/Central-Alberta",
    "address": "41003 Range Rd 235A",
-   "postalCode": "T0C 2N0"
+   "postalCode": "T0C 2N0",
+   "addressSource": "https://iRecover.ca/Central-Alberta"
   },
   {
    "id": "cur:ab-nightwind-treatment-centre-grandmother-turtle-house-gmt-west",
@@ -5130,6 +5283,13 @@
    "status": "active",
    "note": {
     "en": "Treatment centre for First Nations and Inuit people. Serves: Women, Men, Transgender, Non-Binary; ages 18+; in-patient."
+   },
+   "address": "97 Mission St",
+   "addressSource": "https://startpage.mapquest.com/ca/alberta/kapown-rehabilitation-centre-663459792",
+   "addressConfirmed": false,
+   "addressNote": {
+    "en": "From an unofficial directory listing; not confirmed by the program or a government source.",
+    "fr": "Tiré d'un répertoire non officiel; non confirmé par le programme ou une source gouvernementale."
    }
   },
   {
