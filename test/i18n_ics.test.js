@@ -43,4 +43,5 @@ test('Google Calendar link: timed, untimed, late-night and place', async () => {
   assert.equal(new URL(googleCalendarUrl({ date: '2026-12-31', title: 'x' })).searchParams.get('dates'), '20261231/20270101');
   assert.equal(new URL(googleCalendarUrl({ date: '2026-12-10', time: '23:15', title: 'x' })).searchParams.get('dates'), '20261210T231500/20261211T001500');
   assert.equal(new URL(googleCalendarUrl({ date: '2026-12-10', title: 'x', location: '1 Main St & 2nd' })).searchParams.get('location'), '1 Main St & 2nd');
+  assert.equal(new URL(googleCalendarUrl({ date: '2026-12-10', title: 'x', details: 'Intake: X', description: 'Intake: X\nmy private note' })).searchParams.get('details'), 'Intake: X');
 });

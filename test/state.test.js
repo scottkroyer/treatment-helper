@@ -70,3 +70,14 @@ test('bundle checks', () => {
   assert.match(checkBundle(US, 'CA'), /country/);
   assert.match(checkBundle({ ...US, schemaVersion: '2.0.0' }, 'US'), /schema/);
 });
+
+test('calendar titles v2: old saved data turns discreet off once; a later choice sticks', async () => {
+  const S = await import('../src/store/state.js');
+  assert.equal(S.emptyState().profile.discreet, false);
+  const old = S.normalize({ profile: { discreet: true }, myPrograms: {} });
+  assert.equal(old.profile.discreet, false);
+  assert.equal(old.profile.calV, 2);
+  const chosen = S.normalize({ profile: { discreet: true, calV: 2 }, myPrograms: {} });
+  assert.equal(chosen.profile.discreet, true);
+  assert.equal(S.normalize({ profile: { discreet: true }, myPrograms: {} }, { restore: true }).profile.discreet, true);
+});
