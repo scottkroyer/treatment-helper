@@ -64,7 +64,7 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
+    "lastVerified": "2026-12-06",
     "note": "Address from the provider's or listing's own page (https://portage.ca/en/quebec/english-adolescent-program/), retrieved 2026-12-06."
    },
    "status": "active",
@@ -158,8 +158,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Address from the provider's or listing's own page (https://portage.ca/en/atlantic/), retrieved 2026-12-06."
+    "lastVerified": "2026-12-06",
+    "note": "Address from the provider's or listing's own page (https://portage.ca/en/atlantic/, which lists the Montreal head office), retrieved 2026-12-06."
    },
    "status": "active",
    "website": "https://portage.ca",

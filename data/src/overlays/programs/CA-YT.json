@@ -47,8 +47,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Source lists this number for after hours and weekends."
+    "lastVerified": "2026-12-06",
+    "note": "Source lists this number for after hours and weekends. Address from the cited government page (https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Government of Yukon, Mental Wellness and Substance Use Services",
@@ -96,7 +96,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-06",
+    "note": "Address from the cited government page (https://yukon.ca/en/places/whitehorse-mental-wellness-substance-use-sarah-steele-building), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Government of Yukon, Mental Wellness and Substance Use Services",

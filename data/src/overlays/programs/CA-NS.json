@@ -164,8 +164,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Source page says this unit is temporarily paused. Hidden from search until it reopens; set status back to active then."
+    "lastVerified": "2026-12-06",
+    "note": "Source page says this unit is temporarily paused. Hidden from search until it reopens; set status back to active then. Address from the cited government page (https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program), retrieved 2026-12-06."
    },
    "status": "unlisted",
    "orgName": "Nova Scotia Health",
@@ -221,7 +221,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-06",
+    "note": "Address from the cited government page (https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Nova Scotia Health",
@@ -276,7 +277,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05"
+    "lastVerified": "2026-12-06",
+    "note": "Address from the cited government page (https://mha.nshealth.ca/en/services/inpatient-withdrawal-management-program), retrieved 2026-12-06."
    },
    "status": "active",
    "orgName": "Nova Scotia Health",
