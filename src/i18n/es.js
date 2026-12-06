@@ -192,6 +192,8 @@ export default {
   'cal.appleNote': "En Safari en iPhone y iPad abre su calendario para agregarlo; si no, guarda un archivo que Calendario abre. No se envía nada.",
   'cal.other': "Otro calendario (Outlook, etc.)",
   'cal.otherNote': "Otro calendario guarda en este dispositivo un archivo que Outlook y la mayoría de los calendarios pueden abrir. No se envía nada.",
+  'cal.iosOtherTitle': "Calendario de Apple solo funciona en Safari en iPhone y iPad.",
+  'cal.iosOther': "Para usarlo, abra esta aplicación en Safari. Su lista se guarda solo en este navegador, así que primero muévala con Copia de seguridad en Ajustes.",
   'cal.googleNote': "Google Calendar abre el sitio web de Google, así que Google verá el título, la fecha y la hora de esta entrada. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",
   'cal.googleNoteFull': "Google Calendar abre el sitio web de Google, así que Google verá el nombre del programa, los detalles, la fecha, la hora y el lugar de esta entrada. Las notas de las citas no se envían. «Salir rápido» no puede cerrar esa pestaña; ciérrela usted si alguien podría ver su pantalla.",
   'today.overdue': 'Era para el {date}',

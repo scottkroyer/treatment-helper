@@ -197,6 +197,8 @@ export default {
   'cal.appleNote': "In Safari on iPhone and iPad this opens your calendar to add it; otherwise it saves a file that Calendar opens. Nothing is sent.",
   'cal.other': "Other calendar (Outlook, etc.)",
   'cal.otherNote': "Other calendar saves a file on this device that Outlook and most calendar apps can open. Nothing is sent.",
+  'cal.iosOtherTitle': "Apple Calendar works only in Safari on iPhone and iPad.",
+  'cal.iosOther': "To use it, open this app in Safari. Your list is saved in this browser only, so move it first with Backup in Settings.",
   'cal.googleNote': "Google Calendar opens Google’s website, so Google will see this entry’s title, date and time. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
   'cal.googleNoteFull': "Google Calendar opens Google’s website, so Google will see this entry’s program name, details, date, time and place. Appointment notes are not sent. Leave quickly can’t close that tab, so close it yourself if someone might see your screen.",
   'today.overdue': 'Was due {date}',

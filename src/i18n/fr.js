@@ -192,6 +192,8 @@ export default {
   'cal.appleNote': "Dans Safari sur iPhone et iPad, ceci ouvre votre calendrier pour l’ajouter; sinon, cela enregistre un fichier que Calendrier ouvre. Rien n’est envoyé.",
   'cal.other': "Autre calendrier (Outlook, etc.)",
   'cal.otherNote': "Autre calendrier enregistre sur cet appareil un fichier qu’Outlook et la plupart des calendriers peuvent ouvrir. Rien n’est envoyé.",
+  'cal.iosOtherTitle': "Calendrier Apple fonctionne seulement dans Safari sur iPhone et iPad.",
+  'cal.iosOther': "Pour l’utiliser, ouvrez cette appli dans Safari. Votre liste n’est enregistrée que dans ce navigateur : transférez-la d’abord avec Sauvegarde dans Paramètres.",
   'cal.googleNote': "Google Agenda ouvre le site de Google, qui verra le titre, la date et l’heure de cette entrée. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",
   'cal.googleNoteFull': "Google Agenda ouvre le site de Google, qui verra le nom du programme, les détails, la date, l’heure et le lieu de cette entrée. Les notes des rendez-vous ne sont pas envoyées. « Quitter vite » ne peut pas fermer cet onglet : fermez-le vous-même si quelqu’un peut voir votre écran.",
   'today.overdue': 'Prévu le {date}',

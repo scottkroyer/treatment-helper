@@ -7,7 +7,7 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
-import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl } from './ics.js';
+import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
@@ -321,7 +321,8 @@ function renderToday() {
       later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
   }
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
-  if (anyOpen) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
+  // Chrome etc. on iPhone can't add to Apple Calendar, so there is no bulk file option there.
+  if (anyOpen && !isIosOtherBrowser()) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
   h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
   $('v-today').innerHTML = h;
 }
@@ -644,7 +645,10 @@ function toggleCalPick(b, id) {
   const gNote = esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull'));
   // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
   // Apple Calendar is offered only on Apple devices; elsewhere the same on-device file is a smaller "Other calendar" option.
-  box.innerHTML = isAppleDevice()
+  box.innerHTML = isIosOtherBrowser()
+    // Chrome etc. on iPhone can't add to Apple Calendar: say so plainly instead of a download that goes nowhere.
+    ? '<div class="row">' + gLink + '</div><p class="hint"><b>' + esc(t('cal.iosOtherTitle')) + '</b> ' + esc(t('cal.iosOther')) + '</p><p class="hint">' + gNote + '</p>'
+    : isAppleDevice()
     ? '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' + gLink + '</div>' +
       '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + gNote + '</p>'
     : '<div class="row">' + gLink + '<button class="linkbtn" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.other')) + '</button></div>' +
@@ -652,7 +656,7 @@ function toggleCalPick(b, id) {
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
-  box.querySelector('button').focus();
+  const first = box.querySelector('button') || box.querySelector('a'); if (first) first.focus();
 }
 
 document.addEventListener('click', async (ev) => {
