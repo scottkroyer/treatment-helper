@@ -11,10 +11,7 @@ import { buildIcs, downloadIcs, googleCalendarUrl } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
-// Google Calendar tabs this page opened; Leave quickly closes them too.
-const openedTabs = [];
 function quickExit() {
-  openedTabs.forEach((w) => { try { w.close(); } catch { /* ignore */ } });
   try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
   location.replace(EXIT_URL);
 }
@@ -580,7 +577,8 @@ function toggleCalPick(b, id) {
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', t('today.calendar'));
   box.innerHTML = '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' +
-    '<button class="btn ghost" data-act="gcal" data-id="' + esc(id) + '">' + esc(t('cal.google')) + '</button></div>' +
+    // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
+    '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a></div>' +
     '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + esc(t(ev.location ? 'cal.googleNotePlace' : 'cal.googleNote')) + '</p>';
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
@@ -669,14 +667,6 @@ document.addEventListener('click', async (ev) => {
     S.addPaper(st, el.value.trim()); save(); renderSteps();
   }
   else if (act === 'calpick') toggleCalPick(b, id);
-  else if (act === 'gcal') {
-    // Only on this explicit tap does anything leave the device. The page sends no referrer
-    // (meta referrer no-referrer). The tab keeps its opener link so Leave quickly can close it.
-    const tk = st.tasks.find((x) => x.id === id);
-    if (!tk) return;
-    const w = window.open(googleCalendarUrl(calEvent(tk)), '_blank');
-    if (w) openedTabs.push(w);
-  }
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
