@@ -298,7 +298,7 @@ export default {
   'appt.missedTitle': "您去了吗？",
   'appt.didntGo': "我没能去",
   'appt.missedOk': "没关系。错过预约是很常见的事。",
-  'appt.missedHelp': "大多数项目都会帮您另约时间。等您准备好了再打电话，然后在下面添加新的时间。",
+  'appt.missedHelp': "大多数项目都会帮您另约时间。等您准备好了再联系他们，然后在下面添加新的时间。",
   'appt.notNow': "现在不用",
   'appt.newTime': "添加新的时间",
   'appt.missedToast': "好的。您准备好时可以再约新的时间。",

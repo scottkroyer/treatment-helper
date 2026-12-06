@@ -305,7 +305,7 @@ export default {
   'appt.missedTitle': "Did you go?",
   'appt.didntGo': "I couldn’t make it",
   'appt.missedOk': "That’s okay. Missing an appointment happens a lot.",
-  'appt.missedHelp': "Most programs will help you find a new time. Call them when you feel ready, then add the new time below.",
+  'appt.missedHelp': "Most programs will help you find a new time. When you feel ready, reach out to them, then add the new time below.",
   'appt.notNow': "Not now",
   'appt.newTime': "Add the new time",
   'appt.missedToast': "Okay. You can set a new time whenever you’re ready.",

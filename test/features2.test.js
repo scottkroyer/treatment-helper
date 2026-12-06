@@ -119,36 +119,51 @@ test('missing an intake keeps it as history and puts the program back where it w
   assert.equal(st.myPrograms.y.status, 'in');
 });
 
-test('intake status bookkeeping: hand changes, deletes, attended and stale intakes, unknown history', () => {
+test('intake status bookkeeping: hand changes, deletes, attended and open intakes, unknown history', () => {
   const st = S.emptyState();
   S.addProgram(st, 'x');
   S.setStatus(st, 'x', 'talk');
   S.setStatus(st, 'x', 'intake'); // set by hand (or by a call outcome): remembers "talk"
   const b = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-10' });
-  assert.equal(b.setIntake, undefined);
-  S.deleteTask(st, b.id, '2026-12-05'); // deleting a booking that did not set the status leaves it
+  S.deleteTask(st, b.id); // deleting a booking when the person set the status leaves it
   assert.equal(st.myPrograms.x.status, 'intake');
   const b2 = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-10' });
   S.missAppointment(st, b2.id, '2026-12-11'); // a miss puts it back
   assert.equal(st.myPrograms.x.status, 'talk');
-  // Deleting the booking that set "Intake scheduled" undoes it
-  const c = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-20' });
-  assert.equal(c.setIntake, true);
-  S.deleteTask(st, c.id, '2026-12-12');
+  // Two bookings: deleting both undoes "Intake scheduled", in either order
+  const c1 = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-20' });
+  const c2 = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-22' });
+  S.deleteTask(st, c1.id);
+  assert.equal(st.myPrograms.x.status, 'intake');
+  S.deleteTask(st, c2.id);
   assert.equal(st.myPrograms.x.status, 'talk');
-  // A past, never-marked intake does not count as still coming
-  S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-13' });
-  const e = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-15' });
-  S.missAppointment(st, e.id, '2026-12-16');
+  // An older intake still waiting for "Did you go?" keeps the status
+  const d1 = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-13' });
+  const d2 = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-15' });
+  S.missAppointment(st, d2.id, '2026-12-16');
+  assert.equal(st.myPrograms.x.status, 'intake');
+  S.missAppointment(st, d1.id, '2026-12-16');
   assert.equal(st.myPrograms.x.status, 'talk');
+  // Hand change away from intake forgets the booking origin
+  const e = S.addAppointment(st, { myProgramId: 'x', apptKind: 'intake', due: '2026-12-30' });
+  S.setStatus(st, 'x', 'wait');
+  S.setStatus(st, 'x', 'intake');
+  S.deleteTask(st, e.id);
+  assert.equal(st.myPrograms.x.status, 'intake');
   // After an attended intake, missing another one keeps the status
   S.addProgram(st, 'y');
   S.setStatus(st, 'y', 'wait');
   const f = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2026-12-01' });
-  S.completeTask(st, f.id, '2026-12-01');
+  S.completeTask(st, f.id); // went today, after the status became "Intake scheduled"
   const g = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2026-12-08' });
   S.missAppointment(st, g.id, '2026-12-09');
   assert.equal(st.myPrograms.y.status, 'intake');
+  // ...but an intake attended in an earlier episode does not
+  S.setStatus(st, 'y', 'wait');
+  S.setStatus(st, 'y', 'intake', { by: 'booking', on: '2027-03-01' });
+  const g2 = S.addAppointment(st, { myProgramId: 'y', apptKind: 'intake', due: '2027-03-05' });
+  S.missAppointment(st, g2.id, '2027-03-06');
+  assert.equal(st.myPrograms.y.status, 'wait');
   // Saved data from before this change (no remembered status) is left alone
   S.addProgram(st, 'z');
   st.myPrograms.z.status = 'intake';

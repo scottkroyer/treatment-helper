@@ -606,7 +606,7 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'taskdel') { const u = snapshot(); S.deleteTask(st, id); save(); render(); toast(t('common.delete'), u); }
   else if (act === 'apptmissed') {
     const tk = st.tasks.find((x) => x.id === id);
-    if (!tk) return;
+    if (!tk || tk.done) return;
     const u = snapshot();
     const mpId = S.missAppointment(st, id);
     save();

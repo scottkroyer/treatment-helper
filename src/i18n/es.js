@@ -298,7 +298,7 @@ export default {
   'appt.missedTitle': "¿Fue?",
   'appt.didntGo': "No pude ir",
   'appt.missedOk': "Está bien. Faltar a una cita pasa mucho.",
-  'appt.missedHelp': "La mayoría de los programas le ayudarán a encontrar otra hora. Llame cuando se sienta listo/a y luego agregue la nueva hora abajo.",
+  'appt.missedHelp': "La mayoría de los programas le ayudarán a encontrar otra hora. Cuando se sienta listo/a, comuníquese con ellos y luego agregue la nueva hora abajo.",
   'appt.notNow': "Ahora no",
   'appt.newTime': "Agregar la nueva hora",
   'appt.missedToast': "De acuerdo. Puede elegir una nueva hora cuando esté listo/a.",
