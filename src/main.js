@@ -621,6 +621,11 @@ function calEvent(tk) {
 }
 function icsFor(tasks) { openIcs(buildIcs(tasks.map(calEvent))); }
 
+/** iPhone, iPad (which reports itself as a Mac) and Mac. Decided on the device; nothing is sent. */
+function isAppleDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua) && !/Android|Windows/.test(ua);
+}
 /** "Add to calendar" opens a small chooser in place (no re-render, so nothing typed is lost). */
 function toggleCalPick(b, id) {
   const host = b.closest('li') || b.closest('article, .card');
@@ -634,10 +639,15 @@ function toggleCalPick(b, id) {
   box.setAttribute('data-for', id);
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', t('today.calendar'));
-  box.innerHTML = '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' +
-    // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
-    '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a></div>' +
-    '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull')) + '</p>';
+  const gLink = '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a>';
+  const gNote = esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull'));
+  // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
+  // Apple Calendar is offered only on Apple devices; elsewhere the same on-device file is a smaller "Other calendar" option.
+  box.innerHTML = isAppleDevice()
+    ? '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' + gLink + '</div>' +
+      '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + gNote + '</p>'
+    : '<div class="row">' + gLink + '<button class="linkbtn" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.other')) + '</button></div>' +
+      '<p class="hint">' + gNote + ' ' + esc(t('cal.otherNote')) + '</p>';
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
