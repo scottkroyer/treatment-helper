@@ -7,7 +7,7 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
-import { buildIcs, downloadIcs } from './ics.js';
+import { buildIcs, downloadIcs, googleCalendarUrl } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
 const EXIT_URL = 'https://www.wikipedia.org/';
@@ -243,7 +243,7 @@ function taskCard(tk, day, primary) {
   if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
-  if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>';
+  if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('today.calendar')) + '</button>';
   if (tk.kind === 'appt' && tk.due <= day) h += '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>';
   h += '</div></article>';
   return h;
@@ -389,7 +389,7 @@ function renderMine() {
           '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
           (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
-          (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="ics" data-id="' + esc(tk.id) + '">' + esc(t('today.calendar')) + '</button>' : '') +
+          (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
           (tk.due <= day ? '<button class="btn ghost" data-act="apptmissed" data-id="' + esc(tk.id) + '">' + esc(t('appt.didntGo')) + '</button>' : '') +
           (tk.due >= day ? '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button>' : '') + '</div></div>';
@@ -413,7 +413,7 @@ function renderMine() {
     if (tasks.length) {
       h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
         '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('today.done')) + '</button>' +
-        '<button class="btn ghost" data-act="ics" data-id="' + esc(tk.id) + '" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
+        '<button class="btn ghost" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
         '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
     }
     h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
@@ -550,19 +550,40 @@ function route() {
 }
 
 /* ---------- actions ---------- */
-function icsFor(tasks) {
+function calEvent(tk) {
   const pr = app.state.profile;
-  const events = tasks.map((tk) => {
-    let title;
-    if (pr.discreet) {
-      const name = tk.myProgramId ? programName(tk.myProgramId) : '';
-      const initial = name ? name.trim()[0].toUpperCase() + '.' : '';
-      title = (tk.kind === 'other' ? t('ics.reminder') : t('ics.discreet')) + (initial ? ': ' + initial : '');
-    } else title = taskTitle(tk);
-    if (pr.discreet && tk.kind === 'appt') title = t('ics.appt') + title.slice(title.indexOf(':') > -1 ? title.indexOf(':') : title.length);
-    return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: pr.discreet ? '' : tk.place || '' };
-  });
-  downloadIcs(buildIcs(events));
+  let title;
+  if (pr.discreet) {
+    const name = tk.myProgramId ? programName(tk.myProgramId) : '';
+    const initial = name ? name.trim()[0].toUpperCase() + '.' : '';
+    title = (tk.kind === 'other' ? t('ics.reminder') : t('ics.discreet')) + (initial ? ': ' + initial : '');
+  } else title = taskTitle(tk);
+  if (pr.discreet && tk.kind === 'appt') title = t('ics.appt') + title.slice(title.indexOf(':') > -1 ? title.indexOf(':') : title.length);
+  return { uid: tk.id, date: tk.due, time: tk.time || '', title, location: pr.discreet ? '' : tk.place || '' };
+}
+function icsFor(tasks) { downloadIcs(buildIcs(tasks.map(calEvent))); }
+
+/** "Add to calendar" opens a small chooser in place (no re-render, so nothing typed is lost). */
+function toggleCalPick(b, id) {
+  const host = b.closest('li') || b.closest('article, .card');
+  const open = host && host.querySelector('.calpick[data-for="' + CSS.escape(id) + '"]');
+  if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const tk = app.state.tasks.find((x) => x.id === id);
+  if (!tk || !host) return;
+  const ev = calEvent(tk);
+  const box = document.createElement('div');
+  box.className = 'calpick';
+  box.setAttribute('data-for', id);
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', t('today.calendar'));
+  box.innerHTML = '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' +
+    // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
+    '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a></div>' +
+    '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + esc(t(ev.location ? 'cal.googleNotePlace' : 'cal.googleNote')) + '</p>';
+  const row = b.closest('.row');
+  if (b.closest('li')) host.appendChild(box); else row.after(box);
+  b.setAttribute('aria-expanded', 'true');
+  box.querySelector('button').focus();
 }
 
 document.addEventListener('click', async (ev) => {
@@ -645,6 +666,7 @@ document.addEventListener('click', async (ev) => {
     if (!el.value.trim()) { el.focus(); return; }
     S.addPaper(st, el.value.trim()); save(); renderSteps();
   }
+  else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }

@@ -31,3 +31,16 @@ test('ics has an alarm, escapes text, folds long lines', () => {
   assert.ok(s.includes('SUMMARY:Call back\\; W.\\, a very'), 'semicolons and commas escaped');
   assert.ok(s.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75));
 });
+
+test('Google Calendar link: timed, untimed, late-night and place', async () => {
+  const { googleCalendarUrl } = await import('../src/ics.js');
+  const u = new URL(googleCalendarUrl({ date: '2026-12-10', time: '15:30', title: 'Appointment: A.' }));
+  assert.equal(u.origin + u.pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(u.searchParams.get('action'), 'TEMPLATE');
+  assert.equal(u.searchParams.get('text'), 'Appointment: A.');
+  assert.equal(u.searchParams.get('dates'), '20261210T153000/20261210T163000');
+  assert.equal(u.searchParams.has('location'), false);
+  assert.equal(new URL(googleCalendarUrl({ date: '2026-12-31', title: 'x' })).searchParams.get('dates'), '20261231/20270101');
+  assert.equal(new URL(googleCalendarUrl({ date: '2026-12-10', time: '23:15', title: 'x' })).searchParams.get('dates'), '20261210T231500/20261211T001500');
+  assert.equal(new URL(googleCalendarUrl({ date: '2026-12-10', title: 'x', location: '1 Main St & 2nd' })).searchParams.get('location'), '1 Main St & 2nd');
+});

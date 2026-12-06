@@ -97,7 +97,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .outcomes .btn{justify-content:center;text-align:center}
 @media (max-width:360px){.outcomes{grid-template-columns:1fr}}
 .tasks{list-style:none;padding:0;margin:8px 0 0}
-.tasks li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.tasks li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .tasks li:last-child{border-bottom:0}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
 #toast.on{opacity:1;pointer-events:auto}
@@ -146,3 +146,6 @@ body:not([data-view="today"]) .exit-hint{display:none}
 .saved-note{margin:0 0 8px;color:var(--ok)}
 .sum a.sum-appt{background:var(--soft);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;font-size:.9rem;color:var(--ink);text-decoration:none}
 .sum a.sum-appt b{color:var(--accent);margin:0 0 0 4px}
+.calpick{flex-basis:100%;width:100%;margin-top:4px}
+.calpick .row{margin-top:8px}
+.calpick .hint{margin:6px 0 0}
