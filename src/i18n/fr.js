@@ -176,6 +176,7 @@ export default {
   'ask.address': "Quelle est l’adresse où je dois me rendre? (Confirmez-la, même si l’appli en affiche une.)",
   'addr.unconfirmed': "Adresse à confirmer",
   'addr.askOnCall': "Demandez l’adresse quand vous appelez.",
+  'addr.confirmBeforeGo': "Confirmez cette adresse avant d’y aller.",
 
   'today.next': 'À faire maintenant',
   'today.alsoDue': 'Aussi à faire',

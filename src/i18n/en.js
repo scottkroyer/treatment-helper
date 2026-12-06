@@ -180,6 +180,7 @@ export default {
   'ask.address': "What is the street address where I should go? (Confirm it, even if the app shows one.)",
   'addr.unconfirmed': "Address needs confirming",
   'addr.askOnCall': "Ask for the street address when you call.",
+  'addr.confirmBeforeGo': "Confirm this address before you go.",
 
   // Today
   'today.next': 'Do this next',

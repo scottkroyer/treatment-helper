@@ -176,6 +176,7 @@ export default {
   'ask.address': "我应该去的街道地址是什么？（即使应用中已显示地址，也请确认。）",
   'addr.unconfirmed': "地址待确认",
   'addr.askOnCall': "打电话时请询问街道地址。",
+  'addr.confirmBeforeGo': "出发前请确认此地址。",
 
   'today.next': '下一步做这个',
   'today.alsoDue': '其他到期事项',
