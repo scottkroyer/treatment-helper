@@ -167,10 +167,10 @@ export function setStatus(state, id, status, { by = 'hand', on = today() } = {})
 }
 
 /** Add an appointment (assessment, intake or other). Stored as a task so Today and calendar export treat it the same way. */
-export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }) {
+export function addAppointment(state, { myProgramId, apptKind = 'intake', due, time = '', place = '', note = '' }, on = today()) {
   const tk = addTask(state, { kind: 'appt', apptKind, myProgramId, due, time, place, note });
   const mp = myProgramId && state.myPrograms[myProgramId];
-  if (mp && apptKind === 'intake' && mp.status !== 'in' && mp.status !== 'no') setStatus(state, myProgramId, 'intake', { by: 'booking' });
+  if (mp && apptKind === 'intake' && mp.status !== 'in' && mp.status !== 'no') setStatus(state, myProgramId, 'intake', { by: 'booking', on });
   return tk;
 }
 
@@ -186,6 +186,7 @@ function releaseIntake(state, tk) {
   // Never put a program back to Admitted or Not a fit from here; the person chose to move it off those.
   if (!mp || mp.status !== 'intake' || !VALID_STATUS.has(mp.beforeIntake) || ['intake', 'in', 'no'].includes(mp.beforeIntake)) return;
   const since = mp.intakeSince || '';
+  if (String(tk.due) < since) return; // an intake from before this "Intake scheduled" began says nothing about it
   const blocks = (x) => x !== tk && x.kind === 'appt' && x.apptKind === 'intake' && x.myProgramId === tk.myProgramId &&
     (!x.done || (!x.missed && String(x.due) >= since)); // went to an intake dated in this episode
   if (state.tasks.some(blocks)) return;
