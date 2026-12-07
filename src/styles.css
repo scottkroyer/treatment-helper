@@ -111,7 +111,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding
 .tasks{list-style:none;padding:0;margin:8px 0 0}
 .tasks li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .tasks li:last-child{border-bottom:0}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
+#toast{position:fixed;left:50%;width:max-content;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font-weight:700;cursor:pointer;min-height:44px;padding:0 8px;font-size:1rem}
 footer{color:var(--muted);font-size:.86rem;padding:0 16px 32px}

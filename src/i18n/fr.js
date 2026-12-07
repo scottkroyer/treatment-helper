@@ -308,7 +308,7 @@ export default {
   'paper.add': "Ajouter à la liste",
   'appt.section': "Rendez-vous",
   'appt.savedTitle': "Rendez-vous enregistré.",
-  'appt.savedWhere': "Il figure ici et sous Rendez-vous à venir dans Aujourd’hui. Ajoutez-le à votre calendrier pour avoir un rappel.",
+  'appt.savedWhere': "Il figure ici et sous À venir dans Aujourd’hui. Ajoutez-le à votre calendrier pour avoir un rappel.",
   'appt.seeToday': "Voir dans Aujourd’hui",
   'appt.needDate': "Choisissez d’abord une date.",
   'sum.nextAppt': "Prochain rendez-vous :",
@@ -355,4 +355,5 @@ export default {
   'crisis.text988': "Texto au 988",
   'set.privacyTitle': "Confidentialité",
   'cal.googleShort': "Google voit ce que vous lui envoyez. Plus",
+  'call.followAdded': "Suivi ajouté pour le {date}.",
 };

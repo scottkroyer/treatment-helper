@@ -308,7 +308,7 @@ export default {
   'paper.add': "加入清单",
   'appt.section': "预约",
   'appt.savedTitle': "预约已保存。",
-  'appt.savedWhere': "它会显示在这里，以及“今天”页面的“即将到来的预约”中。加入日历即可收到提醒。",
+  'appt.savedWhere': "它会显示在这里，以及“今天”页面的“即将到来”中。加入日历即可收到提醒。",
   'appt.seeToday': "在“今天”查看",
   'appt.needDate': "请先选择日期。",
   'sum.nextAppt': "下一个预约：",
@@ -355,4 +355,5 @@ export default {
   'crisis.text988': "短信 988",
   'set.privacyTitle': "隐私",
   'cal.googleShort': "Google 会看到您发送的内容。更多",
+  'call.followAdded': "已添加 {date} 的跟进。",
 };

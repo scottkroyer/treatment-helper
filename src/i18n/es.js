@@ -308,7 +308,7 @@ export default {
   'paper.add': "Agregar a la lista",
   'appt.section': "Citas",
   'appt.savedTitle': "Cita guardada.",
-  'appt.savedWhere': "Aparece aquí y en Próximas citas, en Hoy. Agréguela a su calendario para recibir un recordatorio.",
+  'appt.savedWhere': "Aparece aquí y en Próximamente, en Hoy. Agréguela a su calendario para recibir un recordatorio.",
   'appt.seeToday': "Verla en Hoy",
   'appt.needDate': "Primero elija una fecha.",
   'sum.nextAppt': "Próxima cita:",
@@ -355,4 +355,5 @@ export default {
   'crisis.text988': "Mensaje al 988",
   'set.privacyTitle': "Privacidad",
   'cal.googleShort': "Google ve lo que le envía. Más",
+  'call.followAdded': "Seguimiento añadido para el {date}.",
 };

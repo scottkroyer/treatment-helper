@@ -315,7 +315,7 @@ export default {
   'paper.add': "Add to the list",
   'appt.section': "Appointments",
   'appt.savedTitle': "Appointment saved.",
-  'appt.savedWhere': "It is listed here and under Coming appointments on Today. Add it to your calendar to get a reminder.",
+  'appt.savedWhere': "It is listed here and under Coming up on Today. Add it to your calendar to get a reminder.",
   'appt.seeToday': "See it on Today",
   'appt.needDate': "Choose a date first.",
   'sum.nextAppt': "Next appointment:",
@@ -362,4 +362,5 @@ export default {
   'crisis.text988': "Text 988",
   'set.privacyTitle': "Privacy",
   'cal.googleShort': "Google sees what you send it. More",
+  'call.followAdded': "Follow-up added for {date}.",
 };

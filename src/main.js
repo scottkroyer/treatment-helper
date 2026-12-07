@@ -80,6 +80,8 @@ function updateBadge() {
 let toastTimer = 0;
 function toast(msg, undo) {
   const el = $('toast');
+  // Keep a pending Undo (for example after Remove) on screen; announce the new message instead.
+  if (!undo && app.undo && el.classList.contains('on')) { $('sumlive').textContent = msg; return; }
   el.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-act="undo">' + esc(t('today.undo')) + '</button>' : '');
   el.classList.add('on');
   app.undo = undo || null;
@@ -140,7 +142,11 @@ function program(id) {
   const p = rid ? app.index.byId.get(rid) : null;
   if (p) return p;
   // Not in the loaded country's data: use the copy saved with the list.
-  if (mp && mp.snap) return { id, ...mp.snap, status: 'active', fromSnap: true };
+  // When the program's own country is loaded and it isn't there, it has left the dataset.
+  if (mp && mp.snap) {
+    const gone = !!(app.index.bundle && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry);
+    return { id, ...mp.snap, status: gone ? 'inactive' : 'active', fromSnap: true };
+  }
   return null;
 }
 /** Street address from the dataset, like "1400 East Wasilla Shops Circle, Wasilla, AK 99654", or ''. */
@@ -327,14 +333,17 @@ function callAskHtml() {
   const id = app.callAsk;
   if (!id || !program(id)) return '';
   return '<div class="card callask" id="callask" tabindex="-1"><h2>' + esc(t('call.askTitle', { name: programName(id) })) + '</h2>' +
-    '<div class="outcomes">' + Object.keys(OUTCOMES).map((o) => '<button class="btn ghost" data-act="outcome" data-o="' + o + '" data-id="' + esc(id) + '">' + esc(t('outcome.' + o)) + '</button>').join('') +
+    '<div class="outcomes">' + Object.keys(OUTCOMES).map((o) => '<button class="btn ghost" data-act="outcome" data-from="ask" data-o="' + o + '" data-id="' + esc(id) + '">' + esc(t('outcome.' + o)) + '</button>').join('') +
     '</div><div class="row"><button class="linkbtn" data-act="callasknot">' + esc(t('call.askNotNow')) + '</button></div></div>';
 }
+
+/** The call question sits above every view, so showing it never re-renders (and clears) a form. */
+function renderCallAsk() { const host = $('callask-host'); const html = callAskHtml(); if (host && host.innerHTML !== html) host.innerHTML = html; }
 
 function renderToday() {
   const day = today();
   const pl = plan(app.state, day);
-  let h = callAskHtml();
+  let h = '';
   const n = pl.next;
   if (!n) h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.nothing')) + '</p></div>';
   else if (n.type === 'task') h += taskCard(n.task, day, true);
@@ -496,7 +505,7 @@ function renderResults() {
 /* ---------- My list ---------- */
 function renderMine() {
   let ids = Object.keys(app.state.myPrograms);
-  let h = callAskHtml() + '<p class="lead">' + esc(t('mine.lead')) + '</p>';
+  let h = '<p class="lead">' + esc(t('mine.lead')) + '</p>';
   const filter = app.mineFilter;
   if (filter && ids.length) {
     ids = ids.filter((id) => app.state.myPrograms[id].status === filter);
@@ -720,6 +729,7 @@ function render() {
   document.querySelectorAll('nav a, #crisisbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   renderSum();
+  renderCallAsk();
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
   const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
@@ -816,7 +826,7 @@ document.addEventListener('click', async (ev) => {
   if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
-  if (act === 'callasknot') { app.callAsk = null; render(); return; }
+  if (act === 'callasknot') { app.callAsk = null; renderCallAsk(); return; }
   if (act === 'add') { S.addProgram(st, id, null, program(id)); save(false); renderResults(); }
   else if (act === 'addcustom') {
     const name = $('c-name').value.trim();
@@ -832,16 +842,24 @@ document.addEventListener('click', async (ev) => {
     app.mineFilter = null;
     // Logging a call to a program from Find puts it on the list.
     if (!st.myPrograms[id]) S.addProgram(st, id, null, program(id));
+    const fromAsk = b.getAttribute('data-from') === 'ask';
+    const u = fromAsk ? snapshot() : null;
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
     app.outcomeOpen = '';
     app.callAsk = null;
+    renderCallAsk();
+    if (fromAsk) {
+      // From the question after a call: keep the person where they were (often Find), add the
+      // suggested follow-up, and say so with Undo. The date can be changed on My list.
+      if (sug) S.addTask(st, { kind: sug.kind, myProgramId: id, due: sug.due, ...(sug.repeat ? { repeat: sug.repeat } : {}) });
+      save();
+      if (app.view === 'find') renderResults(); else if (app.view === 'today') renderToday(); else if (app.view === 'mylist') renderMine();
+      toast(sug ? t('call.followAdded', { date: niceDate(sug.due, getLang()) }) : t('common.saved'), u);
+      return;
+    }
     app.proposal = sug ? { id, ...sug } : null;
-    save(false);
-    // The follow-up date is chosen on My list, next to the program.
-    if (app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; render(); } else renderMine();
-    const card = $('prop-' + cssId(id)) || $('mp-' + cssId(id));
-    if (card) card.scrollIntoView({ block: 'center' });
-    const f = $('pf-date'); if (f) f.focus({ preventScroll: true });
+    save(false); renderMine();
+    const f = $('pf-date'); if (f) f.focus();
   } else if (act === 'propok' && app.proposal) {
     const due = ($('pf-date') && $('pf-date').value) || app.proposal.due;
     S.addTask(st, { kind: app.proposal.kind, myProgramId: app.proposal.id, due, ...(app.proposal.repeat ? { repeat: app.proposal.repeat } : {}) });
@@ -904,7 +922,12 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
-  else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
+  else if (act === 'stepskip') {
+    // Un-skipping leaves the step open, even when the app would tick it from the person's data.
+    if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
+    else st.steps[id] = 'skipped';
+    save(); renderSteps();
+  }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
     const u = snapshot();
@@ -976,7 +999,8 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.id === 'region') {
     pr.region = el.value; app.limit = 25; save();
-    if (!pr.region) { markRegionPick(); renderResults(); return; }
+    // On wide screens the filters stay beside the results, and arrow keys keep stepping through the list.
+    if (!pr.region || (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) { markRegionPick(); renderResults(); return; }
     // Fold the filters and bring the results into view.
     app.filtersOpen = false; rerenderFind();
     // The folded filters, search and first results now fit on the first screen.
@@ -1042,17 +1066,18 @@ document.addEventListener('toggle', (ev) => {
 // Tapping a saved or listed program's phone number: when the person comes back, ask how it went.
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest && ev.target.closest('a[href^="tel:"][data-pid]');
-  if (a) app.pendingCall = { id: a.getAttribute('data-pid'), at: Date.now() };
+  if (a) app.pendingCall = { id: a.getAttribute('data-pid'), at: Date.now(), hid: false };
 }, true);
+// Only a tap that took the person out of the app (to the phone app) counts as a call.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && app.pendingCall) app.pendingCall.hid = true; });
 function maybeAskAboutCall() {
   const pc = app.pendingCall;
-  if (!pc) return;
+  if (!pc || !pc.hid) return;
   app.pendingCall = null;
   if (Date.now() - pc.at < 3000 || Date.now() - pc.at > 3 * 3600 * 1000) return; // too quick to be a call, or long ago
   if (!program(pc.id)) return;
   app.callAsk = pc.id;
-  if (app.view !== 'today' && app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; }
-  render();
+  renderCallAsk(); // shown above the current view; nothing typed is lost
   const c = $('callask');
   if (c) { window.scrollTo(0, 0); c.focus({ preventScroll: true }); }
 }
@@ -1062,7 +1087,7 @@ window.addEventListener('hashchange', () => { app.mineFilter = null; route(); wi
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   updateBadge();
-  if (app.pendingCall) { maybeAskAboutCall(); return; }
+  maybeAskAboutCall();
   // Full re-render only on a new day, so half-filled forms survive a quick switch to the calendar.
   if (today() !== renderedDay) { renderedDay = today(); render(); } else renderSum();
 });
