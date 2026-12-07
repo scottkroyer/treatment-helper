@@ -2,13 +2,50 @@
 import { STAGES } from './content/guide.js';
 import { addDays } from './util.js';
 
-export function stepDone(state, stepId) {
-  if (stepId === 'region') return !!state.profile.region || state.steps.region === 'done';
-  return state.steps[stepId] === 'done' || state.steps[stepId] === 'skipped';
+/**
+ * Steps the app can tell are done from what the person has already recorded, so Steps and
+ * "Do this next" don't ask for something they did. The person can still untick one (saved as 'open').
+ */
+export function autoDone(state, stepId) {
+  const mps = Object.values(state.myPrograms || {});
+  const papers = new Map((state.papers || []).map((p) => [p.id, p.have]));
+  switch (stepId) {
+    case 'region': return !!state.profile.region;
+    case 'pick': return mps.length >= 3;
+    case 'call': return (state.calls || []).length > 0;
+    case 'rules': return mps.some((m) => (m.checkInRule || '').trim()) || (state.tasks || []).some((tk) => tk.kind === 'checkin');
+    case 'checkin': return (state.tasks || []).some((tk) => tk.kind === 'checkin' && !tk.done && tk.repeat);
+    case 'docs': return ['id', 'coverage', 'meds'].every((k) => papers.get(k) === 'yes');
+    case 'meds': return papers.get('prescriptions') === 'yes';
+    default: return false;
+  }
 }
 
+export function stepDone(state, stepId) {
+  const v = state.steps[stepId];
+  if (v === 'open') return false;
+  if (v === 'done' || v === 'skipped') return true;
+  return autoDone(state, stepId);
+}
+
+/** The stage the person is in, from what they have recorded. */
+export function currentStage(state) {
+  const mps = Object.values(state.myPrograms || {});
+  const st = (s) => mps.some((m) => m.status === s);
+  if (st('in')) return 'after';
+  const intakeAppt = (state.tasks || []).some((tk) => tk.kind === 'appt' && tk.apptKind === 'intake' && !tk.done);
+  if (st('intake') || intakeAppt) return 'ready';
+  if (st('wait')) return 'wait';
+  if ((state.calls || []).length) return 'call';
+  if (mps.length) return 'choose';
+  return 'where';
+}
+
+/** The first open step, starting at the person's current stage; earlier open steps come after the later ones. */
 export function firstOpenStep(state) {
-  for (const st of STAGES) for (const s of st.steps) if (!stepDone(state, s)) return { stage: st.id, step: s };
+  const from = Math.max(0, STAGES.findIndex((st) => st.id === currentStage(state)));
+  const order = STAGES.slice(from).concat(STAGES.slice(0, from));
+  for (const st of order) for (const s of st.steps) if (!stepDone(state, s)) return { stage: st.id, step: s };
   return null;
 }
 
@@ -73,4 +110,14 @@ export function nextAppointment(state, day, nowHm) {
 /** Past appointments not yet marked as attended, most recent first. */
 export function missedAppointments(state, day) {
   return state.tasks.filter((tk) => live(state)(tk) && tk.due < day).sort((a, b) => apptKey(b).localeCompare(apptKey(a)));
+}
+
+/**
+ * What is coming up after today, soonest first: every appointment, plus other tasks in the next 7 days.
+ */
+export function comingUp(state, day) {
+  const week = addDays(day, 7);
+  const key = (tk) => tk.due + ' ' + (tk.kind === 'appt' ? (tk.time || '99:99') : '99:99z');
+  return openTasks(state).filter((tk) => tk.due > day && (tk.kind === 'appt' || tk.due <= week))
+    .sort((a, b) => key(a).localeCompare(key(b)) || String(a.id).localeCompare(String(b.id)));
 }

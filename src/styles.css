@@ -19,22 +19,30 @@ button,select,input,textarea{font:inherit;color:inherit}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:6px 10px;z-index:9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header.top{padding:20px 16px 12px}
-header.top h1{font-size:1.6rem}
+header.top{padding:12px 16px 8px}
+header.top h1{font-size:1.35rem}
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .home-btn:hover{border-color:var(--accent)}
 .home-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tagline{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.intro .row{margin-top:8px}
+.privline{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;color:var(--muted)}
+.privline::before{content:'\1F512';margin-right:6px;text-decoration:none}
 .priv{margin:10px 0 0;color:var(--ink);background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sum:empty{display:none}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}
 .sum b{font-variant-numeric:tabular-nums;font-size:1.05rem;margin-right:4px}
 .sum .due b{color:var(--bad)}
 .warn{margin-top:12px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.92rem}
 
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+/* Leave quickly, Crisis help, Home and the sections stay on screen while scrolling. */
+.stickytop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.safety{display:flex;gap:8px;align-items:center;padding-top:6px;padding-bottom:2px}
+.safety .home-btn{margin-left:auto}
+.safety a[aria-current="page"]{outline:3px solid var(--ink);outline-offset:2px}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 
@@ -88,9 +96,9 @@ label.f>*{margin-top:3px}
 .checks input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
 .checks input:checked+span{color:var(--muted);text-decoration:line-through}
 .checks .skipped span{color:var(--muted);text-decoration:line-through}
-.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;padding:8px 0;white-space:nowrap}
+.linkbtn{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:.92rem;padding:8px 4px;min-height:44px;white-space:nowrap}
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding-top:8px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--muted)}
 .due{color:var(--bad);font-weight:700}
 .tel{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -103,22 +111,20 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .tasks{list-style:none;padding:0;margin:8px 0 0}
 .tasks li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .tasks li:last-child{border-bottom:0}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
 #toast.on{opacity:1;pointer-events:auto}
-#toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font-weight:700;cursor:pointer}
+#toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font-weight:700;cursor:pointer;min-height:44px;padding:0 8px;font-size:1rem}
 footer{color:var(--muted);font-size:.86rem;padding:0 16px 32px}
 footer p{max-width:70ch;margin:0 0 8px}
 footer p:empty{display:none}
 /* Keep the top short on working screens: intro, privacy note and counts show on Today (counts also on My list). */
-body:not([data-view="today"]) .tagline,body:not([data-view="today"]) .priv{display:none}
+body:not([data-view="today"]) .intro,body:not([data-view="today"]) .privline{display:none!important}
 body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Steps: put "Does not apply" under the step text so the text keeps the full width on phones. */
 #v-steps .checks li{flex-wrap:wrap;gap:0}
 #v-steps .checks label{flex:1 1 100%;padding-bottom:0}
-#v-steps .checks .linkbtn{margin-left:32px;padding:2px 0 8px}
+#v-steps .checks .linkbtn{margin-left:28px;min-height:36px;padding:0 4px 8px}
 
-/* Quick exit */
-body:not([data-view="today"]) .exit-hint{display:none}
 .papers li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .papers li:last-child{border-bottom:0}
 .papers select{width:auto}
@@ -166,3 +172,37 @@ body:not([data-view="today"]) .exit-hint{display:none}
 #v-find label.needpick select{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--soft)}
 #v-find .pickhint{color:var(--accent);font-weight:600}
 .empty .row{margin-top:10px}
+
+/* My list: a short summary per program; everything else under "Details and notes" */
+.mp-next{margin-top:10px;padding:8px 10px;background:var(--soft);border-radius:8px}
+.mp-next .meta{margin-top:0}
+.mp-more>summary{color:var(--accent)}
+.mp-more[open]>summary{margin-bottom:6px}
+/* Call follow-up prompt after tapping a phone number */
+.callask{border:2px solid var(--accent);margin-bottom:14px}
+.callask h2{font-size:1.15rem}
+/* Find: once a place is picked, the filters fold into one summary line */
+.filters-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.filters-sum span{font-weight:600}
+#v-find .addown{margin-top:20px}
+#results h2:focus{outline:none}
+/* Crisis help: each line is one block with its own buttons */
+.line{padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .tel{border-bottom:0;padding:0}
+.line .phones{margin-top:8px}
+#v-crisis .lead{color:var(--ink);font-size:1.05rem;font-weight:600}
+.crisis-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.crisis-quick .btn{font-size:1.1rem}
+.btn.solid-danger{background:#a8322d;border-color:#a8322d;color:#fff}
+.papers-line{margin-top:6px}
+/* Desktop: filters beside the results */
+@media (min-width:1024px){
+  body[data-view="find"] .wrap{max-width:1120px}
+  #v-find .find-grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+}
+.step-card{margin-top:22px}
+main [id],main [tabindex]{scroll-margin-top:130px}
+.calmore{border-top:0;margin-top:4px;padding-top:0}
+.calmore summary{font-weight:400;font-size:.85rem;color:var(--muted);min-height:36px}
+#v-find input.findq{margin-top:10px}

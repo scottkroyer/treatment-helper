@@ -6,7 +6,7 @@ import * as S from './store/state.js';
 import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
-import { plan, summary, stepDone, appointmentsFor, upcomingAppointments, nextAppointment, missedAppointments } from './today.js';
+import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 
 // Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
@@ -19,6 +19,8 @@ function quickExit() {
 
 let renderedDay = '';
 const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
+const TOAST_MS = 4000; // long enough to read under stress
+const UNDO_MS = 10000;
 const PROTO_KEY = 'mn-wtt-v1';
 
 // Used only if the dataset cannot be loaded at all, so the crisis screen is never empty.
@@ -41,6 +43,10 @@ const app = {
   limit: 25, // program cards shown before "Show more"; large states have 1,000+ programs
   outcomeOpen: '',
   proposal: null, // {id, kind, due, repeat}
+  detailsOpen: '', // the one program on My list whose "Details and notes" is open
+  filtersOpen: false, // Find: show the full filters even after a place is picked
+  pendingCall: null, // {id, at} after tapping a program's phone number
+  callAsk: null, // program id: ask "How did the call go?" on Today and My list
   storageOK: true,
 };
 
@@ -78,7 +84,7 @@ function toast(msg, undo) {
   el.classList.add('on');
   app.undo = undo || null;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? 5000 : 1400);
+  toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? UNDO_MS : TOAST_MS);
 }
 function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; save(); render(); }; }
 
@@ -105,6 +111,9 @@ async function loadData(c) {
   app.dataStale = r.stale;
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
   if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) save();
+  // Keep each saved program's name, phones and address with the list, so they still show after
+  // switching country in Find.
+  if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) save();
   renderDataWarn();
   render();
 }
@@ -128,7 +137,11 @@ function program(id) {
     return { id, name: c.name, locality: c.locality, contacts, custom: true, status: 'active' };
   }
   const rid = resolveId(app.index, id);
-  return rid ? app.index.byId.get(rid) : null;
+  const p = rid ? app.index.byId.get(rid) : null;
+  if (p) return p;
+  // Not in the loaded country's data: use the copy saved with the list.
+  if (mp && mp.snap) return { id, ...mp.snap, status: 'active', fromSnap: true };
+  return null;
 }
 /** Street address from the dataset, like "1400 East Wasilla Shops Circle, Wasilla, AK 99654", or ''. */
 function programAddress(id) {
@@ -161,13 +174,14 @@ function programName(id) { const p = program(id); return p ? p.name : t('mine.sa
 function regionName(code) { const r = app.index.regions.get(code); return r ? pick(r.name) : code ? code.slice(3) : ''; }
 
 /* ---------- shared bits ---------- */
-function contactsHtml(contacts, { compact } = {}) {
+function contactsHtml(contacts, { compact, pid } = {}) {
+  const pidAttr = pid ? ' data-pid="' + esc(pid) + '"' : '';
   if (!contacts || !contacts.length) return '';
   let h = '<div class="phones">';
   contacts.forEach((c) => {
     const label = c.label ? pick(c.label) : c.role ? t('contact.' + c.role) : t('contact.' + c.kind);
     if (c.kind === 'call' || c.kind === 'tty') {
-      h += '<a href="tel:' + esc(telHref(c.value)) + '"><small>' + esc(c.kind === 'tty' ? t('contact.tty') : label) + '</small><span>' + esc(phoneDisplay(c.value)) + '</span></a>';
+      h += '<a href="tel:' + esc(telHref(c.value)) + '"' + pidAttr + '><small>' + esc(c.kind === 'tty' ? t('contact.tty') : label) + '</small><span>' + esc(phoneDisplay(c.value)) + '</span></a>';
     } else if (c.kind === 'text') {
       const num = telHref(c.value);
       const href = 'sms:' + num + (c.keyword ? '?&body=' + encodeURIComponent(c.keyword) : '');
@@ -266,10 +280,10 @@ function renderSum() {
   const s = summary(app.state, today());
   if (lastDueAnnounced !== null && s.due !== lastDueAnnounced) $('sumlive').textContent = s.due + ' ' + t('sum.due');
   lastDueAnnounced = s.due;
-  // Counts that open the matching programs on My list; a zero count is plain text.
+  // Counts that open the matching programs on My list; a zero count is not shown.
   const pill = (n, key, filter) => n
     ? '<a class="sum-pill" href="#mylist" data-filter="' + filter + '"><b>' + n + '</b>' + esc(t(key)) + '</a>'
-    : '<div><b>0</b>' + esc(t(key)) + '</div>';
+    : '';
   const html = pill(s.waitlisted, 'sum.waitlisted', 'wait') + pill(s.intake, 'sum.intake', 'intake') + nextApptSum();
   // "Due" and "on my list" are red badges on the Today and My list buttons instead of pills.
   setBadge('badge-today', s.due, 'sum.due');
@@ -289,10 +303,10 @@ function taskCard(tk, day, primary) {
     (tk.repeat ? ' · ' + esc(t('mine.repeatWeekly', { n: tk.repeat.everyDays })) : '') + '</div>' +
     (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' + (tk.myProgramId && tk.place === programAddress(tk.myProgramId) ? addressFlagHtml(tk.myProgramId, true) : '') : '') +
     (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
-    (tk.kind === 'appt' && tk.apptKind === 'intake' ? '<p class="note small"><a href="#steps">' + esc(t('appt.bringLink')) + '</a></p>' : '') +
+    (tk.kind === 'appt' && tk.apptKind === 'intake' && !tk.done ? papersLine() : '') +
     '</div></div>';
   h += '<div class="row">';
-  if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
+  if (ph) h += '<a class="btn' + (primary ? ' big' : '') + '" href="tel:' + esc(telHref(ph.value)) + '"' + (tk.myProgramId ? ' data-pid="' + esc(tk.myProgramId) + '"' : '') + '>' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>';
   if (!(tk.kind === 'appt' && tk.due > day)) h += '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t(tk.kind === 'appt' ? 'appt.went' : 'today.done')) + '</button>';
   if (tk.due <= day && tk.kind !== 'appt') h += '<button class="btn ghost" data-act="snooze" data-id="' + esc(tk.id) + '">' + esc(t('today.notToday')) + '</button>';
   if (!(tk.kind === 'appt' && tk.due < day)) h += '<button class="btn ghost" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('today.calendar')) + '</button>';
@@ -301,20 +315,46 @@ function taskCard(tk, day, primary) {
   return h;
 }
 
+/** "Papers for intake: 2 of 6 ready", linking to the paperwork list. */
+function papersLine() {
+  const ps = app.state.papers || [];
+  const ready = ps.filter((p) => p.have === 'yes').length;
+  return '<p class="note small papers-line"><a href="#steps">' + esc(t('paper.progress', { n: ready, total: ps.length })) + '</a></p>';
+}
+
+/** After a program's number was tapped and the person came back: ask how the call went. */
+function callAskHtml() {
+  const id = app.callAsk;
+  if (!id || !program(id)) return '';
+  return '<div class="card callask" id="callask" tabindex="-1"><h2>' + esc(t('call.askTitle', { name: programName(id) })) + '</h2>' +
+    '<div class="outcomes">' + Object.keys(OUTCOMES).map((o) => '<button class="btn ghost" data-act="outcome" data-o="' + o + '" data-id="' + esc(id) + '">' + esc(t('outcome.' + o)) + '</button>').join('') +
+    '</div><div class="row"><button class="linkbtn" data-act="callasknot">' + esc(t('call.askNotNow')) + '</button></div></div>';
+}
+
 function renderToday() {
   const day = today();
   const pl = plan(app.state, day);
-  let h = '';
+  let h = callAskHtml();
   const n = pl.next;
   if (!n) h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.nothing')) + '</p></div>';
   else if (n.type === 'task') h += taskCard(n.task, day, true);
   else if (n.type === 'start') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.start')) + '</p><div class="row"><a class="btn big" href="#find">' + esc(t('today.startBtn')) + '</a></div></div>';
-  } else if (n.type === 'step') {
-    h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
-      '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>';
   }
+  // Nothing due today: what is coming up comes first, then the next step for the stage the person is in.
+  const coming = comingUp(app.state, day);
+  const shown = coming.slice(0, 3), rest = coming.slice(3);
+  const comingHtml = coming.length
+    ? '<h2 class="grp">' + esc(t('today.comingUp')) + '</h2><div class="list">' + shown.map((tk) => taskCard(tk, day)).join('') + '</div>' +
+      (rest.length ? '<details><summary>' + esc(t('today.moreComing')) + ' <span class="muted">(' + rest.length + ')</span></summary><div class="list">' + rest.map((tk) => taskCard(tk, day)).join('') + '</div></details>' : '')
+    : '';
+  const stepHtml = n && n.type === 'step'
+    ? '<div class="card' + (coming.length ? ' step-card' : ' next') + '"><h2>' + esc(t(coming.length ? 'today.alsoStep' : 'today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
+      '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
+      '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>'
+    : '';
+  if (n && n.type === 'step' && coming.length) h += comingHtml + stepHtml;
+  else h += stepHtml;
   if (pl.also.length) {
     h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
@@ -322,52 +362,57 @@ function renderToday() {
   if (missed.length) {
     h += '<h2 class="grp">' + esc(t('appt.missedTitle')) + '</h2><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
   }
-  const appts = upcomingAppointments(app.state, day);
-  if (appts.length) {
-    h += '<h2 class="grp">' + esc(t('appt.upcoming')) + '</h2><div class="list">' + appts.map((tk) => taskCard(tk, day)).join('') + '</div>';
-  }
-  const later = pl.upcoming.filter((tk) => tk.kind !== 'appt');
-  if (later.length) {
-    h += '<details><summary>' + esc(t('today.upcoming')) + ' <span class="muted">(' + later.length + ')</span></summary><div class="list">' +
-      later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
-  }
+  if (!(n && n.type === 'step' && coming.length)) h += comingHtml;
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
   // Chrome etc. on iPhone can't add to Apple Calendar, so there is no bulk file option there.
   if (anyOpen && !isIosOtherBrowser()) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
-  h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
+  // Shown until the person first opens a calendar choice; it is also in Settings.
+  if (anyOpen && !app.state.profile.calTipSeen) h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
   $('v-today').innerHTML = h;
 }
 
 /* ---------- Find ---------- */
 function renderFind() {
   const pr = app.state.profile;
-  let h = '<div class="card filtercard"><fieldset><legend>' + esc(t('where.title')) + '</legend><div class="choices">' +
+  // Once a place is picked the filters fold into one line, so the results are on screen.
+  // On wide screens the filters sit beside the results, so they stay open.
+  const wide = window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+  const folded = !!(pr.country && pr.region) && !app.filtersOpen && !wide;
+  let f = '<div class="card filtercard"><fieldset><legend>' + esc(t('where.title')) + '</legend><div class="choices">' +
     radio('country', 'US', pr.country, t('country.US')) + radio('country', 'CA', pr.country, t('country.CA')) + '</div></fieldset>';
   if (pr.country) {
     const regs = app.index.bundle ? [...app.index.regions.values()] : [];
     regs.sort((a, b) => pick(a.name).localeCompare(pick(b.name), getLang()));
     // Until a state or province is picked, nothing is listed, so the select is highlighted and says so.
     const need = !pr.region;
-    h += '<label class="f' + (need ? ' needpick' : '') + '" for="region">' + esc(t('where.region.' + pr.country)) +
+    f += '<label class="f' + (need ? ' needpick' : '') + '" for="region">' + esc(t('where.region.' + pr.country)) +
       '<select id="region"' + (need ? ' aria-describedby="region-hint"' : '') + '><option value="">' + esc(t('where.choose')) + '</option>' +
       regs.map((r) => '<option value="' + esc(r.code) + '"' + (r.code === pr.region ? ' selected' : '') + '>' + esc(pick(r.name)) + '</option>').join('') + '</select></label>';
-    h += '<p class="hint pickhint" id="region-hint"' + (need ? '' : ' hidden') + '>' + esc(t('find.pickRegionHint.' + pr.country)) + '</p>';
+    f += '<p class="hint pickhint" id="region-hint"' + (need ? '' : ' hidden') + '>' + esc(t('find.pickRegionHint.' + pr.country)) + '</p>';
   }
-  h += '</div>';
-  h += '<div class="card filtercard"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
-    ['both', 'sud', 'mh', 'any'].map((v) => radio('need', v, pr.need, t('need.' + v))).join('') + '</div>' +
-    (pr.need === 'both' ? '<p class="hint">' + esc(t('need.bothHint')) + '</p>' : '') + '</fieldset>';
-  h += '<fieldset><legend>' + esc(t('aud.title')) + '</legend><div class="choices">' +
+  f += '</div>';
+  f += '<div class="card filtercard"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
+    ['any', 'both', 'sud', 'mh'].map((v) => radio('need', v, pr.need, t('need.' + v))).join('') + '</div>' +
+    '<p class="hint">' + esc(t(pr.need === 'both' ? 'need.bothHint' : 'need.anyHint')) + '</p></fieldset>';
+  f += '<fieldset><legend>' + esc(t('aud.title')) + '</legend><div class="choices">' +
     ['any', 'women', 'men', 'lgbtq'].map((v) => radio('audience', v, pr.audience, t('aud.' + v))).join('') +
     '<label><input type="checkbox" id="youth"' + (pr.youth ? ' checked' : '') + '> ' + esc(t('aud.youth')) + '</label></div>' +
-    '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset>';
-  h += '<input type="search" id="q" placeholder="' + esc(t('find.search')) + '" aria-label="' + esc(t('find.search')) + '" value="' + esc(app.q) + '"></div>';
-  h += '<div id="results"></div>';
+    '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset></div>';
+  let h = '<div class="find-grid"><div class="find-side">';
+  if (folded) {
+    const parts = [regionName(pr.region), t('need.short.' + pr.need), t('aud.' + pr.audience)].concat(pr.youth ? [t('aud.youth')] : []);
+    h += '<div class="filters-sum"><span>' + esc(parts.join(' · ')) + '</span><button class="btn ghost small-btn" data-act="filtersopen" aria-expanded="false">' + esc(t('find.change')) + '</button></div>';
+  } else {
+    h += f;
+    if (pr.country && pr.region && !wide) h += '<div class="row"><button class="btn small-btn" data-act="filtersdone">' + esc(t('find.doneFilters')) + '</button></div>';
+  }
+  h += '<input type="search" id="q" placeholder="' + esc(t('find.search')) + '" aria-label="' + esc(t('find.search')) + '" value="' + esc(app.q) + '" class="findq">';
+  h += '</div><div class="find-main"><div id="results"></div>';
   h += moreCard();
-  h += '<h2 class="grp">' + esc(t('find.customTitle')) + '</h2><div class="card"><p class="note">' + esc(t('find.customHint')) + '</p><div class="two">' +
+  h += '<details class="addown"><summary>' + esc(t('find.customTitle')) + '</summary><div class="card"><p class="note">' + esc(t('find.customHint')) + '</p><div class="two">' +
     ['name', 'city', 'main', 'intake'].map((k) => '<label class="f" for="c-' + k + '">' + esc(t('find.custom' + k[0].toUpperCase() + k.slice(1))) +
       '<input type="' + (k === 'main' || k === 'intake' ? 'tel' : 'text') + '" id="c-' + k + '" autocomplete="off"></label>').join('') +
-    '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div>';
+    '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div></details></div></div>';
   $('v-find').innerHTML = h;
   renderResults();
 }
@@ -375,8 +420,12 @@ function renderFind() {
 /** Re-render Find without losing what was typed in the "add a program of your own" form. */
 function rerenderFind() {
   const keep = ['c-name', 'c-city', 'c-main', 'c-intake'].map((k) => [k, $(k) ? $(k).value : '']);
+  const own = document.querySelector('#v-find details.addown');
+  const ownOpen = !!(own && own.open);
   renderFind();
   keep.forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  const own2 = document.querySelector('#v-find details.addown');
+  if (own2 && (ownOpen || keep.some(([, v]) => v))) own2.open = true;
 }
 
 /** Once a state or province is picked, drop the highlight and hint in place (no full re-render). */
@@ -409,7 +458,7 @@ function renderResults() {
     return;
   }
   const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
-  let h = '<h2 class="grp">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
+  let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.
@@ -430,7 +479,7 @@ function renderResults() {
     h += careTags(p);
     if (p.flag) h += '<span class="flag">' + esc(pick(p.flag)) + '</span>';
     if (p.note) h += '<p class="note">' + esc(pick(p.note)) + '</p>';
-    h += contactsHtml(p.contacts);
+    h += contactsHtml(p.contacts, { pid: p.id });
     const site = safeUrl(p.website);
     h += '<div class="row">' + (on ? '<a class="btn ghost" href="#mylist">' + esc(t('find.onList')) + '</a>' : '<button class="btn" data-act="add" data-id="' + esc(p.id) + '">' + esc(t('find.add')) + '</button>') +
       (site ? '<a class="btn ghost" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">' + esc(t('find.website')) + '</a>' : '') + '</div>';
@@ -447,7 +496,7 @@ function renderResults() {
 /* ---------- My list ---------- */
 function renderMine() {
   let ids = Object.keys(app.state.myPrograms);
-  let h = '<p class="lead">' + esc(t('mine.lead')) + '</p>';
+  let h = callAskHtml() + '<p class="lead">' + esc(t('mine.lead')) + '</p>';
   const filter = app.mineFilter;
   if (filter && ids.length) {
     ids = ids.filter((id) => app.state.myPrograms[id].status === filter);
@@ -463,17 +512,19 @@ function renderMine() {
     const mp = app.state.myPrograms[id];
     const p = program(id);
     const e = (s) => esc(s || '');
+    // Summary first: name, status, phones, appointments, the next step and "I called".
+    // Everything else is under "Details and notes", open for one program at a time.
     h += '<article class="card" id="mp-' + esc(cssId(id)) + '"><div class="head"><div><h3>' + esc(p ? p.name : t('mine.savedProgram')) + '</h3><div class="meta">' + esc(p && p.locality || '') +
       (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
     if (p && p.address) h += '<div class="meta addr">' + esc(programAddress(id)) + '</div>' + addressFlagHtml(id);
-    if (p) h += contactsHtml(p.contacts, { compact: true });
+    if (p) h += contactsHtml(p.contacts, { compact: true, pid: id });
     // After "I didn't go": a kind word and an easy way to set a new time
     const resched = app.reschedule && app.reschedule.id === id ? app.reschedule : null;
     if (resched) {
       const ph = firstPhone(p);
       h += '<div class="card appt-card just" id="resched-' + esc(cssId(id)) + '" tabindex="-1"><p class="saved-note"><b>' + esc(t('appt.missedOk')) + '</b> ' + esc(t('appt.missedHelp')) + '</p>' +
-        '<div class="row">' + (ph ? '<a class="btn" href="tel:' + esc(telHref(ph.value)) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>' : '') +
+        '<div class="row">' + (ph ? '<a class="btn" href="tel:' + esc(telHref(ph.value)) + '" data-pid="' + esc(id) + '">' + esc(t('contact.call')) + ' ' + esc(phoneDisplay(ph.value)) + '</a>' : '') +
         '<button class="btn ghost" data-act="reschednot" data-id="' + esc(id) + '">' + esc(t('appt.notNow')) + '</button></div></div>';
     }
     // Appointments, shown first because they are fixed times the person must not miss
@@ -486,6 +537,7 @@ function renderMine() {
           (just ? '<p class="saved-note"><b>' + esc(t('appt.savedTitle')) + '</b> ' + esc(t(tk.due === day ? 'appt.savedWhereToday' : 'appt.savedWhere')) + '</p>' : '') +
           '<b>' + esc(t('appt.kind.' + (tk.apptKind || 'other'))) + '</b><div class="meta">' + apptDateLabel(tk.due, day) + (tk.time ? ' · ' + esc(timeLabel(tk.time)) : '') + '</div>' +
           (tk.place ? '<div class="meta">' + esc(tk.place) + '</div>' + (tk.place === programAddress(id) ? addressFlagHtml(id, true) : '') : '') + (tk.note ? '<p class="note">' + esc(tk.note) + '</p>' : '') +
+          (tk.apptKind === 'intake' ? papersLine() : '') +
           '<div class="row">' + (tk.due <= day ? '<button class="btn" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('appt.went')) + '</button>' : '') +
           (tk.due >= day ? '<button class="btn' + (just ? '' : ' ghost') + '" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('today.calendar')) + '</button>' : '') +
           (just ? '<a class="btn ghost" href="#today">' + esc(t('appt.seeToday')) + '</a>' : '') +
@@ -494,6 +546,12 @@ function renderMine() {
       });
       h += '</div>';
     }
+    // The next step for this program, with its due date
+    const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && tk.kind !== 'appt').sort((a, b) => (a.due < b.due ? -1 : 1));
+    if (tasks.length) {
+      const tk = tasks[0];
+      h += '<div class="mp-next"><div><b>' + esc(t('mine.nextStep')) + '</b> ' + esc(taskTitle(tk)) + '</div><div class="meta">' + dueLabel(tk.due, day) + '</div></div>';
+    }
     // Call logging
     h += '<div class="row"><button class="btn" data-act="logcall" data-id="' + esc(id) + '" aria-expanded="' + (app.outcomeOpen === id) + '">' + esc(t('mine.logCall')) + '</button></div>';
     if (app.outcomeOpen === id) {
@@ -501,22 +559,11 @@ function renderMine() {
         Object.keys(OUTCOMES).map((o) => '<button class="btn ghost" data-act="outcome" data-o="' + o + '" data-id="' + esc(id) + '">' + esc(t('outcome.' + o)) + '</button>').join('') + '</div></fieldset>';
     }
     if (app.proposal && app.proposal.id === id) {
-      h += '<div class="card"><label class="f" for="pf-date">' + esc(t('mine.followUp')) + '<input type="date" id="pf-date" value="' + esc(app.proposal.due) + '" min="' + day + '"></label>' +
+      h += '<div class="card" id="prop-' + esc(cssId(id)) + '"><label class="f" for="pf-date">' + esc(t('mine.followUp')) + '<input type="date" id="pf-date" value="' + esc(app.proposal.due) + '" min="' + day + '"></label>' +
         (app.proposal.repeat ? '<p class="hint">' + esc(t('mine.repeatWeekly', { n: app.proposal.repeat.everyDays })) + '</p>' : '') +
         '<div class="row"><button class="btn" data-act="propok">' + esc(t('mine.followUpAdd')) + '</button><button class="btn ghost" data-act="propskip">' + esc(t('mine.followUpSkip')) + '</button></div></div>';
     }
-    // Tasks
-    const tasks = app.state.tasks.filter((tk) => tk.myProgramId === id && !tk.done && tk.kind !== 'appt').sort((a, b) => (a.due < b.due ? -1 : 1));
-    h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
-    if (tasks.length) {
-      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
-        '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('today.done')) + '</button>' +
-        '<button class="btn ghost" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false" aria-label="' + esc(t('today.calendar')) + '">📅</button>' +
-        '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
-    }
-    h += '<div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
-      '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
-      '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div>';
+    // Appointment form: in the summary, because booking intake is the step that matters most
     h += '<details' + (resched || (mp.status === 'intake' && !appts.some((tk) => tk.due >= day)) ? ' open' : '') + '><summary>' + esc(t(resched ? 'appt.newTime' : 'appt.add')) + '</summary><div class="two">' +
       '<label class="f">' + esc(t('appt.kind')) + '<select data-appt="kind" data-id="' + esc(id) + '">' +
       ['intake', 'assessment', 'other'].map((k) => '<option value="' + k + '"' + (resched && resched.kind === k ? ' selected' : '') + '>' + esc(t('appt.kind.' + k)) + '</option>').join('') + '</select></label>' +
@@ -525,29 +572,42 @@ function renderMine() {
       '<label class="f">' + esc(t('appt.place')) + '<input type="text" data-appt="place" data-id="' + esc(id) + '" value="' + esc(programAddress(id)) + '" autocomplete="off"></label></div>' +
       '<label class="f">' + esc(t('appt.note')) + '<input type="text" data-appt="note" data-id="' + esc(id) + '" autocomplete="off" placeholder="' + esc(t('appt.notePh')) + '"></label>' +
       '<div class="row"><button class="btn" data-act="addappt" data-id="' + esc(id) + '">' + esc(t('appt.save')) + '</button><span class="due" data-appt-msg="' + esc(id) + '" role="status"></span></div></details>';
+    // Details and notes
+    const done = ASK.filter((a) => mp.questions && mp.questions[a]).length;
+    const moreOpen = app.detailsOpen === id;
+    h += '<details class="mp-more" data-mp="' + esc(id) + '"' + (moreOpen ? ' open' : '') + '><summary>' + esc(t('mine.details')) +
+      ' <span class="muted">' + esc(t('mine.answered', { n: done, total: ASK.length })) + '</span></summary>';
+    // Next steps
+    h += '<h3 class="grp">' + esc(t('mine.tasks')) + '</h3>';
+    if (tasks.length) {
+      h += '<ul class="tasks">' + tasks.map((tk) => '<li><div>' + esc(taskTitle(tk)) + '<div class="meta">' + dueLabel(tk.due, day) + '</div></div><div class="row">' +
+        '<button class="btn ghost" data-act="taskdone" data-id="' + esc(tk.id) + '">' + esc(t('today.done')) + '</button>' +
+        '<button class="btn ghost" data-act="calpick" data-id="' + esc(tk.id) + '" aria-expanded="false">' + esc(t('mine.calendarShort')) + '</button>' +
+        '<button class="linkbtn" data-act="taskdel" data-id="' + esc(tk.id) + '">' + esc(t('common.delete')) + '</button></div></li>').join('') + '</ul>';
+    } else h += '<p class="note muted">' + esc(t('mine.noTasks')) + '</p>';
+    h += '<details><summary>' + esc(t('mine.addTask')) + '</summary><div class="two"><label class="f">' + esc(t('mine.taskTitle')) + '<input type="text" data-newtask-title="' + esc(id) + '" autocomplete="off"></label>' +
+      '<label class="f">' + esc(t('mine.taskDue')) + '<input type="date" data-newtask-due="' + esc(id) + '" value="' + addDays(day, 1) + '"></label></div>' +
+      '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div></details>';
+    // Questions
+    // An unconfirmed address puts its question first (a stable order, ticked or not).
+    const core = ASK.filter((a) => a !== 'address');
+    const asks = addressUnconfirmed(id) ? ['address'].concat(core) : ASK;
+    h += '<h3 class="grp">' + esc(t('mine.questions')) + '</h3><ul class="checks">' +
+      asks.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul>';
     // Fields
     h += '<div class="two">';
-    h += '<label class="f">' + esc(t('mine.status')) + '<select data-f="status" data-id="' + esc(id) + '">' +
+    h += '<label class="f">' + esc(t('mine.changeStatus')) + '<select data-f="status" data-id="' + esc(id) + '">' +
       STATUSES.map((s) => '<option value="' + s[0] + '"' + (s[0] === (mp.status || 'new') ? ' selected' : '') + '>' + esc(t('status.' + s[0])) + '</option>').join('') + '</select></label>';
     h += '<label class="f">' + esc(t('mine.contact')) + '<input type="text" data-f="contact" data-id="' + esc(id) + '" value="' + e(mp.contact) + '" autocomplete="off"></label>';
     h += '<label class="f">' + esc(t('mine.wait')) + '<input type="text" data-f="quotedWait" data-id="' + esc(id) + '" value="' + e(mp.quotedWait) + '" autocomplete="off"></label>';
     h += '<label class="f">' + esc(t('mine.checkin')) + '<input type="text" data-f="checkInRule" data-id="' + esc(id) + '" value="' + e(mp.checkInRule) + '" placeholder="' + esc(t('mine.checkinPh')) + '" autocomplete="off"></label>';
     h += '</div>';
     h += '<label class="f">' + esc(t('mine.notes')) + '<textarea data-f="notes" data-id="' + esc(id) + '">' + e(mp.notes) + '</textarea></label>';
-    // Questions
-    const done = ASK.filter((a) => mp.questions && mp.questions[a]).length;
-    // An unconfirmed address puts its question first (a stable order, ticked or not). Older saved programs
-    // that answered the first seven questions should not pop open just because "address" was added.
-    const core = ASK.filter((a) => a !== 'address');
-    const coreDone = core.filter((a) => mp.questions && mp.questions[a]).length;
-    const asks = addressUnconfirmed(id) ? ['address'].concat(core) : ASK;
-    h += '<details' + ((coreDone > 0 && coreDone < core.length) || addressNeedsConfirm(id) ? ' open' : '') + '><summary>' + esc(t('mine.questions')) + ' <span class="muted">' + esc(t('mine.answered', { n: done, total: ASK.length })) + '</span></summary><ul class="checks">' +
-      asks.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul></details>';
     // Calls
     const calls = app.state.calls.filter((c) => c.myProgramId === id).sort((a, b) => (a.at < b.at ? 1 : -1));
-    h += '<details><summary>' + esc(t('mine.calls')) + ' <span class="muted">(' + calls.length + ')</span></summary>' +
-      (calls.length ? '<ul class="tasks">' + calls.map((c) => '<li><span>' + esc(niceDate(c.at, getLang())) + '</span><span>' + esc(c.outcome ? t('outcome.' + c.outcome) : '') + '</span></li>').join('') + '</ul>' : '<p class="note muted">' + esc(t('mine.noCalls')) + '</p>') + '</details>';
-    h += '<div class="row"><button class="btn danger" data-act="remove" data-id="' + esc(id) + '">' + esc(t('mine.remove')) + '</button></div></article>';
+    h += '<h3 class="grp">' + esc(t('mine.calls')) + ' <span class="muted">(' + calls.length + ')</span></h3>' +
+      (calls.length ? '<ul class="tasks">' + calls.map((c) => '<li><span>' + esc(niceDate(c.at, getLang())) + '</span><span>' + esc(c.outcome ? t('outcome.' + c.outcome) : '') + '</span></li>').join('') + '</ul>' : '<p class="note muted">' + esc(t('mine.noCalls')) + '</p>');
+    h += '<div class="row"><button class="btn danger" data-act="remove" data-id="' + esc(id) + '">' + esc(t('mine.remove')) + '</button></div></details></article>';
   });
   $('v-mylist').innerHTML = h + '</div>';
   app.justSavedAppt = null; // the confirmation shows once, right after saving
@@ -562,8 +622,9 @@ function renderSteps() {
     st.steps.forEach((s) => {
       const v = app.state.steps[s];
       const checked = stepDone(app.state, s) && v !== 'skipped';
+      // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
       h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-        '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button></li>';
+        (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
     });
     h += '</ul></div>';
     if (st.id === 'ready') h += papersHtml();
@@ -590,19 +651,24 @@ function lineHtml(l) {
   const desc = pick(l.description);
   let hours = l.is24x7 ? t('crisis.allDay') : pick(l.hours);
   if (hours && desc && desc.includes(hours)) hours = '';
-  return '<div class="tel"><div><b>' + esc(pick(l.name)) + '</b>' + (desc ? '<div class="meta">' + esc(desc) + '</div>' : '') +
-    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + '</div></div>' + contactsHtml(l.contacts);
+  // One block per line, so its buttons sit with its name (the divider comes after the buttons).
+  return '<div class="line"><div class="tel"><div><b>' + esc(pick(l.name)) + '</b>' + (desc ? '<div class="meta">' + esc(desc) + '</div>' : '') +
+    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + '</div></div>' + contactsHtml(l.contacts) + '</div>';
 }
 function renderCrisis() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
+  // The two numbers that work everywhere in the US and Canada, as big buttons first.
+  h += '<div class="crisis-quick"><a class="btn big solid-danger" href="tel:911">' + esc(t('crisis.call911')) + '</a>' +
+    '<a class="btn big" href="tel:988">' + esc(t('crisis.call988')) + '</a><a class="btn big ghost" href="sms:988">' + esc(t('crisis.text988')) + '</a></div>';
   const lines = app.index.bundle ? app.index.bundle.crisisLines : FALLBACK_LINES;
   const g = groupCrisisLines(lines, pr.region, pr.audience, pr.youth);
   const block = (title, arr) => (arr.length ? '<h2 class="grp">' + esc(title) + '</h2><div class="card">' + arr.map(lineHtml).join('') + '</div>' : '');
-  h += block(t('crisis.national'), g.national);
+  // Local lines first: they are the ones a person can't look up as easily.
+  if (pr.region) h += block(t('crisis.local') + ': ' + regionName(pr.region), g.local);
   h += block(t('crisis.forYou'), g.forYou);
+  h += block(t('crisis.national'), g.national);
   if (pr.region) {
-    h += block(t('crisis.local') + ': ' + regionName(pr.region), g.local);
     const r = app.index.regions.get(pr.region);
     const u = r && safeUrl(r.directoryUrl);
     if (u) h += '<div class="card"><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t('crisis.directory')) + '</a></div>';
@@ -614,6 +680,7 @@ function renderCrisis() {
 function renderSettings() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
+  h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><p class="note">' + esc(t('exit.hint')) + '</p><p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
   try { proto = localStorage.getItem(PROTO_KEY); } catch { /* ignore */ }
@@ -632,8 +699,16 @@ function applyStatic() {
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const l = t(el.getAttribute('data-i18n-aria')); el.setAttribute('aria-label', l); });
+  applyIntro();
   $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
   renderDataWarn();
+}
+
+/** The full intro and privacy note show until the person taps "Got it"; then a one-line link to Settings. */
+function applyIntro() {
+  const seen = !!app.state.profile.introSeen;
+  $('intro').hidden = seen;
+  $('privline').hidden = !seen;
 }
 
 function render() {
@@ -641,7 +716,8 @@ function render() {
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-  document.querySelectorAll('nav a').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  applyIntro();
+  document.querySelectorAll('nav a, #crisisbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   renderSum();
   // The section bar scrolls sideways on phones: keep the current section in view.
@@ -700,17 +776,19 @@ function toggleCalPick(b, id) {
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', t('today.calendar'));
   const gLink = '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a>';
-  const gNote = esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull'));
+  // One short line at the moment of choosing; the full privacy note is one tap away.
+  const gNote = '<details class="calmore"><summary>' + esc(t('cal.googleShort')) + '</summary><p class="hint">' + esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull')) + '</p></details>';
+  if (!app.state.profile.calTipSeen) { app.state.profile.calTipSeen = true; save(); }
   // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
   // Apple Calendar is offered only on Apple devices; elsewhere the same on-device file is a smaller "Other calendar" option.
   box.innerHTML = isIosOtherBrowser()
     // Chrome etc. on iPhone can't add to Apple Calendar: say so plainly instead of a download that goes nowhere.
-    ? '<div class="row">' + gLink + '</div><p class="hint"><b>' + esc(t('cal.iosOtherTitle')) + '</b> ' + esc(t('cal.iosOther')) + '</p><p class="hint">' + gNote + '</p>'
+    ? '<div class="row">' + gLink + '</div><p class="hint"><b>' + esc(t('cal.iosOtherTitle')) + '</b> ' + esc(t('cal.iosOther')) + '</p>' + gNote
     : isAppleDevice()
     ? '<div class="row"><button class="btn ghost" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.apple')) + '</button>' + gLink + '</div>' +
-      '<p class="hint">' + esc(t('cal.appleNote')) + ' ' + gNote + '</p>'
+      '<p class="hint">' + esc(t('cal.appleNote')) + '</p>' + gNote
     : '<div class="row">' + gLink + '<button class="linkbtn" data-act="ics" data-id="' + esc(id) + '">' + esc(t('cal.other')) + '</button></div>' +
-      '<p class="hint">' + gNote + ' ' + esc(t('cal.otherNote')) + '</p>';
+      '<p class="hint">' + esc(t('cal.otherNote')) + '</p>' + gNote;
   const row = b.closest('.row');
   if (b.closest('li')) host.appendChild(box); else row.after(box);
   b.setAttribute('aria-expanded', 'true');
@@ -735,7 +813,11 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
-  if (act === 'add') { S.addProgram(st, id); save(false); renderResults(); }
+  if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
+  if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
+  if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
+  if (act === 'callasknot') { app.callAsk = null; render(); return; }
+  if (act === 'add') { S.addProgram(st, id, null, program(id)); save(false); renderResults(); }
   else if (act === 'addcustom') {
     const name = $('c-name').value.trim();
     if (!name) { $('c-msg').textContent = t('find.customNeedName'); $('c-name').focus(); return; }
@@ -748,11 +830,18 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'outcome') {
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     app.mineFilter = null;
+    // Logging a call to a program from Find puts it on the list.
+    if (!st.myPrograms[id]) S.addProgram(st, id, null, program(id));
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
     app.outcomeOpen = '';
+    app.callAsk = null;
     app.proposal = sug ? { id, ...sug } : null;
-    save(false); renderMine();
-    const f = $('pf-date'); if (f) f.focus();
+    save(false);
+    // The follow-up date is chosen on My list, next to the program.
+    if (app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; render(); } else renderMine();
+    const card = $('prop-' + cssId(id)) || $('mp-' + cssId(id));
+    if (card) card.scrollIntoView({ block: 'center' });
+    const f = $('pf-date'); if (f) f.focus({ preventScroll: true });
   } else if (act === 'propok' && app.proposal) {
     const due = ($('pf-date') && $('pf-date').value) || app.proposal.due;
     S.addTask(st, { kind: app.proposal.kind, myProgramId: app.proposal.id, due, ...(app.proposal.repeat ? { repeat: app.proposal.repeat } : {}) });
@@ -817,8 +906,15 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') { st.steps[id] = st.steps[id] === 'skipped' ? '' : 'skipped'; if (!st.steps[id]) delete st.steps[id]; save(); renderSteps(); }
   else if (act === 'remove') {
-    if (b.getAttribute('data-armed')) { S.removeProgram(st, id); if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(); renderMine(); }
-    else { b.setAttribute('data-armed', '1'); b.textContent = t('mine.removeConfirm'); }
+    // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
+    const u = snapshot();
+    const name = st.myPrograms[id] ? programName(id) : '';
+    S.removeProgram(st, id);
+    if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
+    if (app.callAsk === id) app.callAsk = null;
+    if (app.detailsOpen === id) app.detailsOpen = '';
+    save(); renderMine();
+    toast(t('mine.removed', { name }), u);
   } else if (act === 'protoimport') {
     try {
       const n = S.importPrototype(st, JSON.parse(localStorage.getItem(PROTO_KEY)));
@@ -878,7 +974,16 @@ document.addEventListener('change', async (ev) => {
     if (r && !movedOn && pr.country === el.value) r.focus({ preventScroll: true });
     return;
   }
-  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); markRegionPick(); renderResults(); return; }
+  if (el.id === 'region') {
+    pr.region = el.value; app.limit = 25; save();
+    if (!pr.region) { markRegionPick(); renderResults(); return; }
+    // Fold the filters and bring the results into view.
+    app.filtersOpen = false; rerenderFind();
+    // The folded filters, search and first results now fit on the first screen.
+    const hh = $('results-h'); if (hh) hh.focus({ preventScroll: true });
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+    return;
+  }
   if (el.name === 'need') { pr.need = el.value; app.limit = 25; save(); rerenderFind(); return; }
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
@@ -892,7 +997,10 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.getAttribute('data-step')) {
     const s = el.getAttribute('data-step');
-    if (el.checked) app.state.steps[s] = 'done'; else delete app.state.steps[s];
+    // Unticking a step the app ticked from the person's data keeps it open.
+    if (el.checked) app.state.steps[s] = 'done';
+    else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
+    else delete app.state.steps[s];
     save(); return;
   }
   const id = el.getAttribute('data-id');
@@ -920,11 +1028,41 @@ document.addEventListener('change', async (ev) => {
   }
 });
 
+// "Details and notes" on My list: one program open at a time, remembered across re-renders.
+document.addEventListener('toggle', (ev) => {
+  const d = ev.target;
+  if (!d.matches || !d.matches('details.mp-more')) return;
+  const id = d.getAttribute('data-mp');
+  if (d.open) {
+    app.detailsOpen = id;
+    document.querySelectorAll('details.mp-more[open]').forEach((o) => { if (o !== d) o.open = false; });
+  } else if (app.detailsOpen === id) app.detailsOpen = '';
+}, true);
+
+// Tapping a saved or listed program's phone number: when the person comes back, ask how it went.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="tel:"][data-pid]');
+  if (a) app.pendingCall = { id: a.getAttribute('data-pid'), at: Date.now() };
+}, true);
+function maybeAskAboutCall() {
+  const pc = app.pendingCall;
+  if (!pc) return;
+  app.pendingCall = null;
+  if (Date.now() - pc.at < 3000 || Date.now() - pc.at > 3 * 3600 * 1000) return; // too quick to be a call, or long ago
+  if (!program(pc.id)) return;
+  app.callAsk = pc.id;
+  if (app.view !== 'today' && app.view !== 'mylist') { history.replaceState(null, '', '#mylist'); app.view = 'mylist'; }
+  render();
+  const c = $('callask');
+  if (c) { window.scrollTo(0, 0); c.focus({ preventScroll: true }); }
+}
+
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   updateBadge();
+  if (app.pendingCall) { maybeAskAboutCall(); return; }
   // Full re-render only on a new day, so half-filled forms survive a quick switch to the calendar.
   if (today() !== renderedDay) { renderedDay = today(); render(); } else renderSum();
 });

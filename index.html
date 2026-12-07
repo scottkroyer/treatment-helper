@@ -17,31 +17,35 @@
 <header class="wrap top">
   <div class="titlerow">
     <h1 data-i18n="app.title">Treatment Help</h1>
-    <a href="#today" class="home-btn" id="home" data-home data-i18n-aria="nav.home" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
-  </div>
-  <div class="row toprow">
-    <a class="btn danger small-btn" href="#crisis" data-i18n="app.crisisButton">Crisis help</a>
-    <button type="button" class="btn ghost small-btn exit-btn" id="exit" data-i18n="exit.button">Leave quickly</button>
     <label for="lang" class="sr" data-i18n="app.language">Language</label>
     <select id="lang" class="lang"></select>
   </div>
-  <p class="tagline" data-i18n="app.tagline"></p>
-  <p class="priv" data-i18n="app.privacy"></p>
-  <p class="hint exit-hint" data-i18n="exit.hint"></p>
-  <div class="sum" id="sum"></div>
-  <div id="sumlive" class="sr" role="status" aria-live="polite"></div>
+  <div id="intro" class="intro">
+    <p class="tagline" data-i18n="app.tagline"></p>
+    <p class="priv"><span data-i18n="app.privacy"></span> <span class="exit-hint" data-i18n="exit.hint"></span></p>
+    <div class="row"><button type="button" class="btn ghost" data-act="introok" data-i18n="app.introOk">Got it</button></div>
+  </div>
+  <a href="#settings" class="privline" id="privline" hidden data-i18n="app.privacyShort">Private: your notes stay on this device</a>
   <div id="warn" class="warn" role="status" hidden data-i18n="app.storageWarn"></div>
   <div id="datawarn" class="warn" role="status" hidden></div>
 </header>
 
-<nav aria-label="Sections"><div class="wrap" id="nav">
-  <a href="#today" data-v="today"><span data-i18n="nav.today">Today</span><span class="badge" id="badge-today" hidden></span></a>
-  <a href="#find" data-v="find" data-i18n="nav.find">Find programs</a>
-  <a href="#mylist" data-v="mylist"><span data-i18n="nav.mylist">My list</span><span class="badge" id="badge-mylist" hidden></span></a>
-  <a href="#steps" data-v="steps" data-i18n="nav.steps">Steps</a>
-  <a href="#crisis" data-v="crisis" data-i18n="nav.crisis">Crisis help</a>
-  <a href="#settings" data-v="settings" data-i18n="nav.settings">Settings</a>
-</div></nav>
+<div class="stickytop">
+  <div class="wrap safety">
+    <a class="btn danger small-btn" href="#crisis" id="crisisbtn" data-v="crisis" data-i18n="app.crisisButton">Crisis help</a>
+    <button type="button" class="btn ghost small-btn exit-btn" id="exit" data-i18n="exit.button">Leave quickly</button>
+    <a href="#today" class="home-btn" id="home" data-home data-i18n-aria="nav.home" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+  </div>
+  <nav aria-label="Sections"><div class="wrap" id="nav">
+    <a href="#today" data-v="today"><span data-i18n="nav.today">Today</span><span class="badge" id="badge-today" hidden></span></a>
+    <a href="#find" data-v="find" data-i18n="nav.find">Find programs</a>
+    <a href="#mylist" data-v="mylist"><span data-i18n="nav.mylist">My list</span><span class="badge" id="badge-mylist" hidden></span></a>
+    <a href="#steps" data-v="steps" data-i18n="nav.steps">Steps</a>
+    <a href="#settings" data-v="settings" data-i18n="nav.settings">Settings</a>
+  </div></nav>
+</div>
+<div class="wrap"><div class="sum" id="sum"></div></div>
+<div id="sumlive" class="sr" role="status" aria-live="polite"></div>
 
 <main class="wrap" id="app" tabindex="-1">
   <section id="v-today" hidden></section>
