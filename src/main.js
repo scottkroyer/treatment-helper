@@ -83,12 +83,23 @@ function toast(msg, undo) {
 function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; save(); render(); }; }
 
 /* ---------- data ---------- */
-async function ensureData() {
+/** Load the selected country's data. While a load is running, callers wait on that same load. */
+function ensureData() {
+  if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
-  if (!c || (app.dataCountry === c && app.index.bundle) || app.dataLoading) return;
+  if (!c || (app.dataCountry === c && app.index.bundle)) return Promise.resolve();
   app.dataLoading = true;
-  const r = await loadCountry(c);
-  app.dataLoading = false;
+  app.dataPromise = loadData(c);
+  return app.dataPromise;
+}
+
+async function loadData(c) {
+  let r;
+  try { r = await loadCountry(c); }
+  catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e) }; }
+  finally { app.dataLoading = false; }
+  // The person switched country while this one was loading: drop it and load the current one.
+  if (app.state.profile.country !== c) { await ensureData(); return; }
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
   app.dataStale = r.stale;
@@ -335,8 +346,12 @@ function renderFind() {
   if (pr.country) {
     const regs = app.index.bundle ? [...app.index.regions.values()] : [];
     regs.sort((a, b) => pick(a.name).localeCompare(pick(b.name), getLang()));
-    h += '<label class="f" for="region">' + esc(t('where.region')) + '<select id="region"><option value="">' + esc(t('where.choose')) + '</option>' +
+    // Until a state or province is picked, nothing is listed, so the select is highlighted and says so.
+    const need = !pr.region;
+    h += '<label class="f' + (need ? ' needpick' : '') + '" for="region">' + esc(t('where.region.' + pr.country)) +
+      '<select id="region"' + (need ? ' aria-describedby="region-hint"' : '') + '><option value="">' + esc(t('where.choose')) + '</option>' +
       regs.map((r) => '<option value="' + esc(r.code) + '"' + (r.code === pr.region ? ' selected' : '') + '>' + esc(pick(r.name)) + '</option>').join('') + '</select></label>';
+    h += '<p class="hint pickhint" id="region-hint"' + (need ? '' : ' hidden') + '>' + esc(t('find.pickRegionHint.' + pr.country)) + '</p>';
   }
   h += '</div>';
   h += '<div class="card filtercard"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
@@ -357,6 +372,23 @@ function renderFind() {
   renderResults();
 }
 
+/** Re-render Find without losing what was typed in the "add a program of your own" form. */
+function rerenderFind() {
+  const keep = ['c-name', 'c-city', 'c-main', 'c-intake'].map((k) => [k, $(k) ? $(k).value : '']);
+  renderFind();
+  keep.forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+}
+
+/** Once a state or province is picked, drop the highlight and hint in place (no full re-render). */
+function markRegionPick() {
+  const r = $('region'); if (!r) return;
+  const need = !app.state.profile.region;
+  r.closest('label').classList.toggle('needpick', need);
+  const hint = $('region-hint');
+  if (hint) hint.hidden = !need;
+  if (need) r.setAttribute('aria-describedby', 'region-hint'); else r.removeAttribute('aria-describedby');
+}
+
 function moreCard() {
   const pr = app.state.profile;
   if (!pr.country) return '';
@@ -369,11 +401,28 @@ function renderResults() {
   const el = $('results');
   if (!el) return;
   const pr = app.state.profile;
-  if (!pr.country || !pr.region) { el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion')) + '</div>'; return; }
+  if (!pr.country) { el.innerHTML = '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
   if (!app.index.bundle) { el.innerHTML = '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
+  if (!pr.region) {
+    el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion.' + pr.country)) +
+      '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
+    return;
+  }
   const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
   let h = '<h2 class="grp">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
-  if (!rows.length) { el.innerHTML = h + '<div class="empty">' + esc(t('find.none')) + '</div>'; return; }
+  if (!rows.length) {
+    // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
+    // "who it is for" also picks the crisis lines shown for the person, so it is left to them.
+    const any = (youth) => filterPrograms(app.index.bundle.programs, { region: pr.region, need: 'any', audience: 'any', youth, q: '' }).length > 0;
+    const inRegion = any(false) || any(true);
+    const loose = filterPrograms(app.index.bundle.programs, { region: pr.region, need: 'any', audience: pr.audience, youth: pr.youth, q: '' }).length;
+    h += '<div class="empty">';
+    if (!inRegion) h += esc(t('find.noneRegion', { region: regionName(pr.region) }));
+    else if (loose) h += esc(t('find.noneFiltered', { n: loose, region: regionName(pr.region) })) + '<div class="row"><button class="btn" data-act="clearfilters">' + esc(t('find.clearFilters', { n: loose })) + '</button></div>';
+    else h += esc(t(pr.audience === 'any' && !pr.youth ? 'find.noneYouthOnly' : 'find.noneAudience', { region: regionName(pr.region) }));
+    el.innerHTML = h + '</div>';
+    return;
+  }
   h += '<div class="list">';
   rows.slice(0, app.limit).forEach((p) => {
     const on = !!app.state.myPrograms[p.id];
@@ -593,7 +642,7 @@ function render() {
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
   document.querySelectorAll('nav a').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ today: renderToday, find: renderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   renderSum();
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
@@ -676,6 +725,16 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
+  if (act === 'pickregion') {
+    const r = $('region'); if (!r) return;
+    r.scrollIntoView({ block: 'center' }); r.focus();
+    try { if (r.showPicker) r.showPicker(); } catch { /* not allowed here: focus is enough */ }
+    return;
+  }
+  if (act === 'clearfilters') {
+    app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
+    save(); rerenderFind(); return;
+  }
   if (act === 'add') { S.addProgram(st, id); save(false); renderResults(); }
   else if (act === 'addcustom') {
     const name = $('c-name').value.trim();
@@ -808,10 +867,19 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
     app.index = indexBundle(null); app.dataCountry = '';
-    save(); renderFind(); await ensureData(); return;
+    save(); rerenderFind();
+    // Once the states or provinces are filled in, move focus to that select, unless the person
+    // has moved on to another field while the data loaded.
+    let movedOn = false;
+    const onFocus = (e) => { if (e.target.name !== 'country') movedOn = true; };
+    document.addEventListener('focusin', onFocus);
+    try { await ensureData(); } finally { document.removeEventListener('focusin', onFocus); }
+    const r = $('region');
+    if (r && !movedOn && pr.country === el.value) r.focus({ preventScroll: true });
+    return;
   }
-  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); renderResults(); return; }
-  if (el.name === 'need') { pr.need = el.value; app.limit = 25; save(); renderFind(); return; }
+  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); markRegionPick(); renderResults(); return; }
+  if (el.name === 'need') { pr.need = el.value; app.limit = 25; save(); rerenderFind(); return; }
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }

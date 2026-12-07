@@ -162,3 +162,7 @@ body:not([data-view="today"]) .exit-hint{display:none}
 .addr-flag .flag{margin-right:4px}
 .meta.addr{margin-top:2px}
 .addr-flag[hidden]{display:none}
+/* Find: until a state or province is picked, make that the obvious next step */
+#v-find label.needpick select{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--soft)}
+#v-find .pickhint{color:var(--accent);font-weight:600}
+.empty .row{margin-top:10px}
