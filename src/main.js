@@ -335,8 +335,12 @@ function renderFind() {
   if (pr.country) {
     const regs = app.index.bundle ? [...app.index.regions.values()] : [];
     regs.sort((a, b) => pick(a.name).localeCompare(pick(b.name), getLang()));
-    h += '<label class="f" for="region">' + esc(t('where.region')) + '<select id="region"><option value="">' + esc(t('where.choose')) + '</option>' +
+    // Until a state or province is picked, nothing is listed, so the select is highlighted and says so.
+    const need = !pr.region;
+    h += '<label class="f' + (need ? ' needpick' : '') + '" for="region">' + esc(t('where.region.' + pr.country)) +
+      '<select id="region"' + (need ? ' aria-describedby="region-hint"' : '') + '><option value="">' + esc(t('where.choose')) + '</option>' +
       regs.map((r) => '<option value="' + esc(r.code) + '"' + (r.code === pr.region ? ' selected' : '') + '>' + esc(pick(r.name)) + '</option>').join('') + '</select></label>';
+    if (need) h += '<p class="hint pickhint" id="region-hint">' + esc(t('find.pickRegionHint.' + pr.country)) + '</p>';
   }
   h += '</div>';
   h += '<div class="card filtercard"><fieldset><legend>' + esc(t('need.title')) + '</legend><div class="choices">' +
@@ -369,11 +373,23 @@ function renderResults() {
   const el = $('results');
   if (!el) return;
   const pr = app.state.profile;
-  if (!pr.country || !pr.region) { el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion')) + '</div>'; return; }
+  if (!pr.country) { el.innerHTML = '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
+  if (!pr.region) {
+    el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion.' + pr.country)) +
+      '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
+    return;
+  }
   if (!app.index.bundle) { el.innerHTML = '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
   const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
   let h = '<h2 class="grp">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
-  if (!rows.length) { el.innerHTML = h + '<div class="empty">' + esc(t('find.none')) + '</div>'; return; }
+  if (!rows.length) {
+    // Say how many the region has without the filters, and offer one tap to clear them.
+    const all = filterPrograms(app.index.bundle.programs, { region: pr.region, need: 'any', audience: 'any', youth: false, q: '' }).length;
+    h += '<div class="empty">' + esc(t(all ? 'find.noneFiltered' : 'find.noneRegion', { n: all, region: regionName(pr.region) }));
+    if (all) h += '<div class="row"><button class="btn" data-act="clearfilters">' + esc(t('find.clearFilters', { n: all })) + '</button></div>';
+    el.innerHTML = h + '</div>';
+    return;
+  }
   h += '<div class="list">';
   rows.slice(0, app.limit).forEach((p) => {
     const on = !!app.state.myPrograms[p.id];
@@ -676,6 +692,12 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
+  if (act === 'pickregion') { const r = $('region'); if (r) { r.scrollIntoView({ block: 'center' }); r.focus(); } return; }
+  if (act === 'clearfilters') {
+    const pr = app.state.profile;
+    pr.need = 'any'; pr.audience = 'any'; pr.youth = false; app.q = ''; app.limit = 25;
+    save(); renderFind(); return;
+  }
   if (act === 'add') { S.addProgram(st, id); save(false); renderResults(); }
   else if (act === 'addcustom') {
     const name = $('c-name').value.trim();
@@ -808,9 +830,13 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
     app.index = indexBundle(null); app.dataCountry = '';
-    save(); renderFind(); await ensureData(); return;
+    save(); renderFind();
+    const r = $('region'); if (r) r.focus({ preventScroll: true });
+    await ensureData();
+    const r2 = $('region'); if (r2 && document.activeElement === document.body) r2.focus({ preventScroll: true });
+    return;
   }
-  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); renderResults(); return; }
+  if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); renderFind(); const r = $('region'); if (r) r.focus({ preventScroll: true }); return; }
   if (el.name === 'need') { pr.need = el.value; app.limit = 25; save(); renderFind(); return; }
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
