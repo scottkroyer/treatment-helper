@@ -56,7 +56,7 @@ export default {
   'find.pickRegionHint.US': 'Choose a state to see programs.',
   'find.pickRegionHint.CA': 'Choose a province or territory to see programs.',
   'find.noneFiltered': 'No programs match all of these choices. With “Show everything” and no search, this list has {n} programs in {region}. You can also use the official locators below.',
-  'find.noneAudience': 'No programs in {region} match who the program is for. Try “Anyone” or unchecking Youth, or use the official locators below.',
+  'find.noneAudience': 'No programs in {region} match who the program is for. Try “Anyone” or changing the Youth checkbox, or use the official locators below.',
   'find.noneRegion': 'This list has no programs in {region} yet. Try the official locators below.',
   'find.clearFilters': 'Show all {n} programs',
   'find.showMore': 'Show more ({shown} of {total} shown)',

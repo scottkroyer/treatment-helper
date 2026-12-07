@@ -54,7 +54,7 @@ export default {
   'find.pickRegionHint.US': 'Elija un estado para ver programas.',
   'find.pickRegionHint.CA': 'Elija una provincia o territorio para ver programas.',
   'find.noneFiltered': 'Ningún programa coincide con todas estas opciones. Con “Mostrar todo” y sin búsqueda, esta lista tiene {n} programas en {region}. También puede usar los buscadores oficiales de abajo.',
-  'find.noneAudience': 'Ningún programa en {region} coincide con el público elegido. Pruebe “Cualquier persona” o desmarque Jóvenes, o use los buscadores oficiales de abajo.',
+  'find.noneAudience': 'Ningún programa en {region} coincide con el público elegido. Pruebe “Cualquier persona” o cambie la casilla Jóvenes, o use los buscadores oficiales de abajo.',
   'find.noneRegion': 'Esta lista todavía no tiene programas en {region}. Pruebe los buscadores oficiales de abajo.',
   'find.clearFilters': 'Mostrar los {n} programas',
   'find.showMore': 'Mostrar más ({shown} de {total})',

@@ -858,10 +858,14 @@ document.addEventListener('change', async (ev) => {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
     app.index = indexBundle(null); app.dataCountry = '';
     save(); rerenderFind();
-    const r = $('region'); if (r) r.focus({ preventScroll: true });
-    await ensureData();
-    // Loading re-renders the view; put focus back on the select only if it was still there.
-    const r2 = $('region'); if (r2 && r && document.activeElement === document.body) r2.focus({ preventScroll: true });
+    // Once the states or provinces are filled in, move focus to that select, unless the person
+    // has moved on to another field while the data loaded.
+    let movedOn = false;
+    const onFocus = (e) => { if (e.target.name !== 'country') movedOn = true; };
+    document.addEventListener('focusin', onFocus);
+    try { await ensureData(); } finally { document.removeEventListener('focusin', onFocus); }
+    const r = $('region');
+    if (r && !movedOn && pr.country === el.value) r.focus({ preventScroll: true });
     return;
   }
   if (el.id === 'region') { pr.region = el.value; app.limit = 25; save(); markRegionPick(); renderResults(); return; }

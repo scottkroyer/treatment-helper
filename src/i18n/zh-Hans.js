@@ -54,7 +54,7 @@ export default {
   'find.pickRegionHint.US': '请选择州以查看项目。',
   'find.pickRegionHint.CA': '请选择省或地区以查看项目。',
   'find.noneFiltered': '没有同时符合所有条件的项目。选择“全部显示”并清除搜索后，{region}在此列表中有 {n} 个项目。您也可以使用下面的官方查询工具。',
-  'find.noneAudience': '{region}没有符合所选服务对象的项目。请试试“所有人”或取消勾选青少年，或使用下面的官方查询工具。',
+  'find.noneAudience': '{region}没有符合所选服务对象的项目。请试试“所有人”或更改青少年勾选，或使用下面的官方查询工具。',
   'find.noneRegion': '此列表暂时没有{region}的项目。请试试下面的官方查询工具。',
   'find.clearFilters': '显示全部 {n} 个项目',
   'find.showMore': '显示更多（已显示 {shown}/{total}）',
