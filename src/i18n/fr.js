@@ -55,6 +55,7 @@ export default {
   'find.pickRegionHint.CA': 'Choisissez une province ou un territoire pour voir les programmes.',
   'find.noneFiltered': 'Aucun programme ne correspond à tous ces choix. Avec « Tout afficher » et sans recherche, cette liste compte {n} programmes pour {region}. Vous pouvez aussi utiliser les répertoires officiels ci-dessous.',
   'find.noneAudience': 'Aucun programme pour {region} ne correspond au public choisi. Essayez « Tout le monde » ou changez la case Jeunes, ou utilisez les répertoires officiels ci-dessous.',
+  'find.noneYouthOnly': 'Les programmes répertoriés pour {region} s’adressent aux jeunes. Cochez Jeunes pour les voir, ou utilisez les répertoires officiels ci-dessous.',
   'find.noneRegion': 'Cette liste n’a pas encore de programme pour {region}. Essayez les répertoires officiels ci-dessous.',
   'find.clearFilters': 'Afficher les {n} programmes',
   'find.showMore': 'Afficher plus ({shown} sur {total})',

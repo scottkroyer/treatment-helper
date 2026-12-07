@@ -55,6 +55,7 @@ export default {
   'find.pickRegionHint.CA': 'Elija una provincia o territorio para ver programas.',
   'find.noneFiltered': 'Ningún programa coincide con todas estas opciones. Con “Mostrar todo” y sin búsqueda, esta lista tiene {n} programas en {region}. También puede usar los buscadores oficiales de abajo.',
   'find.noneAudience': 'Ningún programa en {region} coincide con el público elegido. Pruebe “Cualquier persona” o cambie la casilla Jóvenes, o use los buscadores oficiales de abajo.',
+  'find.noneYouthOnly': 'Los programas de {region} en esta lista son para jóvenes. Marque Jóvenes para verlos, o use los buscadores oficiales de abajo.',
   'find.noneRegion': 'Esta lista todavía no tiene programas en {region}. Pruebe los buscadores oficiales de abajo.',
   'find.clearFilters': 'Mostrar los {n} programas',
   'find.showMore': 'Mostrar más ({shown} de {total})',

@@ -83,12 +83,21 @@ function toast(msg, undo) {
 function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; save(); render(); }; }
 
 /* ---------- data ---------- */
-async function ensureData() {
+/** Load the selected country's data. While a load is running, callers wait on that same load. */
+function ensureData() {
+  if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
-  if (!c || (app.dataCountry === c && app.index.bundle) || app.dataLoading) return;
+  if (!c || (app.dataCountry === c && app.index.bundle)) return Promise.resolve();
   app.dataLoading = true;
-  const r = await loadCountry(c);
-  app.dataLoading = false;
+  app.dataPromise = loadData(c);
+  return app.dataPromise;
+}
+
+async function loadData(c) {
+  let r;
+  try { r = await loadCountry(c); }
+  catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e) }; }
+  finally { app.dataLoading = false; }
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
   app.dataCountry = c;
@@ -404,12 +413,13 @@ function renderResults() {
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.
-    const inRegion = app.index.bundle.programs.filter((p) => p.status === 'active' && p.region === pr.region).length;
+    const any = (youth) => filterPrograms(app.index.bundle.programs, { region: pr.region, need: 'any', audience: 'any', youth, q: '' }).length > 0;
+    const inRegion = any(false) || any(true);
     const loose = filterPrograms(app.index.bundle.programs, { region: pr.region, need: 'any', audience: pr.audience, youth: pr.youth, q: '' }).length;
     h += '<div class="empty">';
     if (!inRegion) h += esc(t('find.noneRegion', { region: regionName(pr.region) }));
     else if (loose) h += esc(t('find.noneFiltered', { n: loose, region: regionName(pr.region) })) + '<div class="row"><button class="btn" data-act="clearfilters">' + esc(t('find.clearFilters', { n: loose })) + '</button></div>';
-    else h += esc(t('find.noneAudience', { region: regionName(pr.region) }));
+    else h += esc(t(pr.audience === 'any' && !pr.youth ? 'find.noneYouthOnly' : 'find.noneAudience', { region: regionName(pr.region) }));
     el.innerHTML = h + '</div>';
     return;
   }
