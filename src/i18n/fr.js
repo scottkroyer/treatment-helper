@@ -260,7 +260,7 @@ export default {
   'set.protoImport': 'Les importer',
   'set.protoDone': '{n} programmes importés du suivi du Minnesota.',
   'set.eraseTitle': 'Tout effacer',
-  'set.eraseLead': 'Supprime votre liste, vos notes, vos coches et les informations enregistrées de ce navigateur.',
+  'set.eraseLead': 'Supprime votre liste, vos notes, vos coches et les informations enregistrées de ce navigateur. Votre langue et votre site pour « Quitter vite » sont conservés.',
   'set.erase': 'Effacer mes données',
   'set.eraseConfirm': 'Touchez encore pour effacer. Impossible d’annuler',
   'set.erased': 'Effacé',

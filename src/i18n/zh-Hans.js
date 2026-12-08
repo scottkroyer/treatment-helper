@@ -260,7 +260,7 @@ export default {
   'set.protoImport': '导入',
   'set.protoDone': '已从明尼苏达追踪器导入 {n} 个项目。',
   'set.eraseTitle': '全部删除',
-  'set.eraseLead': '从这个浏览器中删除您的列表、笔记、勾选和已保存的项目信息。',
+  'set.eraseLead': '从这个浏览器中删除您的列表、笔记、勾选和已保存的项目信息。您的语言和“快速离开”网站会保留。',
   'set.erase': '删除我保存的数据',
   'set.eraseConfirm': '再点一次以删除，无法撤销',
   'set.erased': '已删除',

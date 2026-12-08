@@ -267,7 +267,7 @@ export default {
   'set.protoImport': 'Bring them in',
   'set.protoDone': 'Brought in {n} programs from the Minnesota tracker.',
   'set.eraseTitle': 'Erase everything',
-  'set.eraseLead': 'Removes your list, notes, checkmarks and saved program information from this browser.',
+  'set.eraseLead': 'Removes your list, notes, checkmarks and saved program information from this browser. Your language and Leave quickly site are kept.',
   'set.erase': 'Erase my saved data',
   'set.eraseConfirm': 'Tap again to erase. This cannot be undone',
   'set.erased': 'Erased',

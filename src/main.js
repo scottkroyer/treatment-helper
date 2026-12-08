@@ -441,9 +441,10 @@ function placeFooter(out = false) {
   const f = document.querySelector('footer'); if (!f) return;
   const wide = window.matchMedia && window.matchMedia(WIDE).matches;
   const side = !out && app.view === 'find' && wide ? document.querySelector('#v-find .find-side') : null;
-  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); return; }
+  // Inside <main> a footer loses its landmark role, so give it back while it sits in the column.
+  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); f.setAttribute('role', 'contentinfo'); return; }
   if (f.parentNode !== document.body) document.body.insertBefore(f, $('toast'));
-  f.classList.remove('in-side'); f.classList.add('wrap');
+  f.classList.remove('in-side'); f.classList.add('wrap'); f.removeAttribute('role');
 }
 
 /** Run a re-render without losing what is half-typed in the current view's forms. */
@@ -747,7 +748,7 @@ function exitCard() {
   const busy = !!app.exitChecking;
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
-    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? exitHost(cur) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
     '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
@@ -1032,12 +1033,12 @@ document.addEventListener('click', async (ev) => {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   } else if (act === 'wipe') {
     if (b.getAttribute('data-armed')) {
+      cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
-      cancelExitCheck();
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
       if (lang || exitUrl) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = '';
@@ -1145,7 +1146,8 @@ document.addEventListener('change', async (ev) => {
         const keepExit = app.state.profile.exitUrl;
         cancelExitCheck();
         app.state = S.normalize(p, { restore: true }); done = t('set.restored');
-        if (!(p.profile && 'exitUrl' in p.profile)) app.state.profile.exitUrl = keepExit;
+        // Like Erase, a restore never moves the safety button: a backup without its own site keeps this device's.
+        if (!app.state.profile.exitUrl) app.state.profile.exitUrl = keepExit;
         app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on');
         app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
       }

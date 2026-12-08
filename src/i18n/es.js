@@ -260,7 +260,7 @@ export default {
   'set.protoImport': 'Traerlas',
   'set.protoDone': 'Se trajeron {n} programas del registro de Minnesota.',
   'set.eraseTitle': 'Borrar todo',
-  'set.eraseLead': 'Quita su lista, notas, marcas e información guardada de este navegador.',
+  'set.eraseLead': 'Quita su lista, notas, marcas e información guardada de este navegador. Se conservan su idioma y su sitio para “Salir rápido”.',
   'set.erase': 'Borrar mis datos',
   'set.eraseConfirm': 'Toque otra vez para borrar. No se puede deshacer',
   'set.erased': 'Borrado',
