@@ -952,13 +952,15 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
     const restore = snapshot();
-    const place = { detailsOpen: app.detailsOpen, callAsk: app.callAsk, reschedule: app.reschedule, proposal: app.proposal };
+    const place = { detailsOpen: app.detailsOpen, callAsk: app.callAsk, reschedule: app.reschedule, proposal: app.proposal, outcomeOpen: app.outcomeOpen };
     const u = () => { Object.assign(app, place); restore(); };
     const name = st.myPrograms[id] ? programName(id) : '';
     S.removeProgram(st, id);
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     if (app.callAsk === id) app.callAsk = null;
     if (app.detailsOpen === id) app.detailsOpen = '';
+    if (app.proposal && app.proposal.id === id) app.proposal = null;
+    if (app.outcomeOpen === id) app.outcomeOpen = '';
     save(); renderMine(); renderCallAsk();
     toast(t('mine.removed', { name }), u);
   } else if (act === 'protoimport') {
