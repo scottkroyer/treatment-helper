@@ -54,6 +54,8 @@ const app = {
 let saveTimer = 0;
 let persistAsked = false;
 function save(quiet = true) {
+  // Any later change ends a pending Undo, so Undo can't roll back something saved after it.
+  if (app.undo && !app.restoring) { app.undo = null; $('toast').classList.remove('on'); }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     app.storageOK = await db.set('state', app.state);
@@ -88,7 +90,7 @@ function toast(msg, undo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? UNDO_MS : TOAST_MS);
 }
-function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; save(); render(); }; }
+function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; app.restoring = true; save(); app.restoring = false; render(); }; }
 
 /* ---------- data ---------- */
 /** Load the selected country's data. While a load is running, callers wait on that same load. */
@@ -144,7 +146,7 @@ function program(id) {
   // Not in the loaded country's data: use the copy saved with the list.
   // When the program's own country is loaded and it isn't there, it has left the dataset.
   if (mp && mp.snap) {
-    const gone = !!(app.index.bundle && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry);
+    const gone = !!(app.index.bundle && !app.dataStale && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry);
     return { id, ...mp.snap, status: gone ? 'inactive' : 'active', fromSnap: true };
   }
   return null;
@@ -527,6 +529,8 @@ function renderMine() {
       (p && p.region ? ' · ' + esc(regionName(p.region)) : '') + '</div></div>' + statusPill(id) + '</div>';
     if (p && p.status && p.status !== 'active') h += '<span class="flag">' + esc(t('find.closed')) + '</span>';
     if (p && p.address) h += '<div class="meta addr">' + esc(programAddress(id)) + '</div>' + addressFlagHtml(id);
+    // An unconfirmed address can be confirmed right here, without opening Details.
+    if (addressNeedsConfirm(id)) h += '<ul class="checks"><li><label><input type="checkbox" data-ck="address" data-id="' + esc(id) + '"><span>' + esc(t('ask.address')) + '</span></label></li></ul>';
     if (p) h += contactsHtml(p.contacts, { compact: true, pid: id });
     // After "I didn't go": a kind word and an easy way to set a new time
     const resched = app.reschedule && app.reschedule.id === id ? app.reschedule : null;
@@ -840,20 +844,20 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'outcome') {
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     app.mineFilter = null;
-    // Logging a call to a program from Find puts it on the list.
-    if (!st.myPrograms[id]) S.addProgram(st, id, null, program(id));
     const fromAsk = b.getAttribute('data-from') === 'ask';
     const u = fromAsk ? snapshot() : null;
+    // Logging a call to a program from Find puts it on the list.
+    if (!st.myPrograms[id]) S.addProgram(st, id, null, program(id));
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
-    app.outcomeOpen = '';
-    app.callAsk = null;
+    if (app.outcomeOpen === id) app.outcomeOpen = '';
+    if (app.callAsk === id) app.callAsk = null;
     renderCallAsk();
     if (fromAsk) {
       // From the question after a call: keep the person where they were (often Find), add the
       // suggested follow-up, and say so with Undo. The date can be changed on My list.
       if (sug) S.addTask(st, { kind: sug.kind, myProgramId: id, due: sug.due, ...(sug.repeat ? { repeat: sug.repeat } : {}) });
       save();
-      if (app.view === 'find') renderResults(); else if (app.view === 'today') renderToday(); else if (app.view === 'mylist') renderMine();
+      if (app.view === 'find') renderResults(); else render();
       toast(sug ? t('call.followAdded', { date: niceDate(sug.due, getLang()) }) : t('common.saved'), u);
       return;
     }
@@ -958,6 +962,7 @@ document.addEventListener('click', async (ev) => {
       const lang = st.profile.lang;
       app.state = S.emptyState(); app.state.profile.lang = lang;
       app.index = indexBundle(null); app.dataCountry = '';
+      app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
       const w = $('wipe'); if (w) w.textContent = t('set.erased');
     } else { b.setAttribute('data-armed', '1'); b.textContent = t('set.eraseConfirm'); }
@@ -1000,7 +1005,15 @@ document.addEventListener('change', async (ev) => {
   if (el.id === 'region') {
     pr.region = el.value; app.limit = 25; save();
     // On wide screens the filters stay beside the results, and arrow keys keep stepping through the list.
-    if (!pr.region || (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) { markRegionPick(); renderResults(); return; }
+    // With the keyboard, browsers fire change on each arrow key, so only a pointer pick folds; "Show results" folds otherwise.
+    const byPointer = app.regionPointer; app.regionPointer = false;
+    if (!pr.region || !byPointer || (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) {
+      markRegionPick(); renderResults();
+      if (pr.region && !document.querySelector('[data-act="filtersdone"]') && !(window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) {
+        const r = $('region'); if (r) r.closest('.filtercard').insertAdjacentHTML('afterend', '<div class="row"><button class="btn small-btn" data-act="filtersdone">' + esc(t('find.doneFilters')) + '</button></div>');
+      }
+      return;
+    }
     // Fold the filters and bring the results into view.
     app.filtersOpen = false; rerenderFind();
     // The folded filters, search and first results now fit on the first screen.
@@ -1032,6 +1045,8 @@ document.addEventListener('change', async (ev) => {
     const mp = app.state.myPrograms[id]; mp.questions = mp.questions || {};
     const ck = el.getAttribute('data-ck');
     mp.questions[ck] = el.checked; save();
+    // The same question can show twice (summary and Details): keep both in step.
+    document.querySelectorAll('[data-ck="' + CSS.escape(ck) + '"][data-id="' + CSS.escape(id) + '"]').forEach((x) => { x.checked = el.checked; });
     // Confirming a flagged address hides the "needs confirming" labels in place (no re-render)
     if (ck === 'address') document.querySelectorAll('.addr-flag[data-addr-for="' + CSS.escape(id) + '"]').forEach((f) => { f.hidden = el.checked; });
     return;
@@ -1066,7 +1081,12 @@ document.addEventListener('toggle', (ev) => {
 // Tapping a saved or listed program's phone number: when the person comes back, ask how it went.
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest && ev.target.closest('a[href^="tel:"][data-pid]');
-  if (a) app.pendingCall = { id: a.getAttribute('data-pid'), at: Date.now(), hid: false };
+  if (a) {
+    const pc = { id: a.getAttribute('data-pid'), at: Date.now(), hid: false };
+    app.pendingCall = pc;
+    // No call started (desktop, or the call prompt was cancelled): forget the tap.
+    setTimeout(() => { if (app.pendingCall === pc && !pc.hid) app.pendingCall = null; }, 15000);
+  }
 }, true);
 // Only a tap that took the person out of the app (to the phone app) counts as a call.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && app.pendingCall) app.pendingCall.hid = true; });
@@ -1081,6 +1101,15 @@ function maybeAskAboutCall() {
   const c = $('callask');
   if (c) { window.scrollTo(0, 0); c.focus({ preventScroll: true }); }
 }
+
+// Crossing the wide-screen width changes whether Find's filters fold.
+if (window.matchMedia) {
+  const mq = window.matchMedia('(min-width: 1024px)');
+  const onMq = () => { if (app.view === 'find') rerenderFind(); };
+  if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+}
+// A tap or click on the state/province list (not arrow keys) folds the filters after the pick.
+document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = true; }, true);
 
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
