@@ -120,7 +120,7 @@ export default {
   'contact.tty': '聋人电话 TTY',
   'contact.web': '网站',
 
-  'crisis.lead': "如果您有紧急危险，请拨打 911。在美国和加拿大拨打 988 是免费的。您可以向任何热线询问他们如何保护您的隐私。",
+  'crisis.lead': "如果您有紧急危险，请拨打 911。在美国和加拿大拨打 988 是免费的。您可以向任何热线询问他们如何处理您的隐私。",
   'crisis.forYou': '适合您的',
   'crisis.national': '全国',
   'crisis.local': '您所在地区',
