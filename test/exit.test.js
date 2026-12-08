@@ -39,3 +39,9 @@ test('saved and restored state keeps only a web address for the exit site', () =
   assert.equal(S.normalize({ profile: { exitUrl: 'javascript:alert(1)' } }, { restore: true }).profile.exitUrl, '');
   assert.equal(S.normalize({ profile: { exitUrl: { x: 1 } } }).profile.exitUrl, '');
 });
+
+test("the app's own host is refused whatever the scheme or www", () => {
+  assert.equal(parseExitInput('http://me.github.io/app', 'https://me.github.io'), null);
+  assert.equal(parseExitInput('www.me.github.io', 'https://me.github.io'), null);
+  assert.ok(parseExitInput('other.github.io', 'https://me.github.io'));
+});

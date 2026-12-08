@@ -366,7 +366,7 @@ export default {
   'set.exitOkHttp': "Enregistré. {site} n’a pas répondu par une connexion sécurisée, donc « Quitter vite » l’ouvrira sans https. Vérifiez qu’il s’ouvre avant de compter dessus.",
   'set.exitUnchecked': "Enregistré, mais le site n’a pas pu être vérifié pour l’instant. « Quitter vite » ouvrira {site}. Enregistrez-le de nouveau une fois en ligne pour le vérifier.",
   'set.exitReset': "« Quitter vite » ouvre de nouveau le site habituel.",
-  'set.exitCheckNote': "Quand vous enregistrez un site, l’application le contacte une fois pour voir s’il s’ouvre de façon sécurisée (https). Rien sur vous ni sur cette application n’est envoyé.",
+  'set.exitCheckNote': "Quand vous enregistrez un site, l’application le contacte une fois pour voir s’il s’ouvre de façon sécurisée (https). Il ne reçoit aucun témoin (cookie), n’apprend rien sur cette application, et rien de ce que vous avez saisi n’est envoyé.",
   'set.privacyTitle': "Confidentialité",
   'cal.googleShort': "Google voit ce que vous lui envoyez. Plus",
   'call.followAdded': "Suivi ajouté pour le {date}.",

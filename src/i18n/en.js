@@ -373,7 +373,7 @@ export default {
   'set.exitOkHttp': "Saved. {site} didn’t answer over a secure connection, so Leave quickly will open it without https. Check that it opens before you rely on it.",
   'set.exitUnchecked': "Saved, but the site couldn’t be checked right now. Leave quickly will open {site}. Save it again when you’re online to check it.",
   'set.exitReset': "Leave quickly is back to the usual site.",
-  'set.exitCheckNote': "When you save a site, the app contacts it once to see if it opens securely (https). Nothing about you or this app is sent.",
+  'set.exitCheckNote': "When you save a site, the app contacts it once to see if it opens securely (https). It gets no cookies, doesn’t learn about this app, and nothing you entered is sent.",
   'set.privacyTitle': "Privacy",
   'cal.googleShort': "Google sees what you send it. More",
   'call.followAdded': "Follow-up added for {date}.",

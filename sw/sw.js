@@ -24,7 +24,8 @@ self.addEventListener('message', (e) => {
   if (d.type === 'exit-probe' && e.ports && e.ports[0]) e.waitUntil(exitProbe(d, e.ports[0]));
 });
 // Leave quickly site check: does this https address answer at all? An opaque (no-cors) answer is enough;
-// a refused connection, bad certificate or no answer within the time limit counts as "fail".
+// a refused connection or bad certificate (twice, half a second apart) counts as "fail"; no answer within the
+// time limit is "unknown", so a slow network never makes the app store plain http.
 async function exitProbe(d, port) {
   let url = null;
   try { url = new URL(d.url); } catch { /* bad */ }
@@ -32,11 +33,13 @@ async function exitProbe(d, port) {
   const ms = Math.min(Math.max(Number(d.timeoutMs) || 4000, 1000), 8000);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
+  const get = () => fetch(url.href, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: ctl.signal });
   let result = 'fail';
-  try {
-    await fetch(url.href, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: ctl.signal });
-    result = 'ok';
-  } catch { result = 'fail'; }
+  for (let i = 0; i < 2; i++) {
+    try { await get(); result = 'ok'; break; } catch { if (ctl.signal.aborted) { result = 'unknown'; break; } }
+    if (i === 0) await new Promise((r) => setTimeout(r, 500));
+    if (ctl.signal.aborted) { result = 'unknown'; break; }
+  }
   clearTimeout(timer);
   port.postMessage({ result });
 }

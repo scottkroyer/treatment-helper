@@ -25,7 +25,13 @@ export function parseExitInput(raw, ownOrigin = '') {
   // Needs a real host name: a dot, and no leading/trailing dot.
   const host = u.hostname;
   if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.')) return null;
-  if (ownOrigin && u.origin === ownOrigin) return null; // leaving to this app would not leave
+  // Leaving to this app would not leave: refuse its own host, whatever the scheme or a leading www.
+  if (ownOrigin) {
+    let own = '';
+    try { own = new URL(ownOrigin).host; } catch { /* ignore */ }
+    const bare = (h) => h.replace(/^www\./, '');
+    if (own && bare(u.host) === bare(own)) return null;
+  }
   u.hash = '';
   return { url: u.href, typedHttp };
 }
@@ -42,8 +48,9 @@ function withScheme(url, scheme) { const u = new URL(url); u.protocol = scheme; 
 
 /**
  * Decide https or http for a site the person typed.
- * probe(httpsUrl) resolves 'ok' (an https answer came back), 'fail' (https refused or timed out while online),
- * or 'unknown' (could not check: offline, or no service worker yet).
+ * probe(httpsUrl) resolves 'ok' (an https answer came back), 'fail' (https refused twice, e.g. no https or a bad
+ * certificate), or 'unknown' (could not check: offline, no service worker yet, or no answer in time).
+ * A slow answer keeps https: a wrongly stored http would expose the site name on the network on every use.
  * @returns {Promise<{url: string, result: 'https'|'http'|'unchecked'} | null>}
  */
 export async function resolveExitUrl(raw, probe, ownOrigin = '') {

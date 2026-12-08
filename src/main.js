@@ -32,6 +32,8 @@ const FALLBACK_LINES = [
 ];
 
 const app = {
+  exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
+  exitChecking: false,
   state: S.emptyState(),
   reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
@@ -729,27 +731,33 @@ function exitCard() {
   const pr = app.state.profile;
   const cur = exitUrlFor(pr);
   const custom = cur !== DEFAULT_EXIT_URL;
+  const busy = !!app.exitChecking;
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
     '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? exitHost(cur) : '') + '"></label>' +
-    '<div class="row"><button class="btn" data-act="exitsave" id="exit-save">' + esc(t('set.exitSave')) + '</button>' +
+    '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
-    '<p class="note muted" id="exit-msg" role="status" aria-live="polite"></p>' +
+    '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
     '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p></div>';
 }
 async function saveExitSite() {
   const inp = $('exit-url'), btn = $('exit-save'), msg = $('exit-msg');
   if (!inp || !btn || btn.disabled) return;
   const raw = inp.value.trim();
-  if (!raw) { app.state.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
-  btn.disabled = true; if (msg) msg.textContent = t('set.exitChecking');
+  if (!raw) { cancelExitCheck(); app.state.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
+  const seq = ++app.exitSeq;
+  app.exitChecking = true; btn.disabled = true; if (msg) msg.textContent = t('set.exitChecking');
   const r = await resolveExitUrl(raw, (u) => probeViaWorker(u), location.origin);
-  btn.disabled = false;
-  if (!r) { if (msg) msg.textContent = t('set.exitBad'); inp.focus(); return; }
+  // A reset, erase or restore while checking wins: drop this result.
+  if (seq !== app.exitSeq) return;
+  app.exitChecking = false;
+  if (!r) { const b2 = $('exit-save'); if (b2) b2.disabled = false; setExitMsg(t('set.exitBad')); const i2 = $('exit-url'); if (i2) i2.focus(); return; }
   app.state.profile.exitUrl = r.url; save(false);
   renderSettings();
   setExitMsg(t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : 'set.exitUnchecked', { site: exitHost(r.url) }));
 }
+/** Any other change to the site (reset, erase, restore) cancels a check still running. */
+function cancelExitCheck() { app.exitSeq++; app.exitChecking = false; }
 function setExitMsg(text) { const m = $('exit-msg'); if (m) m.textContent = text; }
 
 /* ---------- routing and i18n ---------- */
@@ -864,7 +872,7 @@ document.addEventListener('click', async (ev) => {
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'exitsave') { saveExitSite(); return; }
-  if (act === 'exitdefault') { st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
+  if (act === 'exitdefault') { cancelExitCheck(); st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
   if (act === 'pickregion') {
     const r = $('region'); if (!r) return;
     r.scrollIntoView({ block: 'center' }); r.focus();
@@ -1015,7 +1023,9 @@ document.addEventListener('click', async (ev) => {
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
+      cancelExitCheck();
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
+      if (lang || exitUrl) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = '';
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
@@ -1117,7 +1127,11 @@ document.addEventListener('change', async (ev) => {
       const p = JSON.parse(await el.files[0].text());
       if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); done = t('set.protoDone', { n }); }
       else if (p && p.v === S.SCHEMA && p.myPrograms) {
+        // A backup made before the Leave quickly setting existed keeps the site set on this device.
+        const keepExit = app.state.profile.exitUrl;
+        cancelExitCheck();
         app.state = S.normalize(p, { restore: true }); done = t('set.restored');
+        if (!(p.profile && 'exitUrl' in p.profile)) app.state.profile.exitUrl = keepExit;
         app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on');
         app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
       }

@@ -366,7 +366,7 @@ export default {
   'set.exitOkHttp': "Guardado. {site} no respondió con una conexión segura, así que “Salir rápido” lo abrirá sin https. Compruebe que se abre antes de contar con él.",
   'set.exitUnchecked': "Guardado, pero no se pudo comprobar el sitio ahora. “Salir rápido” abrirá {site}. Guárdelo de nuevo cuando tenga conexión para comprobarlo.",
   'set.exitReset': "“Salir rápido” vuelve a abrir el sitio de siempre.",
-  'set.exitCheckNote': "Al guardar un sitio, la aplicación se comunica con él una vez para ver si abre de forma segura (https). No se envía nada sobre usted ni sobre esta aplicación.",
+  'set.exitCheckNote': "Al guardar un sitio, la aplicación se comunica con él una vez para ver si abre de forma segura (https). No recibe cookies, no sabe nada de esta aplicación y no se envía nada de lo que usted escribió.",
   'set.privacyTitle': "Privacidad",
   'cal.googleShort': "Google ve lo que le envía. Más",
   'call.followAdded': "Seguimiento añadido para el {date}.",

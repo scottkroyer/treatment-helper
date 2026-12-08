@@ -366,7 +366,7 @@ export default {
   'set.exitOkHttp': "已保存。{site} 无法通过安全连接访问，所以“快速离开”会不使用 https 打开它。请先确认它能打开。",
   'set.exitUnchecked': "已保存，但现在无法检查该网站。“快速离开”会打开 {site}。联网后再保存一次即可检查。",
   'set.exitReset': "“快速离开”已改回原来的网站。",
-  'set.exitCheckNote': "保存网站时，应用会联系该网站一次，看它能否安全打开（https）。不会发送任何关于您或本应用的信息。",
+  'set.exitCheckNote': "保存网站时，应用会联系该网站一次，看它能否安全打开（https）。不会发送 Cookie，该网站也不会知道本应用，您输入的任何内容都不会被发送。",
   'set.privacyTitle': "隐私",
   'cal.googleShort': "Google 会看到您发送的内容。更多",
   'call.followAdded': "已添加 {date} 的跟进。",
