@@ -21,7 +21,7 @@ The second: **Leave quickly site check.** "Leave quickly" goes to www.google.com
 - **My list:** log each call with one tap per outcome; the app proposes a follow-up date (waitlist check-ins repeat). Status, contact, quoted wait, check-in rule, notes, questions to ask, call history.
 - **Steps:** eight stages from "where you are" to "after the program", with US and Canada wording where it differs.
 - **Crisis help:** always one tap away. National lines, lines for the chosen audience, and local lines for the chosen region. 911 and 988 are built in as a fallback if the dataset cannot load.
-- **Settings:** the Leave quickly site, backup to a file and restore, import from the Minnesota prototype (its backup text or its saved data on the same site), erase everything.
+- **Settings:** a plain-language privacy card (what is saved only in this browser, that calls, texts and outside links follow those services and the phone carrier, that clearing browser data or switching devices loses local data, and that loading the app is a normal visit to GitHub Pages), the Leave quickly site and what it does (replaces this tab with that site; keeps the saved list; does not clear browser history), backup to a file and restore, import from the Minnesota prototype (its backup text or its saved data on the same site), erase everything.
 - **Languages:** English, French, Spanish, Simplified Chinese. All non-English text is machine-drafted and needs native-speaker review.
 
 ## Dataset

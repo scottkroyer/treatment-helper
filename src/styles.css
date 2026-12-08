@@ -69,6 +69,7 @@ main:focus{outline:none}
 .card.next h2{font-size:1.25rem;margin-bottom:6px}
 .meta{color:var(--muted);font-size:.92rem;margin-top:2px}
 .note{margin:8px 0 0;font-size:.95rem}
+.privlist{margin:8px 0 0;padding-left:1.25em;font-size:.95rem;max-width:65ch}.privlist li+li{margin-top:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.82rem;background:var(--soft)}
 .tag.strong{background:var(--okbg);color:var(--ok);font-weight:700}

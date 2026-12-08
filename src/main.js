@@ -727,7 +727,10 @@ function renderCrisis() {
 function renderSettings() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
-  h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><p class="note">' + esc(t('exit.hint')) + '</p><p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  // Plain-language privacy: what stays here, what happens once you leave the app, and what loses local data.
+  h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><ul class="privlist">' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
@@ -750,6 +753,7 @@ function exitCard() {
   const busy = !!app.exitChecking;
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
+    '<p class="note">' + esc(t('set.exitWhat')) + '</p>' +
     '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +

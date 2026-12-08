@@ -37,7 +37,8 @@ function privacyAndOffline() {
     },
     closeBundle() {
       const files = walk(outDir).map((p) => relative(outDir, p).split('\\').join('/'))
-        .filter((f) => f !== 'sw.js' && !f.startsWith('data/'));
+        // og-image.png is only for link previews made by other sites, so it is not cached for offline use.
+        .filter((f) => f !== 'sw.js' && f !== 'og-image.png' && !f.startsWith('data/'));
       const hash = createHash('sha256');
       files.sort().forEach((f) => hash.update(f).update(readFileSync(join(outDir, f))));
       const version = hash.digest('hex').slice(0, 12);
