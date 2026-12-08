@@ -8,13 +8,15 @@ import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
+import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
 
-// Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
-const EXIT_URL = 'https://www.wikipedia.org/';
+// Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
+// Read before anything else so nothing can slow it down.
 function quickExit() {
+  const url = exitUrlFor(app.state.profile, location.origin);
   dropIcsCache();
   try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
-  location.replace(EXIT_URL);
+  location.replace(url);
 }
 
 let renderedDay = '';
@@ -30,6 +32,8 @@ const FALLBACK_LINES = [
 ];
 
 const app = {
+  exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
+  exitChecking: false,
   state: S.emptyState(),
   reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
@@ -425,8 +429,21 @@ function renderFind() {
     ['name', 'city', 'main', 'intake'].map((k) => '<label class="f" for="c-' + k + '">' + esc(t('find.custom' + k[0].toUpperCase() + k.slice(1))) +
       '<input type="' + (k === 'main' || k === 'intake' ? 'tel' : 'text') + '" id="c-' + k + '" autocomplete="off"></label>').join('') +
     '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div></details></div></div>';
+  placeFooter(true); // take the footer out before the view is replaced
   $('v-find').innerHTML = h;
   renderResults();
+  placeFooter();
+}
+
+/** Wide screens on Find: the disclaimer footer sits under the filters in the left column. Elsewhere it is at the page bottom. */
+const WIDE = '(min-width: 1024px)';
+function placeFooter(out = false) {
+  const f = document.querySelector('footer'); if (!f) return;
+  const wide = window.matchMedia && window.matchMedia(WIDE).matches;
+  const side = !out && app.view === 'find' && wide ? document.querySelector('#v-find .find-side') : null;
+  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); return; }
+  if (f.parentNode !== document.body) document.body.insertBefore(f, $('toast'));
+  f.classList.remove('in-side'); f.classList.add('wrap');
 }
 
 /** Run a re-render without losing what is half-typed in the current view's forms. */
@@ -687,8 +704,10 @@ function renderCrisis() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
   // The two numbers that work everywhere in the US and Canada, as big buttons first.
-  h += '<div class="crisis-quick"><a class="btn big solid-danger" href="tel:911">' + esc(t('crisis.call911')) + '</a>' +
-    '<a class="btn big" href="tel:988">' + esc(t('crisis.call988')) + '</a><a class="btn big ghost" href="sms:988">' + esc(t('crisis.text988')) + '</a></div>';
+  // Each with a short line on when to use it (wording from SAMHSA's 988 FAQ and 988.ca).
+  const quick = (cls, href, label, hint) => '<div class="cq"><a class="btn big' + cls + '" href="' + href + '" aria-describedby="' + hint + '">' + esc(t(label)) + '</a><p class="cq-hint" id="' + hint + '">' + esc(t('crisis.' + hint.replace('h-', 'hint'))) + '</p></div>';
+  h += '<div class="crisis-quick">' + quick(' solid-danger', 'tel:911', 'crisis.call911', 'h-911') +
+    quick('', 'tel:988', 'crisis.call988', 'h-Call988') + quick(' ghost', 'sms:988', 'crisis.text988', 'h-Text988') + '</div>';
   const lines = app.index.bundle ? app.index.bundle.crisisLines : FALLBACK_LINES;
   const g = groupCrisisLines(lines, pr.region, pr.audience, pr.youth);
   const block = (title, arr) => (arr.length ? '<h2 class="grp">' + esc(title) + '</h2><div class="card">' + arr.map(lineHtml).join('') + '</div>' : '');
@@ -709,6 +728,7 @@ function renderSettings() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
   h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><p class="note">' + esc(t('exit.hint')) + '</p><p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
   try { proto = localStorage.getItem(PROTO_KEY); } catch { /* ignore */ }
@@ -720,6 +740,42 @@ function renderSettings() {
   h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
   $('v-settings').innerHTML = h;
 }
+
+function exitHost(url) { try { const u = new URL(url); return u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch { return url; } }
+function exitCard() {
+  const pr = app.state.profile;
+  const cur = exitUrlFor(pr, location.origin);
+  const custom = cur !== DEFAULT_EXIT_URL;
+  const busy = !!app.exitChecking;
+  return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
+    '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
+    '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
+    (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
+    '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
+    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p></div>';
+}
+async function saveExitSite() {
+  const inp = $('exit-url'), btn = $('exit-save'), msg = $('exit-msg');
+  if (!inp || !btn || btn.disabled) return;
+  const raw = inp.value.trim();
+  if (!raw) { cancelExitCheck(); app.state.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
+  const seq = ++app.exitSeq;
+  app.exitChecking = true; btn.disabled = true; inp.readOnly = true; if (msg) msg.textContent = t('set.exitChecking');
+  const r = await resolveExitUrl(raw, (u) => probeViaWorker(u), location.origin);
+  // A reset, erase or restore while checking wins: drop this result.
+  if (seq !== app.exitSeq) return;
+  app.exitChecking = false;
+  if (!r) { const b2 = $('exit-save'); if (b2) b2.disabled = false; if ($('exit-url')) $('exit-url').readOnly = false; setExitMsg(t('set.exitBad')); const i2 = $('exit-url'); if (i2) i2.focus(); return; }
+  app.state.profile.exitUrl = r.url; save(false);
+  renderSettings();
+  const text = t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : r.result === 'unreachable' ? 'set.exitUnreachable' : 'set.exitUnchecked', { site: exitHost(r.url) });
+  // Left Settings while it checked: still say how it went (a typo warning matters).
+  if (app.view === 'settings') setExitMsg(text); else toast(text);
+}
+/** Any other change to the site (reset, erase, restore) cancels a check still running. */
+function cancelExitCheck() { app.exitSeq++; app.exitChecking = false; }
+function setExitMsg(text) { const m = $('exit-msg'); if (m) m.textContent = text; }
 
 /* ---------- routing and i18n ---------- */
 function applyStatic() {
@@ -747,6 +803,7 @@ function render() {
   applyIntro();
   document.querySelectorAll('nav a, #crisisbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  placeFooter();
   renderSum();
   renderCallAsk();
   // The section bar scrolls sideways on phones: keep the current section in view.
@@ -832,6 +889,8 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
+  if (act === 'exitsave') { saveExitSite(); return; }
+  if (act === 'exitdefault') { cancelExitCheck(); st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
   if (act === 'pickregion') {
     const r = $('region'); if (!r) return;
     r.scrollIntoView({ block: 'center' }); r.focus();
@@ -977,11 +1036,15 @@ document.addEventListener('click', async (ev) => {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   } else if (act === 'wipe') {
     if (b.getAttribute('data-armed')) {
+      cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
+      clearTimeout(saveTimer); // and a save still queued can't write the old data back
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
-      const lang = st.profile.lang;
-      app.state = S.emptyState(); app.state.profile.lang = lang;
+      const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
+      // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
+      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
+      if (lang || exitUrl) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = '';
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
@@ -1083,7 +1146,12 @@ document.addEventListener('change', async (ev) => {
       const p = JSON.parse(await el.files[0].text());
       if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); done = t('set.protoDone', { n }); }
       else if (p && p.v === S.SCHEMA && p.myPrograms) {
+        // A backup made before the Leave quickly setting existed keeps the site set on this device.
+        const keepExit = app.state.profile.exitUrl;
+        cancelExitCheck();
         app.state = S.normalize(p, { restore: true }); done = t('set.restored');
+        // Like Erase, a restore never moves the safety button: a backup without its own site keeps this device's.
+        if (!app.state.profile.exitUrl) app.state.profile.exitUrl = keepExit;
         app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on');
         app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
       }
@@ -1137,13 +1205,14 @@ function maybeAskAboutCall() {
 
 // Crossing the wide-screen width changes whether Find's filters fold.
 if (window.matchMedia) {
-  const mq = window.matchMedia('(min-width: 1024px)');
+  const mq = window.matchMedia(WIDE);
   const onMq = () => { if (app.view === 'find') rerenderFind(); };
   if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
 }
 // A tap or click on the state/province list (not arrow keys) folds the filters after the pick.
 document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = true; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.

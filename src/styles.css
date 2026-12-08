@@ -192,14 +192,17 @@ body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 .line .tel{border-bottom:0;padding:0}
 .line .phones{margin-top:8px}
 #v-crisis .lead{color:var(--ink);font-size:1.05rem;font-weight:600}
-.crisis-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .crisis-quick .btn{font-size:1.1rem}
+.crisis-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 10px}
+.crisis-quick .cq .btn{width:100%;justify-content:center}
+.cq-hint{margin:6px 2px 0;font-size:.88rem;line-height:1.35;color:var(--muted)}
 .btn.solid-danger{background:#a8322d;border-color:#a8322d;color:#fff}
 .papers-line{margin-top:6px}
 /* Desktop: filters beside the results */
 @media (min-width:1024px){
   body[data-view="find"] .wrap{max-width:1120px}
   #v-find .find-grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  footer.in-side{padding:20px 0 0;margin-top:20px;border-top:1px solid var(--line)}
 }
 .step-card{margin-top:22px}
 main [id],main [tabindex]{scroll-margin-top:130px}

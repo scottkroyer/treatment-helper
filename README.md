@@ -8,7 +8,11 @@ It grew out of the [MN Women's Treatment Tracker](https://github.com/scottkroyer
 
 Everything a person enters stays on their device, in IndexedDB (localStorage as a fallback). No accounts, no sync, no analytics, no cookies, no third-party fonts or scripts. The production build sets a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`), so the page cannot contact any other site. Reminders are `.ics` files built on the device and handed to the phone's own calendar. Entries are titled with the program name, with what the entry is and any note in the description; a Discreet setting shortens titles to a word and a first letter and drops the place.
 
-The one opt-in exception: "Add to calendar" also offers **Google Calendar**. That is a link the person taps, which opens Google's site in a new tab with the entry's title (the program name), what it is, date, time and place (with Discreet on: only the short title, date and time). Notes the person adds to an appointment are never sent. The page never contacts Google itself, sends no referrer and says so beside the button, including that "Leave quickly" cannot close the Google tab (Google's pages cut the link back to the app, and the link opens with `noopener`).
+The opt-in exceptions:
+
+The first: "Add to calendar" also offers **Google Calendar**. That is a link the person taps, which opens Google's site in a new tab with the entry's title (the program name), what it is, date, time and place (with Discreet on: only the short title, date and time). Notes the person adds to an appointment are never sent. The page never contacts Google itself, sends no referrer and says so beside the button, including that "Leave quickly" cannot close the Google tab (Google's pages cut the link back to the app, and the link opens with `noopener`).
+
+The second: **Leave quickly site check.** "Leave quickly" goes to www.google.com unless the person sets their own site in Settings. When they save one, the app checks once whether it opens over https, so the button never waits on a redirect: the service worker sends a `GET` to the https address (`no-cors`, no cookies, no referrer, response not read; tried a second time after half a second if the first fails; 4 second limit overall). If it answers, the https URL is stored, even if the person typed `http://`. If it fails, the app keeps what was typed (https unless the person typed `http://`) and says the site didn't answer and to check the address, since a failure can also mean a typo or a site that refuses requests from other sites; an https page can't test http (mixed content), so the app never switches to http on its own. If the device is offline, the worker isn't running yet or no answer comes in time, the address is stored as typed and the person is told it wasn't checked. The site sees the device's IP address and browser, as with any visit, but no cookies, no referrer and nothing the person entered. The page's own policy stays `connect-src 'self'`; the check runs in the worker because of that. The button then uses the stored URL directly with `location.replace`, so the app is not left in the tab's history. Erase everything keeps the language and the Leave quickly site.
 
 ## What it does
 
@@ -17,7 +21,7 @@ The one opt-in exception: "Add to calendar" also offers **Google Calendar**. Tha
 - **My list:** log each call with one tap per outcome; the app proposes a follow-up date (waitlist check-ins repeat). Status, contact, quoted wait, check-in rule, notes, questions to ask, call history.
 - **Steps:** eight stages from "where you are" to "after the program", with US and Canada wording where it differs.
 - **Crisis help:** always one tap away. National lines, lines for the chosen audience, and local lines for the chosen region. 911 and 988 are built in as a fallback if the dataset cannot load.
-- **Settings:** backup to a file and restore, import from the Minnesota prototype (its backup text or its saved data on the same site), erase everything.
+- **Settings:** the Leave quickly site, backup to a file and restore, import from the Minnesota prototype (its backup text or its saved data on the same site), erase everything.
 - **Languages:** English, French, Spanish, Simplified Chinese. All non-English text is machine-drafted and needs native-speaker review.
 
 ## Dataset
