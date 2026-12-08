@@ -2,9 +2,9 @@
 
 Not shipped. Masters for the app's logo and icons.
 
-- `logo-mark.svg`: the simple heart-and-compass mark, hand-built from Scott's mark image. Source for the favicon and PNG app icons.
+- `logo-mark.svg`: the simple heart-and-compass mark, hand-built from Scott's mark image. Source for `public/icon.svg` and the PNG app icons.
 - `public/logo-small.png`: Scott's own 84×84 downscale of the full logo, shown at 28px beside the title (on a light disc in dark mode). Supplied by Scott, not generated: replace it by hand.
 - `logo-full-384.png`: Scott's full logo (heart, river path, compass ring), background removed. `public/logo.webp` is a 256px copy of it, shown on the Settings screen.
-- `public/favicon.png` is the browser-tab icon: `logo-small.png` on a light disc (64px) so it shows on dark tab bars too. Chosen by Scott over the SVG mark.
+- `public/favicon.png` is the browser-tab icon: `logo-small.png` on a light disc (64px) so it shows on dark tab bars too. Chosen by Scott over the SVG mark. Made by hand: a #eef2ee circle filling 64×64, with `logo-small.png` scaled to 60×60 and centered on it (2px margin).
 - `public/icon.svg`: the mark with a thicker outline and solid needle, still listed in the web app manifest.
 - PNG app icons (`public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) come from `logo-mark.svg`: run `node scripts/make-icons.mjs` (needs Playwright with Chromium).
