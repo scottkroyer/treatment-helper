@@ -37,21 +37,23 @@ export function parseExitInput(raw, ownOrigin = '') {
 }
 
 /** The URL Leave quickly uses now: the saved one if it is still a plain web address, else the default. */
-export function exitUrlFor(profile) {
+export function exitUrlFor(profile, ownOrigin = '') {
   const v = profile && profile.exitUrl;
   if (typeof v !== 'string' || !v) return DEFAULT_EXIT_URL;
-  try { const u = new URL(v); if ((u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password) return u.href; } catch { /* fall through */ }
-  return DEFAULT_EXIT_URL;
+  const p = parseExitInput(v, ownOrigin); // also refuses this app's own site (e.g. from an edited backup)
+  return p && /^https?:\/\//i.test(v) ? new URL(v).href : DEFAULT_EXIT_URL;
 }
 
 function withScheme(url, scheme) { const u = new URL(url); u.protocol = scheme; return u.href; }
 
 /**
  * Decide https or http for a site the person typed.
- * probe(httpsUrl) resolves 'ok' (an https answer came back), 'fail' (https refused twice, e.g. no https or a bad
- * certificate), or 'unknown' (could not check: offline, no service worker yet, or no answer in time).
- * A slow answer keeps https: a wrongly stored http would expose the site name on the network on every use.
- * @returns {Promise<{url: string, result: 'https'|'http'|'unchecked'} | null>}
+ * probe(httpsUrl) resolves 'ok' (an https answer came back), 'fail' (https failed twice), or 'unknown' (could not
+ * check: offline, no service worker yet, or no answer in time).
+ * A page can't test http from an https site, and a failed https request has many causes (a typo, a site that
+ * blocks requests from other sites, a filter), so a failure never quietly switches to http: it keeps what the
+ * person typed (https unless they typed http://) and says the site didn't answer.
+ * @returns {Promise<{url: string, result: 'https'|'http'|'unreachable'|'unchecked'} | null>}
  */
 export async function resolveExitUrl(raw, probe, ownOrigin = '') {
   const p = parseExitInput(raw, ownOrigin);
@@ -60,7 +62,7 @@ export async function resolveExitUrl(raw, probe, ownOrigin = '') {
   let r = 'unknown';
   try { r = await probe(https); } catch { r = 'unknown'; }
   if (r === 'ok') return { url: https, result: 'https' };
-  if (r === 'fail') return { url: withScheme(p.url, 'http:'), result: 'http' };
+  if (r === 'fail') return p.typedHttp ? { url: withScheme(p.url, 'http:'), result: 'http' } : { url: https, result: 'unreachable' };
   // Not checked: keep what they typed (https unless they typed http://).
   return { url: p.typedHttp ? withScheme(p.url, 'http:') : https, result: 'unchecked' };
 }

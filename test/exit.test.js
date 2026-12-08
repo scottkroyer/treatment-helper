@@ -18,7 +18,8 @@ test('https is used when it answers, http when it does not, typed choice when it
   const probe = (r) => async (u) => { seen.push(u); return r; };
   assert.deepEqual(await resolveExitUrl('http://x.com/a', probe('ok')), { url: 'https://x.com/a', result: 'https' });
   assert.equal(seen[0], 'https://x.com/a', 'only the https address is probed');
-  assert.deepEqual(await resolveExitUrl('x.com', probe('fail')), { url: 'http://x.com/', result: 'http' });
+  assert.deepEqual(await resolveExitUrl('x.com', probe('fail')), { url: 'https://x.com/', result: 'unreachable' }, 'a failure never quietly switches to http');
+  assert.deepEqual(await resolveExitUrl('http://x.com', probe('fail')), { url: 'http://x.com/', result: 'http' }, 'typed http is kept');
   assert.deepEqual(await resolveExitUrl('x.com', probe('unknown')), { url: 'https://x.com/', result: 'unchecked' });
   assert.deepEqual(await resolveExitUrl('http://x.com', probe('unknown')), { url: 'http://x.com/', result: 'unchecked' });
   assert.deepEqual(await resolveExitUrl('x.com', async () => { throw new Error('x'); }), { url: 'https://x.com/', result: 'unchecked' });
@@ -31,6 +32,7 @@ test('Leave quickly falls back to the default for anything but a plain web addre
   assert.equal(exitUrlFor({ exitUrl: 'javascript:alert(1)' }), DEFAULT_EXIT_URL);
   assert.equal(exitUrlFor({ exitUrl: 'https://a:b@x.com/' }), DEFAULT_EXIT_URL);
   assert.equal(exitUrlFor({ exitUrl: 42 }), DEFAULT_EXIT_URL);
+  assert.equal(exitUrlFor({ exitUrl: 'https://me.github.io/app/' }, 'https://me.github.io'), DEFAULT_EXIT_URL, 'never the app itself');
 });
 
 test('saved and restored state keeps only a web address for the exit site', () => {

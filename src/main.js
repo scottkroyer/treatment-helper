@@ -13,7 +13,7 @@ import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
 // Read before anything else so nothing can slow it down.
 function quickExit() {
-  const url = exitUrlFor(app.state.profile);
+  const url = exitUrlFor(app.state.profile, location.origin);
   dropIcsCache();
   try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
   location.replace(url);
@@ -429,8 +429,21 @@ function renderFind() {
     ['name', 'city', 'main', 'intake'].map((k) => '<label class="f" for="c-' + k + '">' + esc(t('find.custom' + k[0].toUpperCase() + k.slice(1))) +
       '<input type="' + (k === 'main' || k === 'intake' ? 'tel' : 'text') + '" id="c-' + k + '" autocomplete="off"></label>').join('') +
     '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div></details></div></div>';
+  placeFooter(true); // take the footer out before the view is replaced
   $('v-find').innerHTML = h;
   renderResults();
+  placeFooter();
+}
+
+/** Wide screens on Find: the disclaimer footer sits under the filters in the left column. Elsewhere it is at the page bottom. */
+const WIDE = '(min-width: 1024px)';
+function placeFooter(out = false) {
+  const f = document.querySelector('footer'); if (!f) return;
+  const wide = window.matchMedia && window.matchMedia(WIDE).matches;
+  const side = !out && app.view === 'find' && wide ? document.querySelector('#v-find .find-side') : null;
+  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); return; }
+  if (f.parentNode !== document.body) document.body.insertBefore(f, $('toast'));
+  f.classList.remove('in-side'); f.classList.add('wrap');
 }
 
 /** Run a re-render without losing what is half-typed in the current view's forms. */
@@ -729,12 +742,12 @@ function renderSettings() {
 function exitHost(url) { try { const u = new URL(url); return u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch { return url; } }
 function exitCard() {
   const pr = app.state.profile;
-  const cur = exitUrlFor(pr);
+  const cur = exitUrlFor(pr, location.origin);
   const custom = cur !== DEFAULT_EXIT_URL;
   const busy = !!app.exitChecking;
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
-    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? exitHost(cur) : '') + '"></label>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? exitHost(cur) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
     '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
@@ -746,15 +759,15 @@ async function saveExitSite() {
   const raw = inp.value.trim();
   if (!raw) { cancelExitCheck(); app.state.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
   const seq = ++app.exitSeq;
-  app.exitChecking = true; btn.disabled = true; if (msg) msg.textContent = t('set.exitChecking');
+  app.exitChecking = true; btn.disabled = true; inp.readOnly = true; if (msg) msg.textContent = t('set.exitChecking');
   const r = await resolveExitUrl(raw, (u) => probeViaWorker(u), location.origin);
   // A reset, erase or restore while checking wins: drop this result.
   if (seq !== app.exitSeq) return;
   app.exitChecking = false;
-  if (!r) { const b2 = $('exit-save'); if (b2) b2.disabled = false; setExitMsg(t('set.exitBad')); const i2 = $('exit-url'); if (i2) i2.focus(); return; }
+  if (!r) { const b2 = $('exit-save'); if (b2) b2.disabled = false; if ($('exit-url')) $('exit-url').readOnly = false; setExitMsg(t('set.exitBad')); const i2 = $('exit-url'); if (i2) i2.focus(); return; }
   app.state.profile.exitUrl = r.url; save(false);
   renderSettings();
-  setExitMsg(t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : 'set.exitUnchecked', { site: exitHost(r.url) }));
+  setExitMsg(t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : r.result === 'unreachable' ? 'set.exitUnreachable' : 'set.exitUnchecked', { site: exitHost(r.url) }));
 }
 /** Any other change to the site (reset, erase, restore) cancels a check still running. */
 function cancelExitCheck() { app.exitSeq++; app.exitChecking = false; }
@@ -786,6 +799,7 @@ function render() {
   applyIntro();
   document.querySelectorAll('nav a, #crisisbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  placeFooter();
   renderSum();
   renderCallAsk();
   // The section bar scrolls sideways on phones: keep the current section in view.
@@ -1185,14 +1199,14 @@ function maybeAskAboutCall() {
 
 // Crossing the wide-screen width changes whether Find's filters fold.
 if (window.matchMedia) {
-  const mq = window.matchMedia('(min-width: 1024px)');
+  const mq = window.matchMedia(WIDE);
   const onMq = () => { if (app.view === 'find') rerenderFind(); };
   if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
 }
 // A tap or click on the state/province list (not arrow keys) folds the filters after the pick.
 document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = true; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
