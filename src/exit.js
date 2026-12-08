@@ -1,0 +1,80 @@
+// Leave quickly: where it goes, and checking a site the person picks.
+// The stored URL is final (scheme decided when it was saved), so the button never waits or redirects through http.
+
+// Default before the person picks their own. [Recommended to Scott, pending his choice.]
+export const DEFAULT_EXIT_URL = 'https://www.google.com/';
+const PROBE_MS = 4000;
+
+/**
+ * Turn what the person typed into a URL, or null if it can't be one.
+ * "cbc.ca" -> https://cbc.ca/ ; keeps a typed http:// or https://, path and query. Other schemes are refused.
+ * @returns {{url: string, typedHttp: boolean} | null}
+ */
+export function parseExitInput(raw, ownOrigin = '') {
+  let s = String(raw || '').trim();
+  if (!s || /\s/.test(s)) return null;
+  const typedHttp = /^http:\/\//i.test(s);
+  if (!/^https?:\/\//i.test(s)) {
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return null; // ftp://, file://...
+    s = 'https://' + s;
+  }
+  let u;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  // Needs a real host name: a dot, and no leading/trailing dot.
+  const host = u.hostname;
+  if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.')) return null;
+  if (ownOrigin && u.origin === ownOrigin) return null; // leaving to this app would not leave
+  u.hash = '';
+  return { url: u.href, typedHttp };
+}
+
+/** The URL Leave quickly uses now: the saved one if it is still a plain web address, else the default. */
+export function exitUrlFor(profile) {
+  const v = profile && profile.exitUrl;
+  if (typeof v !== 'string' || !v) return DEFAULT_EXIT_URL;
+  try { const u = new URL(v); if ((u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password) return u.href; } catch { /* fall through */ }
+  return DEFAULT_EXIT_URL;
+}
+
+function withScheme(url, scheme) { const u = new URL(url); u.protocol = scheme; return u.href; }
+
+/**
+ * Decide https or http for a site the person typed.
+ * probe(httpsUrl) resolves 'ok' (an https answer came back), 'fail' (https refused or timed out while online),
+ * or 'unknown' (could not check: offline, or no service worker yet).
+ * @returns {Promise<{url: string, result: 'https'|'http'|'unchecked'} | null>}
+ */
+export async function resolveExitUrl(raw, probe, ownOrigin = '') {
+  const p = parseExitInput(raw, ownOrigin);
+  if (!p) return null;
+  const https = withScheme(p.url, 'https:');
+  let r = 'unknown';
+  try { r = await probe(https); } catch { r = 'unknown'; }
+  if (r === 'ok') return { url: https, result: 'https' };
+  if (r === 'fail') return { url: withScheme(p.url, 'http:'), result: 'http' };
+  // Not checked: keep what they typed (https unless they typed http://).
+  return { url: p.typedHttp ? withScheme(p.url, 'http:') : https, result: 'unchecked' };
+}
+
+/**
+ * Ask the service worker to try the https address once. The page's own security policy allows no outside
+ * requests, so the check runs in the worker: one GET, no cookies, no referrer, nothing read back.
+ */
+export function probeViaWorker(httpsUrl, timeoutMs = PROBE_MS) {
+  const sw = typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw || (typeof navigator.onLine === 'boolean' && !navigator.onLine)) return Promise.resolve('unknown');
+  return new Promise((resolve) => {
+    const ch = new MessageChannel();
+    // Give the worker its own timeout plus a little, in case it never answers (e.g. it was replaced).
+    const t = setTimeout(() => { ch.port1.close(); resolve('unknown'); }, timeoutMs + 1500);
+    ch.port1.onmessage = (e) => {
+      clearTimeout(t); ch.port1.close();
+      const r = e.data && e.data.result;
+      if (r === 'fail' && typeof navigator.onLine === 'boolean' && !navigator.onLine) return resolve('unknown');
+      resolve(r === 'ok' || r === 'fail' ? r : 'unknown');
+    };
+    try { sw.postMessage({ type: 'exit-probe', url: httpsUrl, timeoutMs }, [ch.port2]); } catch { clearTimeout(t); resolve('unknown'); }
+  });
+}

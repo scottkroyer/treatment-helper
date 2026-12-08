@@ -8,13 +8,15 @@ import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
+import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
 
-// Quick exit goes to a neutral, widely used site. [Guess] choice of site; Scott to confirm.
-const EXIT_URL = 'https://www.wikipedia.org/';
+// Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
+// Read before anything else so nothing can slow it down.
 function quickExit() {
+  const url = exitUrlFor(app.state.profile);
   dropIcsCache();
   try { document.body.innerHTML = ''; document.title = ''; } catch { /* ignore */ }
-  location.replace(EXIT_URL);
+  location.replace(url);
 }
 
 let renderedDay = '';
@@ -709,6 +711,7 @@ function renderSettings() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
   h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><p class="note">' + esc(t('exit.hint')) + '</p><p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
   try { proto = localStorage.getItem(PROTO_KEY); } catch { /* ignore */ }
@@ -720,6 +723,34 @@ function renderSettings() {
   h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
   $('v-settings').innerHTML = h;
 }
+
+function exitHost(url) { try { const u = new URL(url); return u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch { return url; } }
+function exitCard() {
+  const pr = app.state.profile;
+  const cur = exitUrlFor(pr);
+  const custom = cur !== DEFAULT_EXIT_URL;
+  return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
+    '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? exitHost(cur) : '') + '"></label>' +
+    '<div class="row"><button class="btn" data-act="exitsave" id="exit-save">' + esc(t('set.exitSave')) + '</button>' +
+    (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
+    '<p class="note muted" id="exit-msg" role="status" aria-live="polite"></p>' +
+    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p></div>';
+}
+async function saveExitSite() {
+  const inp = $('exit-url'), btn = $('exit-save'), msg = $('exit-msg');
+  if (!inp || !btn || btn.disabled) return;
+  const raw = inp.value.trim();
+  if (!raw) { app.state.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
+  btn.disabled = true; if (msg) msg.textContent = t('set.exitChecking');
+  const r = await resolveExitUrl(raw, (u) => probeViaWorker(u), location.origin);
+  btn.disabled = false;
+  if (!r) { if (msg) msg.textContent = t('set.exitBad'); inp.focus(); return; }
+  app.state.profile.exitUrl = r.url; save(false);
+  renderSettings();
+  setExitMsg(t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : 'set.exitUnchecked', { site: exitHost(r.url) }));
+}
+function setExitMsg(text) { const m = $('exit-msg'); if (m) m.textContent = text; }
 
 /* ---------- routing and i18n ---------- */
 function applyStatic() {
@@ -832,6 +863,8 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
+  if (act === 'exitsave') { saveExitSite(); return; }
+  if (act === 'exitdefault') { st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
   if (act === 'pickregion') {
     const r = $('region'); if (!r) return;
     r.scrollIntoView({ block: 'center' }); r.focus();
@@ -980,8 +1013,9 @@ document.addEventListener('click', async (ev) => {
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
-      const lang = st.profile.lang;
-      app.state = S.emptyState(); app.state.profile.lang = lang;
+      const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
+      // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
+      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
       app.index = indexBundle(null); app.dataCountry = '';
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
@@ -1144,6 +1178,7 @@ if (window.matchMedia) {
 // A tap or click on the state/province list (not arrow keys) folds the filters after the pick.
 document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = true; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.

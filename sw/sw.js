@@ -1,7 +1,8 @@
 // Service worker: makes the app open offline. Generated into dist/ at build time.
 // App files are cache-first (versioned). Dataset files under data/ are not cached here:
 // the app keeps the last good, hash-checked bundle in IndexedDB itself.
-// This worker never contacts any other site.
+// It contacts another site only when the person saves a Leave quickly site in Settings: one GET to that
+// https address (no cookies, no referrer, nothing read back), to learn whether it answers over https.
 // Calendar entries: the page puts a generated .ics into the 'th-cal' cache under cal/<random>.ics and
 // opens that URL; this worker answers it from the cache as text/calendar, so iPhone Safari shows its
 // "Add to Calendar" sheet instead of a download. The event text never leaves the device.
@@ -17,7 +18,28 @@ function calResponse(text) {
   return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-TH-Cal': '1' } });
 }
 // Leave quickly and Erase everything: forget any calendar file held in memory.
-self.addEventListener('message', (e) => { if (e.data && e.data.type === 'cal-clear') calHeld.clear(); });
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'cal-clear') calHeld.clear();
+  if (d.type === 'exit-probe' && e.ports && e.ports[0]) e.waitUntil(exitProbe(d, e.ports[0]));
+});
+// Leave quickly site check: does this https address answer at all? An opaque (no-cors) answer is enough;
+// a refused connection, bad certificate or no answer within the time limit counts as "fail".
+async function exitProbe(d, port) {
+  let url = null;
+  try { url = new URL(d.url); } catch { /* bad */ }
+  if (!url || url.protocol !== 'https:' || url.username || url.password || url.origin === self.location.origin) { port.postMessage({ result: 'unknown' }); return; }
+  const ms = Math.min(Math.max(Number(d.timeoutMs) || 4000, 1000), 8000);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  let result = 'fail';
+  try {
+    await fetch(url.href, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'follow', signal: ctl.signal });
+    result = 'ok';
+  } catch { result = 'fail'; }
+  clearTimeout(timer);
+  port.postMessage({ result });
+}
 async function pruneCal(c) {
   const cutoff = Date.now() - CAL_TTL;
   for (const k of await c.keys()) {

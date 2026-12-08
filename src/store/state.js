@@ -9,7 +9,7 @@ export function emptyState() {
   return {
     v: SCHEMA,
     // need defaults to 'any': programs that treat both together sort first (Scott, 2026-12-07).
-    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, introSeen: false, calTipSeen: false },
+    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, introSeen: false, calTipSeen: false, exitUrl: '' },
     myPrograms: {},
     calls: [],
     tasks: [],
@@ -30,6 +30,8 @@ export function normalize(p, { restore = false } = {}) {
   // before had discreet on only because it was the old default, so turn it off once.
   // A restored backup keeps whatever it says.
   if (p.profile && p.profile.calV !== 2) { if (!restore) s.profile.discreet = false; s.profile.calV = 2; }
+  // Leave quickly site: only a plain web address is kept (a restored backup could hold anything).
+  if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !/^https?:\/\//i.test(s.profile.exitUrl))) s.profile.exitUrl = '';
   s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];
