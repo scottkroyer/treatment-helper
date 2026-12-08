@@ -83,13 +83,15 @@ let toastTimer = 0;
 function toast(msg, undo) {
   const el = $('toast');
   // Keep a pending Undo (for example after Remove) on screen; announce the new message instead.
-  if (!undo && app.undo && el.classList.contains('on')) { $('sumlive').textContent = msg; return; }
+  if (!undo && app.undo && el.classList.contains('on') && msg === t('common.saved')) { $('sumlive').textContent = msg; return; }
   el.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-act="undo">' + esc(t('today.undo')) + '</button>' : '');
   el.classList.add('on');
   app.undo = undo || null;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.classList.remove('on'); app.undo = null; }, undo ? UNDO_MS : TOAST_MS);
 }
+/** A save the person didn't cause (data loaded, a hint seen): it must not end a pending Undo. */
+function saveInBackground() { const r = app.restoring; app.restoring = true; save(); app.restoring = r; }
 function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; app.restoring = true; save(); app.restoring = false; render(); }; }
 
 /* ---------- data ---------- */
@@ -114,10 +116,10 @@ async function loadData(c) {
   app.index = indexBundle(r.bundle);
   app.dataStale = r.stale;
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
-  if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) save();
+  if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) saveInBackground();
   // Keep each saved program's name, phones and address with the list, so they still show after
   // switching country in Find.
-  if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) save();
+  if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
   renderDataWarn();
   render();
 }
@@ -340,7 +342,8 @@ function callAskHtml() {
 }
 
 /** The call question sits above every view, so showing it never re-renders (and clears) a form. */
-function renderCallAsk() { const host = $('callask-host'); const html = callAskHtml(); if (host && host.innerHTML !== html) host.innerHTML = html; }
+let lastCallAsk = '';
+function renderCallAsk() { const host = $('callask-host'); const html = callAskHtml(); if (host && html !== lastCallAsk) { host.innerHTML = html; lastCallAsk = html; } }
 
 function renderToday() {
   const day = today();
@@ -426,6 +429,18 @@ function renderFind() {
     '</div><div class="row"><button class="btn" data-act="addcustom">' + esc(t('find.customAdd')) + '</button><span class="muted" id="c-msg" role="status"></span></div></div></details></div></div>';
   $('v-find').innerHTML = h;
   renderResults();
+}
+
+/** Run a re-render without losing what is half-typed in the current view's forms. */
+function keepTyped(fn) {
+  const key = (el) => el.id || ['data-appt', 'data-newtask-title', 'data-newtask-due'].map((a) => el.getAttribute(a) || '').join('|') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-newtask-title') || el.getAttribute('data-newtask-due') || '');
+  const sel = '#app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-f]):not([data-paper]), #app select[data-appt]';
+  const kept = new Map();
+  document.querySelectorAll(sel).forEach((el) => kept.set(key(el), el.value));
+  const openDetails = [...document.querySelectorAll('#app details[open]')].map((d) => d.querySelector('[data-appt], [data-newtask-title]')).filter(Boolean).map(key);
+  fn();
+  document.querySelectorAll(sel).forEach((el) => { const k = key(el); if (kept.has(k)) el.value = kept.get(k); });
+  openDetails.forEach((k) => { const el = [...document.querySelectorAll('#app [data-appt], #app [data-newtask-title]')].find((x) => key(x) === k); const d = el && el.closest('details'); if (d) d.open = true; });
 }
 
 /** Re-render Find without losing what was typed in the "add a program of your own" form. */
@@ -792,7 +807,7 @@ function toggleCalPick(b, id) {
   const gLink = '<a class="btn ghost" href="' + esc(googleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('cal.google')) + '</a>';
   // One short line at the moment of choosing; the full privacy note is one tap away.
   const gNote = '<details class="calmore"><summary>' + esc(t('cal.googleShort')) + '</summary><p class="hint">' + esc(t(app.state.profile.discreet ? 'cal.googleNote' : 'cal.googleNoteFull')) + '</p></details>';
-  if (!app.state.profile.calTipSeen) { app.state.profile.calTipSeen = true; save(); }
+  if (!app.state.profile.calTipSeen) { app.state.profile.calTipSeen = true; saveInBackground(); }
   // A plain link, so nothing leaves the device until this tap. noopener: the Google tab gets no handle back to this page.
   // Apple Calendar is offered only on Apple devices; elsewhere the same on-device file is a smaller "Other calendar" option.
   box.innerHTML = isIosOtherBrowser()
@@ -857,7 +872,7 @@ document.addEventListener('click', async (ev) => {
       // suggested follow-up, and say so with Undo. The date can be changed on My list.
       if (sug) S.addTask(st, { kind: sug.kind, myProgramId: id, due: sug.due, ...(sug.repeat ? { repeat: sug.repeat } : {}) });
       save();
-      if (app.view === 'find') renderResults(); else render();
+      if (app.view === 'find') renderResults(); else keepTyped(render);
       toast(sug ? t('call.followAdded', { date: niceDate(sug.due, getLang()) }) : t('common.saved'), u);
       return;
     }
@@ -940,7 +955,7 @@ document.addEventListener('click', async (ev) => {
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
     if (app.callAsk === id) app.callAsk = null;
     if (app.detailsOpen === id) app.detailsOpen = '';
-    save(); renderMine();
+    save(); renderMine(); renderCallAsk();
     toast(t('mine.removed', { name }), u);
   } else if (act === 'protoimport') {
     try {
@@ -1008,6 +1023,7 @@ document.addEventListener('change', async (ev) => {
     // With the keyboard, browsers fire change on each arrow key, so only a pointer pick folds; "Show results" folds otherwise.
     const byPointer = app.regionPointer; app.regionPointer = false;
     if (!pr.region || !byPointer || (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) {
+      if (pr.region) app.filtersOpen = true; // stay open until "Show results", so other filters don't fold away
       markRegionPick(); renderResults();
       if (pr.region && !document.querySelector('[data-act="filtersdone"]') && !(window.matchMedia && window.matchMedia('(min-width: 1024px)').matches)) {
         const r = $('region'); if (r) r.closest('.filtercard').insertAdjacentHTML('afterend', '<div class="row"><button class="btn small-btn" data-act="filtersdone">' + esc(t('find.doneFilters')) + '</button></div>');
@@ -1038,7 +1054,9 @@ document.addEventListener('change', async (ev) => {
     if (el.checked) app.state.steps[s] = 'done';
     else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
     else delete app.state.steps[s];
-    save(); return;
+    save(); renderSteps();
+    const again = document.querySelector('[data-step="' + CSS.escape(s) + '"]'); if (again) again.focus({ preventScroll: true });
+    return;
   }
   const id = el.getAttribute('data-id');
   if (el.getAttribute('data-ck')) {
@@ -1110,6 +1128,7 @@ if (window.matchMedia) {
 }
 // A tap or click on the state/province list (not arrow keys) folds the filters after the pick.
 document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = true; }, true);
+document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
 
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
