@@ -123,7 +123,7 @@ export default {
   'contact.web': 'Website',
 
   // Crisis
-  'crisis.lead': 'If you are in immediate danger, call 911. These lines are free and confidential.',
+  'crisis.lead': "If you are in immediate danger, call 911. Calling 988 is free in the US and Canada. You can ask any line how they handle your privacy.",
   'crisis.forYou': 'For you',
   'crisis.national': 'Across the country',
   'crisis.local': 'In your area',

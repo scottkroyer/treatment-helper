@@ -120,7 +120,7 @@ export default {
   'contact.tty': 'TTY',
   'contact.web': 'Sitio web',
 
-  'crisis.lead': 'Si está en peligro inmediato, llame al 911. Estas líneas son gratuitas y confidenciales.',
+  'crisis.lead': "Si está en peligro inmediato, llame al 911. Llamar al 988 es gratis en Estados Unidos y Canadá. Puede preguntar a cualquier línea cómo protege su privacidad.",
   'crisis.forYou': 'Para usted',
   'crisis.national': 'En todo el país',
   'crisis.local': 'En su zona',

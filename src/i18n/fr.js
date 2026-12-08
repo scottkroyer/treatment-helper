@@ -120,7 +120,7 @@ export default {
   'contact.tty': 'ATS',
   'contact.web': 'Site web',
 
-  'crisis.lead': 'Si vous êtes en danger immédiat, appelez le 911. Ces lignes sont gratuites et confidentielles.',
+  'crisis.lead': "Si vous êtes en danger immédiat, appelez le 911. L’appel au 988 est gratuit aux États-Unis et au Canada. Vous pouvez demander à chaque ligne comment elle protège votre vie privée.",
   'crisis.forYou': 'Pour vous',
   'crisis.national': 'Partout au pays',
   'crisis.local': 'Dans votre région',
