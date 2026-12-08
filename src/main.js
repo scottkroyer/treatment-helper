@@ -705,8 +705,10 @@ function renderCrisis() {
   const pr = app.state.profile;
   let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
   // The two numbers that work everywhere in the US and Canada, as big buttons first.
-  h += '<div class="crisis-quick"><a class="btn big solid-danger" href="tel:911">' + esc(t('crisis.call911')) + '</a>' +
-    '<a class="btn big" href="tel:988">' + esc(t('crisis.call988')) + '</a><a class="btn big ghost" href="sms:988">' + esc(t('crisis.text988')) + '</a></div>';
+  // Each with a short line on when to use it (wording from SAMHSA's 988 FAQ and 988.ca).
+  const quick = (cls, href, label, hint) => '<div class="cq"><a class="btn big' + cls + '" href="' + href + '" aria-describedby="' + hint + '">' + esc(t(label)) + '</a><p class="cq-hint" id="' + hint + '">' + esc(t('crisis.' + hint.replace('h-', 'hint'))) + '</p></div>';
+  h += '<div class="crisis-quick">' + quick(' solid-danger', 'tel:911', 'crisis.call911', 'h-911') +
+    quick('', 'tel:988', 'crisis.call988', 'h-Call988') + quick(' ghost', 'sms:988', 'crisis.text988', 'h-Text988') + '</div>';
   const lines = app.index.bundle ? app.index.bundle.crisisLines : FALLBACK_LINES;
   const g = groupCrisisLines(lines, pr.region, pr.audience, pr.youth);
   const block = (title, arr) => (arr.length ? '<h2 class="grp">' + esc(title) + '</h2><div class="card">' + arr.map(lineHtml).join('') + '</div>' : '');
