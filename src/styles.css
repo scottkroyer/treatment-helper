@@ -21,6 +21,16 @@ button,select,input,textarea{font:inherit;color:inherit}
 
 header.top{padding:12px 16px 8px}
 header.top h1{font-size:1.35rem}
+/* Small mark beside the title: same row as the language picker, so it adds no height. */
+h1.brand{display:flex;align-items:center;gap:8px;min-width:0}
+h1.brand .mark{flex:none;width:28px;height:28px;--mk-dark:#17535e;--mk-soft:#93b893}
+.mark .mk-heart{fill:var(--mk-soft);stroke:var(--mk-dark)}.mark .mk-needle{fill:var(--mk-dark)}.mark .mk-facet{fill:var(--mk-soft)}
+@media (prefers-color-scheme:dark){h1.brand .mark{--mk-dark:#5fa9ad}}
+.about{display:flex;gap:14px;align-items:center}
+.about img{flex:none;width:88px;height:88px}
+.about p{margin:4px 0 0}
+/* The logo's dark teal fades on the dark card, so give it a light disc behind it. */
+@media (prefers-color-scheme:dark){.about img{background:#eef2ee;border-radius:50%;padding:4px}}
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .home-btn:hover{border-color:var(--accent)}
