@@ -435,10 +435,12 @@ function keepTyped(fn) {
   const sel = '#app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-f]):not([data-paper]), #app select[data-appt]';
   const kept = new Map();
   document.querySelectorAll(sel).forEach((el) => kept.set(key(el), el.value));
-  const openDetails = [...document.querySelectorAll('#app details[open]:not(.mp-more)')].map((d) => d.querySelector('[data-appt], [data-newtask-title]')).filter((el) => el && !el.closest('details:not([open])')).filter((el, i, a) => a.indexOf(el) === i).map(key);
+  // Open sections other than "Details and notes" (which app.detailsOpen restores), keyed by their card and summary text.
+  const dkey = (d) => { const c = d.closest('article'); return (c ? c.id : '') + '|' + (d.querySelector('summary') || {}).textContent; };
+  const openDetails = [...document.querySelectorAll('#app details[open]:not(.mp-more)')].map(dkey);
   fn();
   document.querySelectorAll(sel).forEach((el) => { const k = key(el); if (kept.has(k)) el.value = kept.get(k); });
-  openDetails.forEach((k) => { const el = [...document.querySelectorAll('#app [data-appt], #app [data-newtask-title]')].find((x) => key(x) === k); const d = el && el.closest('details'); if (d) d.open = true; });
+  document.querySelectorAll('#app details:not(.mp-more)').forEach((d) => { if (openDetails.includes(dkey(d))) d.open = true; });
 }
 
 /** Re-render Find without losing what was typed in the "add a program of your own" form. */
@@ -1074,13 +1076,14 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.getAttribute('data-f') === 'status') { S.setStatus(app.state, id, el.value); app.mineFilter = null; if (app.reschedule && app.reschedule.id === id) app.reschedule = null; save(false); renderMine(); return; }
   if (el.id === 'restore' && el.files && el.files[0]) {
-    const msg = $('bk-msg');
+    let done = '';
     try {
       const p = JSON.parse(await el.files[0].text());
-      if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); msg.textContent = t('set.protoDone', { n }); }
+      if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); done = t('set.protoDone', { n }); }
       else if (p && p.v === S.SCHEMA && p.myPrograms) {
-        app.state = S.normalize(p, { restore: true }); msg.textContent = t('set.restored');
-        app.undo = null; app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
+        app.state = S.normalize(p, { restore: true }); done = t('set.restored');
+        app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on');
+        app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
       }
       else throw new Error('bad');
       setLang(app.state.profile.lang || getLang()); setCountry(app.state.profile.country);
@@ -1089,7 +1092,8 @@ document.addEventListener('change', async (ev) => {
         S.refreshSnapshots(app.state, (x) => { const rid = resolveId(app.index, x); return rid ? app.index.byId.get(rid) : null; });
       }
       save(); applyStatic(); ensureData(); render();
-    } catch { msg.textContent = t('set.restoreBad'); }
+      const m = $('bk-msg'); if (m) m.textContent = done; // after render, which rebuilt Settings
+    } catch { const m = $('bk-msg'); if (m) m.textContent = t('set.restoreBad'); }
     el.value = '';
   }
 });
