@@ -729,8 +729,8 @@ function renderSettings() {
   let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
   // Plain-language privacy: what stays here, what happens once you leave the app, and what loses local data.
   h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><ul class="privlist">' +
-    ['set.privLocal', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
-    '<p class="note">' + esc(t('exit.hint')) + '</p><p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
