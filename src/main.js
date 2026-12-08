@@ -82,8 +82,6 @@ function updateBadge() {
 let toastTimer = 0;
 function toast(msg, undo) {
   const el = $('toast');
-  // Keep a pending Undo (for example after Remove) on screen; announce the new message instead.
-  if (!undo && app.undo && el.classList.contains('on') && msg === t('common.saved')) { $('sumlive').textContent = msg; return; }
   el.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-act="undo">' + esc(t('today.undo')) + '</button>' : '');
   el.classList.add('on');
   app.undo = undo || null;
@@ -437,7 +435,7 @@ function keepTyped(fn) {
   const sel = '#app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-f]):not([data-paper]), #app select[data-appt]';
   const kept = new Map();
   document.querySelectorAll(sel).forEach((el) => kept.set(key(el), el.value));
-  const openDetails = [...document.querySelectorAll('#app details[open]')].map((d) => d.querySelector('[data-appt], [data-newtask-title]')).filter(Boolean).map(key);
+  const openDetails = [...document.querySelectorAll('#app details[open]:not(.mp-more)')].map((d) => d.querySelector('[data-appt], [data-newtask-title]')).filter((el) => el && !el.closest('details:not([open])')).filter((el, i, a) => a.indexOf(el) === i).map(key);
   fn();
   document.querySelectorAll(sel).forEach((el) => { const k = key(el); if (kept.has(k)) el.value = kept.get(k); });
   openDetails.forEach((k) => { const el = [...document.querySelectorAll('#app [data-appt], #app [data-newtask-title]')].find((x) => key(x) === k); const d = el && el.closest('details'); if (d) d.open = true; });
@@ -949,7 +947,9 @@ document.addEventListener('click', async (ev) => {
   }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
-    const u = snapshot();
+    const restore = snapshot();
+    const place = { detailsOpen: app.detailsOpen, callAsk: app.callAsk };
+    const u = () => { app.detailsOpen = place.detailsOpen; app.callAsk = place.callAsk; restore(); };
     const name = st.myPrograms[id] ? programName(id) : '';
     S.removeProgram(st, id);
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
@@ -977,6 +977,7 @@ document.addEventListener('click', async (ev) => {
       const lang = st.profile.lang;
       app.state = S.emptyState(); app.state.profile.lang = lang;
       app.index = indexBundle(null); app.dataCountry = '';
+      app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
       const w = $('wipe'); if (w) w.textContent = t('set.erased');
@@ -1054,7 +1055,7 @@ document.addEventListener('change', async (ev) => {
     if (el.checked) app.state.steps[s] = 'done';
     else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
     else delete app.state.steps[s];
-    save(); renderSteps();
+    save(); keepTyped(renderSteps);
     const again = document.querySelector('[data-step="' + CSS.escape(s) + '"]'); if (again) again.focus({ preventScroll: true });
     return;
   }
