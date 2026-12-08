@@ -185,7 +185,7 @@ body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 .filters-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 .filters-sum span{font-weight:600}
 #v-find .addown{margin-top:20px}
-#results h2:focus{outline:none}
+#results h2:focus:not(:focus-visible){outline:none}
 /* Crisis help: each line is one block with its own buttons */
 .line{padding:12px 0;border-bottom:1px solid var(--line)}
 .line:last-child{border-bottom:0}

@@ -118,6 +118,7 @@ export function addProgram(state, id, custom, program) {
 export function programSnapshot(p) {
   if (!p || !p.name) return null;
   const snap = { name: p.name, locality: p.locality || '', region: p.region || '' };
+  if (p.status && p.status !== 'active') snap.status = p.status;
   if (p.address) {
     snap.address = p.address;
     if (p.postalCode) snap.postalCode = p.postalCode;
@@ -161,6 +162,16 @@ export function logCall(state, id, outcome, on = today()) {
   });
   if (!o.followDays) return null;
   return { kind: o.taskKind, due: addDays(on, o.followDays), repeat: o.repeatDays ? { everyDays: o.repeatDays } : undefined };
+}
+
+/**
+ * Add a suggested follow-up (call back, referral check, waitlist check-in) for a program, or move
+ * the open one of the same kind to the new date, so answering twice never makes two series.
+ */
+export function setFollowUp(state, myProgramId, { kind, due, repeat }) {
+  const open = state.tasks.find((tk) => tk.myProgramId === myProgramId && !tk.done && tk.kind === kind);
+  if (open) { open.due = due; if (repeat) open.repeat = repeat; delete open.snoozedFrom; return open; }
+  return addTask(state, { kind, myProgramId, due, ...(repeat ? { repeat } : {}) });
 }
 
 export function addTask(state, task) {

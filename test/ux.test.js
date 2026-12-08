@@ -66,3 +66,13 @@ test('saved programs keep a copy of name, phones and address', () => {
   assert.equal(st.myPrograms.y.snap.name, 'Other');
   assert.equal(S.refreshSnapshots(st, (id) => (id === 'y' ? { ...p, name: 'Other' } : id === 'x' ? p : null)), false);
 });
+
+test('a repeated call answer moves the open follow-up instead of adding another', () => {
+  const st = S.emptyState();
+  S.addProgram(st, 'a');
+  S.setFollowUp(st, 'a', { kind: 'callback', due: '2026-12-09' });
+  S.setFollowUp(st, 'a', { kind: 'callback', due: '2026-12-11' });
+  S.setFollowUp(st, 'a', { kind: 'checkin', due: '2026-12-14', repeat: { everyDays: 7 } });
+  S.setFollowUp(st, 'a', { kind: 'checkin', due: '2026-12-21', repeat: { everyDays: 7 } });
+  assert.deepEqual(st.tasks.map((tk) => tk.kind + ':' + tk.due), ['callback:2026-12-11', 'checkin:2026-12-21']);
+});

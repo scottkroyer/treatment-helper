@@ -147,7 +147,7 @@ function program(id) {
   // When the program's own country is loaded and it isn't there, it has left the dataset.
   if (mp && mp.snap) {
     const gone = !!(app.index.bundle && !app.dataStale && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry);
-    return { id, ...mp.snap, status: gone ? 'inactive' : 'active', fromSnap: true };
+    return { id, ...mp.snap, status: gone ? 'inactive' : (mp.snap.status || 'active'), fromSnap: true };
   }
   return null;
 }
@@ -859,6 +859,8 @@ document.addEventListener('click', async (ev) => {
     app.mineFilter = null;
     const fromAsk = b.getAttribute('data-from') === 'ask';
     const u = fromAsk ? snapshot() : null;
+    // "Not a fit" for a program that isn't on the list: nothing to track.
+    if (!st.myPrograms[id] && b.getAttribute('data-o') === 'no') { if (app.callAsk === id) app.callAsk = null; renderCallAsk(); return; }
     // Logging a call to a program from Find puts it on the list.
     if (!st.myPrograms[id]) S.addProgram(st, id, null, program(id));
     const sug = S.logCall(st, id, b.getAttribute('data-o'));
@@ -868,7 +870,7 @@ document.addEventListener('click', async (ev) => {
     if (fromAsk) {
       // From the question after a call: keep the person where they were (often Find), add the
       // suggested follow-up, and say so with Undo. The date can be changed on My list.
-      if (sug) S.addTask(st, { kind: sug.kind, myProgramId: id, due: sug.due, ...(sug.repeat ? { repeat: sug.repeat } : {}) });
+      if (sug) S.setFollowUp(st, id, sug);
       save();
       if (app.view === 'find') renderResults(); else keepTyped(render);
       toast(sug ? t('call.followAdded', { date: niceDate(sug.due, getLang()) }) : t('common.saved'), u);
@@ -879,7 +881,7 @@ document.addEventListener('click', async (ev) => {
     const f = $('pf-date'); if (f) f.focus();
   } else if (act === 'propok' && app.proposal) {
     const due = ($('pf-date') && $('pf-date').value) || app.proposal.due;
-    S.addTask(st, { kind: app.proposal.kind, myProgramId: app.proposal.id, due, ...(app.proposal.repeat ? { repeat: app.proposal.repeat } : {}) });
+    S.setFollowUp(st, app.proposal.id, { kind: app.proposal.kind, due, repeat: app.proposal.repeat });
     app.proposal = null; save(false); renderMine();
   } else if (act === 'propskip') { app.proposal = null; renderMine(); }
   else if (act === 'addtask') {
@@ -948,8 +950,8 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
     const restore = snapshot();
-    const place = { detailsOpen: app.detailsOpen, callAsk: app.callAsk };
-    const u = () => { app.detailsOpen = place.detailsOpen; app.callAsk = place.callAsk; restore(); };
+    const place = { detailsOpen: app.detailsOpen, callAsk: app.callAsk, reschedule: app.reschedule, proposal: app.proposal };
+    const u = () => { Object.assign(app, place); restore(); };
     const name = st.myPrograms[id] ? programName(id) : '';
     S.removeProgram(st, id);
     if (app.reschedule && app.reschedule.id === id) app.reschedule = null;
@@ -1076,11 +1078,17 @@ document.addEventListener('change', async (ev) => {
     try {
       const p = JSON.parse(await el.files[0].text());
       if (S.isPrototypeBackup(p)) { const n = S.importPrototype(app.state, p); msg.textContent = t('set.protoDone', { n }); }
-      else if (p && p.v === S.SCHEMA && p.myPrograms) { app.state = S.normalize(p, { restore: true }); msg.textContent = t('set.restored'); }
+      else if (p && p.v === S.SCHEMA && p.myPrograms) {
+        app.state = S.normalize(p, { restore: true }); msg.textContent = t('set.restored');
+        app.undo = null; app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.proposal = null; app.outcomeOpen = ''; app.reschedule = null;
+      }
       else throw new Error('bad');
       setLang(app.state.profile.lang || getLang()); setCountry(app.state.profile.country);
-      if (app.index.bundle) S.migrateAliases(app.state, (x) => resolveId(app.index, x));
-      save(); applyStatic(); ensureData();
+      if (app.index.bundle) {
+        S.migrateAliases(app.state, (x) => resolveId(app.index, x));
+        S.refreshSnapshots(app.state, (x) => { const rid = resolveId(app.index, x); return rid ? app.index.byId.get(rid) : null; });
+      }
+      save(); applyStatic(); ensureData(); render();
     } catch { msg.textContent = t('set.restoreBad'); }
     el.value = '';
   }
