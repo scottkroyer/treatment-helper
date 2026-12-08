@@ -738,6 +738,7 @@ function renderSettings() {
     '<label class="btn ghost" for="restore">' + esc(t('set.backupLoad')) + '</label><input type="file" id="restore" accept="application/json,.json,.txt" hidden></div>' +
     '<p class="note muted" id="bk-msg" role="status"></p><p class="note muted small">' + esc(t('set.sharedDevice')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
+  h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note muted">' + esc(t('app.tagline')) + '</p></div></div>';
   $('v-settings').innerHTML = h;
 }
 
