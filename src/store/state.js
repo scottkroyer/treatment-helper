@@ -8,7 +8,8 @@ export const SCHEMA = 2;
 export function emptyState() {
   return {
     v: SCHEMA,
-    profile: { country: '', region: '', need: 'both', audience: 'any', youth: false, lang: '', discreet: false, calV: 2 },
+    // need defaults to 'any': programs that treat both together sort first (Scott, 2026-12-07).
+    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, introSeen: false, calTipSeen: false },
     myPrograms: {},
     calls: [],
     tasks: [],
@@ -103,9 +104,44 @@ export function migrateAliases(state, resolveId) {
   return changed;
 }
 
-export function addProgram(state, id, custom) {
+export function addProgram(state, id, custom, program) {
   if (state.myPrograms[id]) return;
-  state.myPrograms[id] = { programId: id, status: 'new', contact: '', quotedWait: '', checkInRule: '', notes: '', questions: {}, addedAt: today(), ...(custom ? { custom } : {}) };
+  const snap = program ? programSnapshot(program) : null;
+  state.myPrograms[id] = { programId: id, status: 'new', contact: '', quotedWait: '', checkInRule: '', notes: '', questions: {}, addedAt: today(), ...(custom ? { custom } : {}), ...(snap ? { snap } : {}) };
+}
+
+/**
+ * A copy of what the person needs to act on a saved program (name, phones, address), kept with
+ * their list on the device. My list and Today fall back to it when the program's country is not
+ * the one loaded in Find, or when the program has left the dataset.
+ */
+export function programSnapshot(p) {
+  if (!p || !p.name) return null;
+  const snap = { name: p.name, locality: p.locality || '', region: p.region || '' };
+  if (p.status && p.status !== 'active') snap.status = p.status;
+  if (p.address) {
+    snap.address = p.address;
+    if (p.postalCode) snap.postalCode = p.postalCode;
+    if (p.addressConfirmed === false) { snap.addressConfirmed = false; if (p.addressNote) snap.addressNote = p.addressNote; }
+  }
+  const contacts = (p.contacts || []).filter((c) => c && (c.kind === 'call' || c.kind === 'text' || c.kind === 'tty') && c.value)
+    .map((c) => { const o = { kind: c.kind, value: c.value }; if (c.role) o.role = c.role; if (c.keyword) o.keyword = c.keyword; if (c.label) o.label = c.label; return o; });
+  if (contacts.length) snap.contacts = contacts;
+  return snap;
+}
+
+/** Refresh saved snapshots from loaded program data. Returns true when any changed. */
+export function refreshSnapshots(state, lookup) {
+  let changed = false;
+  Object.keys(state.myPrograms).forEach((id) => {
+    const mp = state.myPrograms[id];
+    if (mp.custom) return;
+    const p = lookup(id);
+    if (!p) return;
+    const snap = programSnapshot(p);
+    if (snap && JSON.stringify(snap) !== JSON.stringify(mp.snap)) { mp.snap = snap; changed = true; }
+  });
+  return changed;
 }
 
 export function removeProgram(state, id) {
@@ -126,6 +162,16 @@ export function logCall(state, id, outcome, on = today()) {
   });
   if (!o.followDays) return null;
   return { kind: o.taskKind, due: addDays(on, o.followDays), repeat: o.repeatDays ? { everyDays: o.repeatDays } : undefined };
+}
+
+/**
+ * Add a suggested follow-up (call back, referral check, waitlist check-in) for a program, or move
+ * the open one of the same kind to the new date, so answering twice never makes two series.
+ */
+export function setFollowUp(state, myProgramId, { kind, due, repeat }) {
+  const open = state.tasks.find((tk) => tk.myProgramId === myProgramId && !tk.done && tk.kind === kind);
+  if (open) { open.due = due; if (repeat) open.repeat = repeat; delete open.snoozedFrom; return open; }
+  return addTask(state, { kind, myProgramId, due, ...(repeat ? { repeat } : {}) });
 }
 
 export function addTask(state, task) {
