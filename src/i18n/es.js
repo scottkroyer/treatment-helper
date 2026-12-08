@@ -350,7 +350,7 @@ export default {
   'mine.noTasks': "Todavía no hay próximos pasos.",
   'mine.changeStatus': "Cambiar estado",
   'mine.removed': "Se quitó {name}.",
-  'crisis.hint911': "Peligro ahora mismo: alguien intentó quitarse la vida, o una emergencia médica como una sobredosis.",
+  'crisis.hint911': "Peligro ahora mismo: alguien intentó quitarse la vida o hacerse daño grave, o una emergencia médica como una sobredosis.",
   'crisis.hintCall988': "Pensamientos suicidas o una crisis de salud mental. Responde un consejero capacitado, gratis, las 24 horas.",
   'crisis.hintCall988.US': "Pensamientos suicidas, una crisis de salud mental o de consumo de sustancias, o preocupación por otra persona. Responde un consejero capacitado, gratis, las 24 horas.",
   'crisis.hintCall988.CA': "Pensamientos suicidas o una crisis de salud mental. Responde una persona capacitada en inglés o francés, gratis, las 24 horas.",

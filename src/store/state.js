@@ -2,6 +2,7 @@
 // Programs are referenced by dataset id only, so the dataset can be replaced without touching this.
 import { uid, today, addDays } from '../util.js';
 import { OUTCOMES, STATUSES } from '../content/guide.js';
+import { parseExitInput } from '../exit.js';
 
 export const SCHEMA = 2;
 
@@ -31,7 +32,8 @@ export function normalize(p, { restore = false } = {}) {
   // A restored backup keeps whatever it says.
   if (p.profile && p.profile.calV !== 2) { if (!restore) s.profile.discreet = false; s.profile.calV = 2; }
   // Leave quickly site: only a plain web address is kept (a restored backup could hold anything).
-  if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !/^https?:\/\//i.test(s.profile.exitUrl))) s.profile.exitUrl = '';
+  // Same check as typing it in Settings, so Leave quickly never quietly falls back to the default.
+  if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !(/^https?:\/\//i.test(s.profile.exitUrl) && parseExitInput(s.profile.exitUrl)))) s.profile.exitUrl = '';
   s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];

@@ -47,3 +47,7 @@ test("the app's own host is refused whatever the scheme or www", () => {
   assert.equal(parseExitInput('www.me.github.io', 'https://me.github.io'), null);
   assert.ok(parseExitInput('other.github.io', 'https://me.github.io'));
 });
+
+test('a restored site that Leave quickly could not use is dropped, so the device keeps its own', () => {
+  for (const bad of ['https://', 'https://localhost/', 'https://intranet/']) assert.equal(S.normalize({ profile: { exitUrl: bad } }).profile.exitUrl, '', bad);
+});

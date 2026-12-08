@@ -357,7 +357,7 @@ export default {
   'mine.noTasks': "No next steps yet.",
   'mine.changeStatus': "Change status",
   'mine.removed': "Removed {name}.",
-  'crisis.hint911': "Danger right now: someone has tried to end their life, or a medical emergency such as an overdose.",
+  'crisis.hint911': "Danger right now: someone has tried to end their life or seriously hurt themselves, or a medical emergency such as an overdose.",
   'crisis.hintCall988': "Thoughts of suicide or a mental health crisis. A trained counselor answers, free, 24/7.",
   'crisis.hintCall988.US': "Thoughts of suicide, a mental health or substance use crisis, or worry about someone else. A trained counselor answers, free, 24/7.",
   'crisis.hintCall988.CA': "Thoughts of suicide or a mental health crisis. A trained responder answers in English or French, free, 24/7.",

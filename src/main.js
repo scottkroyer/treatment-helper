@@ -441,10 +441,9 @@ function placeFooter(out = false) {
   const f = document.querySelector('footer'); if (!f) return;
   const wide = window.matchMedia && window.matchMedia(WIDE).matches;
   const side = !out && app.view === 'find' && wide ? document.querySelector('#v-find .find-side') : null;
-  // Inside <main> a footer loses its landmark role, so give it back while it sits in the column.
-  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); f.setAttribute('role', 'contentinfo'); return; }
+  if (side) { if (f.parentNode !== side) side.appendChild(f); f.classList.add('in-side'); f.classList.remove('wrap'); return; }
   if (f.parentNode !== document.body) document.body.insertBefore(f, $('toast'));
-  f.classList.remove('in-side'); f.classList.add('wrap'); f.removeAttribute('role');
+  f.classList.remove('in-side'); f.classList.add('wrap');
 }
 
 /** Run a re-render without losing what is half-typed in the current view's forms. */
@@ -770,7 +769,9 @@ async function saveExitSite() {
   if (!r) { const b2 = $('exit-save'); if (b2) b2.disabled = false; if ($('exit-url')) $('exit-url').readOnly = false; setExitMsg(t('set.exitBad')); const i2 = $('exit-url'); if (i2) i2.focus(); return; }
   app.state.profile.exitUrl = r.url; save(false);
   renderSettings();
-  setExitMsg(t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : r.result === 'unreachable' ? 'set.exitUnreachable' : 'set.exitUnchecked', { site: exitHost(r.url) }));
+  const text = t(r.result === 'https' ? 'set.exitOkHttps' : r.result === 'http' ? 'set.exitOkHttp' : r.result === 'unreachable' ? 'set.exitUnreachable' : 'set.exitUnchecked', { site: exitHost(r.url) });
+  // Left Settings while it checked: still say how it went (a typo warning matters).
+  if (app.view === 'settings') setExitMsg(text); else toast(text);
 }
 /** Any other change to the site (reset, erase, restore) cancels a check still running. */
 function cancelExitCheck() { app.exitSeq++; app.exitChecking = false; }
@@ -1036,6 +1037,7 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'wipe') {
     if (b.getAttribute('data-armed')) {
       cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
+      clearTimeout(saveTimer); // and a save still queued can't write the old data back
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
