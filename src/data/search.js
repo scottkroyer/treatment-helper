@@ -94,7 +94,9 @@ export function parseQuery(q) {
   const terms = [];
   for (let i = 0; i < words.length;) {
     let n = Math.min(LONGEST_PHRASE, words.length - i);
-    for (; n > 1 && !SYNONYMS.has(words.slice(i, i + n).join(' ')); n--);
+    // The last words may be a multi-word synonym still being typed ("sober liv").
+    const isPhrase = (n) => { const ph = words.slice(i, i + n).join(' '); return SYNONYMS.has(ph) || (i + n === words.length && !!synonymTags(ph)); };
+    for (; n > 1 && !isPhrase(n); n--);
     const text = words.slice(i, i + n).join(' ');
     const tags = synonymTags(text);
     // Filler words ("near me", "centre", "de") and Chinese leftovers (program text is mostly English)
@@ -106,12 +108,13 @@ export function parseQuery(q) {
 }
 
 // While someone is still typing, "deto" should already find detox: a word of 4+ letters that starts
-// a synonym counts as that synonym. Chinese synonyms must match whole.
+// a synonym (and covers most of it) counts as that synonym. Chinese synonyms must match whole.
 function synonymTags(text) {
   if (SYNONYMS.has(text)) return SYNONYMS.get(text);
   if (text.length < 4 || CJK.test(text)) return null;
   const tags = new Set();
-  for (const [k, v] of SYNONYMS) if (k.startsWith(text)) v.forEach((t) => tags.add(t));
+  // Only when most of the synonym is typed, so "hopi" (a place) does not become "hopital".
+  for (const [k, v] of SYNONYMS) if (k.startsWith(text) && text.length >= k.length * 0.6) v.forEach((t) => tags.add(t));
   return tags.size ? [...tags] : null;
 }
 
@@ -144,7 +147,7 @@ export function matchQuery(p, terms) {
   for (const t of terms) {
     const text = hasText(c.all, t.text);
     if (!text && !(t.tags && t.tags.some((g) => c.services.has(g)))) {
-      if (t.soft) continue;
+      if (t.soft) { inName = false; continue; }
       return 0;
     }
     if (!hasText(c.name, t.text)) inName = false;
@@ -159,7 +162,7 @@ const MEETING_WORDS = [
   'alcooliques anonymes', 'narcotiques anonymes', 'reunion', 'reunions', 'groupe d entraide',
   'alcoholicos anonimos', 'narcoticos anonimos', 'reuniones', '12 pasos', 'doce pasos',
   'a a', 'n a', // "A.A.", "N.A."
-  '匿名戒酒会', '匿名戒毒会', '嗜酒者互诫协会', '戒酒会', '互助会', '十二步', '聚会', '会议', '戒酒',
+  '匿名戒酒会', '匿名戒毒会', '嗜酒者互诫协会', '戒酒会', '互助会', '十二步', '聚会',
 ].map(fold);
 
 /** True when the query asks for AA/NA-style meetings. */

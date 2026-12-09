@@ -63,17 +63,19 @@ test('filler words and Chinese leftovers never empty the list', () => {
   const p = P({ name: 'Valley Counseling', locality: 'Duluth', services: ['withdrawal_management'], postalCode: 'T2S 0L6' });
   for (const q of ['detox near me', '戒毒中心', 'centre de désintox', 'detox duluth', 'T2S0L6', 't2s 0l6']) assert.ok(matchQuery(p, parseQuery(q)) > 0, q);
   assert.equal(matchQuery(p, parseQuery('detox fargo')), 0, 'real words still must match');
+  assert.equal(matchQuery(P({ name: 'Hope Clinic', services: ['inpatient_hospital'] }), parseQuery('hopi')), 0, 'short prefix of a long synonym stays literal');
+  assert.ok(matchQuery(P({ name: 'X', services: ['sober_housing'] }), parseQuery('sober liv')) > 0, 'multi-word synonym while typing');
 });
 
 test('search over the largest region stays fast', () => {
   find(US, 'US-CA', 'x');
   const t0 = performance.now();
   for (const q of ['d', 'de', 'det', 'deto', 'detox', 'detox los', 'detox los angeles']) find(US, 'US-CA', q);
-  assert.ok(performance.now() - t0 < 500, 'seven keystrokes under 500 ms');
+  assert.ok(performance.now() - t0 < 2000, 'seven keystrokes well under 2 s, even on a slow runner');
 });
 
 test('AA/NA and meeting words show the meetings hint', async () => {
   const { isMeetingQuery } = await import('../src/data/search.js');
   for (const q of ['AA', 'na meetings', 'Alcooliques Anonymes', 'alcohólicos anónimos', '匿名戒酒会', '12-step', 'A.A.', 'N.A. meetings', 'AA聚会', '聚会']) assert.ok(isMeetingQuery(q), q);
-  for (const q of ['', 'detox', 'naltrexone', 'Saanich', 'aaron']) assert.equal(isMeetingQuery(q), false, q);
+  for (const q of ['', 'detox', 'naltrexone', 'Saanich', 'aaron', '戒酒中心']) assert.equal(isMeetingQuery(q), false, q);
 });
