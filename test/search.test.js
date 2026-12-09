@@ -58,3 +58,9 @@ test('search over the largest region stays fast', () => {
   for (const q of ['d', 'de', 'det', 'deto', 'detox', 'detox los', 'detox los angeles']) find(US, 'US-CA', q);
   assert.ok(performance.now() - t0 < 500, 'seven keystrokes under 500 ms');
 });
+
+test('AA/NA and meeting words show the meetings hint', async () => {
+  const { isMeetingQuery } = await import('../src/data/search.js');
+  for (const q of ['AA', 'na meetings', 'Alcooliques Anonymes', 'alcohólicos anónimos', '匿名戒酒会', '12-step']) assert.ok(isMeetingQuery(q), q);
+  for (const q of ['', 'detox', 'naltrexone', 'Saanich', 'aaron']) assert.equal(isMeetingQuery(q), false, q);
+});

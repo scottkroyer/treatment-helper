@@ -5,6 +5,7 @@ import * as db from './store/db.js';
 import * as S from './store/state.js';
 import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
+import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
@@ -502,6 +503,11 @@ function renderResults() {
   }
   const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
   let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
+  if (isMeetingQuery(app.q)) {
+    h += '<div class="card meet-hint"><p>' + esc(t('find.meetings')) + '</p><div class="row">' +
+      '<a class="btn ghost" href="https://www.aa.org/find-aa" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsAA')) + '</a>' +
+      '<a class="btn ghost" href="https://na.org/meetingsearch/" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsNA')) + '</a></div></div>';
+  }
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.

@@ -135,3 +135,18 @@ export function matchQuery(p, terms) {
   }
   return inName ? 2 : 1;
 }
+
+// Words that mean mutual-help meetings (AA, NA). Meetings are not in the dataset, so Find shows a hint
+// that points to the official meeting finders instead of guessing at programs.
+const MEETING_WORDS = [
+  'aa', 'na', 'alcoholics anonymous', 'narcotics anonymous', '12 step', 'twelve step', 'meeting', 'meetings',
+  'alcooliques anonymes', 'narcotiques anonymes', 'reunion', 'reunions', 'groupe d entraide',
+  'alcoholicos anonimos', 'narcoticos anonimos', 'reuniones', '12 pasos', 'doce pasos',
+  '匿名戒酒会', '匿名戒毒会', '嗜酒者互诫协会', '戒酒会', '互助会', '十二步',
+].map(fold);
+
+/** True when the query asks for AA/NA-style meetings. */
+export function isMeetingQuery(q) {
+  const f = ' ' + fold(q) + ' ';
+  return MEETING_WORDS.some((w) => (CJK.test(w) ? f.includes(w) : f.includes(' ' + w + ' ')));
+}
