@@ -1,3 +1,5 @@
+import { parseQuery, matchQuery } from './search.js';
+
 // Pure filtering and sorting for programs and crisis lines. No DOM, so it is unit-tested.
 
 export function matchNeed(p, need) {
@@ -19,14 +21,16 @@ export function matchAudience(a, audience, youth) {
 }
 
 export function filterPrograms(programs, f) {
-  const q = (f.q || '').trim().toLowerCase();
+  const terms = parseQuery(f.q || '');
+  const hit = new Map();
   return programs
     .filter((p) => p.status === 'active')
     .filter((p) => !f.region || p.region === f.region)
     .filter((p) => matchNeed(p, f.need))
     .filter((p) => matchAudience(p.audience, f.audience, f.youth))
-    .filter((p) => !q || [p.name, p.orgName, p.locality, p.county].join(' ').toLowerCase().includes(q))
-    .sort((x, y) => score(y, f) - score(x, f) || x.name.localeCompare(y.name));
+    .filter((p) => { const m = matchQuery(p, terms); hit.set(p, m); return m > 0; })
+    // A search for a program by name puts that program first; after that, the usual order.
+    .sort((x, y) => hit.get(y) - hit.get(x) || score(y, f) - score(x, f) || x.name.localeCompare(y.name));
 }
 
 function score(p, f) {
