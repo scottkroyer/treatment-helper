@@ -8,6 +8,7 @@ test('Inuktitut shows its own name beside the UI-language name in all 4 UI langu
   assert.equal(langName('iu', 'fr'), 'inuktitut (ᐃᓄᒃᑎᑐᑦ)');
   assert.equal(langName('iu', 'es'), 'inuktitut (ᐃᓄᒃᑎᑐᑦ)');
   assert.equal(langName('iu', 'zh-Hans'), '因纽特语（ᐃᓄᒃᑎᑐᑦ）');
+  assert.equal(langName('iu-Latn', 'en'), 'Inuktitut');
 });
 
 test('lists join in the UI language and drop repeats', () => {

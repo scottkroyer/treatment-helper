@@ -1,4 +1,4 @@
-// Names of the languages a crisis line or program serves, in each UI language.
+// Names of the languages a crisis line serves, in each UI language.
 // The dataset can tag any BCP 47 code. Codes in NAMES get hand-checked names; Indigenous
 // languages also show their own name (endonym), so a speaker recognizes it whatever the UI
 // language. Any other code falls back to the browser's Intl.DisplayNames, then the code itself.
@@ -30,7 +30,9 @@ function displayName(code, ui) {
 /** One language's name in the UI language, with its own name in brackets where it has one. */
 export function langName(code, ui) {
   const name = displayName(code, ui);
-  const own = ENDONYM[String(code).toLowerCase().split('-')[0]];
+  // A script subtag (e.g. iu-Latn) means a different writing system: skip the endonym.
+  const sub = String(code).split('-');
+  const own = sub.some((x, i) => i > 0 && x.length === 4) ? null : ENDONYM[sub[0].toLowerCase()];
   if (!own || own === name) return name;
   return ui === 'zh-Hans' ? name + '（' + own + '）' : name + ' (' + own + ')';
 }

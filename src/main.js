@@ -711,9 +711,11 @@ function lineHtml(l) {
 function langsHtml(l) {
   const parts = [];
   // Languages only some staff speak, or only on request, are listed apart so nobody counts on them.
-  const some = (l.languagesSometimes || []).filter((c) => (l.languages || []).includes(c));
-  const always = (l.languages || []).filter((c) => !some.includes(c));
-  if (showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(always, getLang()) }));
+  const base = (c) => String(c).toLowerCase().split('-')[0];
+  const someBase = (l.languagesSometimes || []).map(base);
+  const some = (l.languages || []).filter((c) => someBase.includes(base(c)));
+  const always = (l.languages || []).filter((c) => !someBase.includes(base(c)));
+  if (always.length && showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(always, getLang()) }));
   if (some.length) parts.push(t('crisis.languagesSometimes', { list: langList(some, getLang()) }));
   if (l.interpretation) parts.push(t('crisis.interpreters'));
   return parts.map((x) => '<div class="meta">' + esc(x) + '</div>').join('');

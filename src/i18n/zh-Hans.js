@@ -132,7 +132,7 @@ export default {
   'crisis.allDay': '每天 24 小时',
   'crisis.languages': '语言：{list}',
   'crisis.languagesSometimes': '有时也可用：{list}。打电话时请询问。',
-  'crisis.interpreters': '可提供其他语言的口译',
+  'crisis.interpreters': '电话可提供其他语言的口译',
   'crisis.pickRegion': '请在“查找项目”中选择州或省，以查看当地热线。',
 
   'mine.lead': '已选择的项目。记录每次通话，应用会建议何时跟进。',

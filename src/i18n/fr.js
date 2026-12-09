@@ -132,7 +132,7 @@ export default {
   'crisis.allDay': '24 heures sur 24, tous les jours',
   'crisis.languages': 'Langues : {list}',
   'crisis.languagesSometimes': 'Parfois aussi : {list}. Demandez-le quand vous appelez.',
-  'crisis.interpreters': 'Interprètes pour d’autres langues',
+  'crisis.interpreters': 'Interprètes au téléphone pour d’autres langues',
   'crisis.pickRegion': 'Choisissez votre État ou province dans « Trouver un programme » pour voir les lignes locales.',
 
   'mine.lead': 'Les programmes que vous avez choisis. Notez chaque appel et l’appli vous proposera quand faire un suivi.',
