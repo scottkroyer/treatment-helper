@@ -1,5 +1,6 @@
 import './styles.css';
 import { t, pick, setLang, getLang, setCountry, detectLang, LANGS } from './i18n/index.js';
+import { langList, showLanguages } from './i18n/langnames.js';
 import { $, esc, today, addDays, niceDate, telHref, phoneDisplay, safeUrl, isoDate } from './util.js';
 import * as db from './store/db.js';
 import * as S from './store/state.js';
@@ -704,7 +705,20 @@ function lineHtml(l) {
   if (hours && desc && desc.includes(hours)) hours = '';
   // One block per line, so its buttons sit with its name (the divider comes after the buttons).
   return '<div class="line"><div class="tel"><div><b>' + esc(pick(l.name)) + '</b>' + (desc ? '<div class="meta">' + esc(desc) + '</div>' : '') +
-    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + '</div></div>' + contactsHtml(l.contacts) + '</div>';
+    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + langsHtml(l) + '</div></div>' + contactsHtml(l.contacts) + '</div>';
+}
+/** Languages a line answers in, when it is more than English alone, and whether it has interpreters. */
+function langsHtml(l) {
+  const parts = [];
+  // Languages only some staff speak, or only on request, are listed apart so nobody counts on them.
+  const base = (c) => String(c).toLowerCase().split('-')[0];
+  const someBase = (l.languagesSometimes || []).map(base);
+  const some = (l.languages || []).filter((c) => someBase.includes(base(c)));
+  const always = (l.languages || []).filter((c) => !someBase.includes(base(c)));
+  if (always.length && showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(always, getLang()) }));
+  if (some.length) parts.push(t('crisis.languagesSometimes', { list: langList(some, getLang()) }));
+  if (l.interpretation) parts.push(t('crisis.interpreters'));
+  return parts.map((x) => '<div class="meta">' + esc(x) + '</div>').join('');
 }
 function renderCrisis() {
   const pr = app.state.profile;

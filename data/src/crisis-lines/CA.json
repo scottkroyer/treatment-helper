@@ -203,11 +203,12 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Listed on canada.ca 'Mental health support: Get help' (stored copy 2026-12-05). French is a guess."
+    "lastVerified": "2026-12-09",
+    "note": "Listed on canada.ca 'Mental health support: Get help'. Kids Help Phone (kidshelpphone.ca/wellness-support-in-multiple-languages, 2026-12-09): English and French, and over 100 languages by phone through interpreters."
    },
    "status": "active",
-   "priority": 75
+   "priority": 75,
+   "interpretation": true
   },
   {
    "id": "cl:ca-hopeforwellness",
@@ -247,6 +248,11 @@
     "oj",
     "iu"
    ],
+   "languagesSometimes": [
+    "cr",
+    "oj",
+    "iu"
+   ],
    "hours": {
     "en": "24/7"
    },
@@ -256,8 +262,8 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Listed on canada.ca 'Mental health support: Get help' (stored copy 2026-12-05). Chat URL is a guess; Cree, Ojibway, Inuktitut on request."
+    "lastVerified": "2026-12-09",
+    "note": "Listed on canada.ca 'Mental health support: Get help'. ISC page (sac-isc.gc.ca/eng/1576089519527, 2026-12-09): phone and chat in English and French; phone also in Cree, Ojibway (Anishinaabemowin) and Inuktitut on request. Chat URL is a guess."
    },
    "status": "active",
    "priority": 70
@@ -1107,6 +1113,11 @@
    },
    "languages": [
     "en",
+    "iu",
+    "fr"
+   ],
+   "languagesSometimes": [
+    "iu",
     "fr"
    ],
    "hours": {
@@ -1118,13 +1129,13 @@
    ],
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-05",
-    "note": "Source: all volunteers speak English; many also speak Inuktitut and French. Inuktitut isn't in the schema's language list yet."
+    "lastVerified": "2026-12-09",
+    "note": "Source (nunavuthelpline.ca/helpline, 2026-12-09): 'All of our volunteers speak English and many speak Inuktitut and French.' Inuktitut and French depend on who answers."
    },
    "status": "active",
    "priority": 50,
    "description": {
-    "en": "Anonymous, confidential listening line run by trained volunteers. Many volunteers also speak Inuktitut."
+    "en": "Anonymous, confidential listening line run by trained volunteers."
    },
    "sourceUrl": "https://nunavuthelpline.ca/helpline"
   }

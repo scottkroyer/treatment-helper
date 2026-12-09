@@ -376,7 +376,16 @@
             "type": "string"
           },
           "minItems": 1,
-          "description": "BCP 47 spoken/written languages served, e.g. en, fr, es, zh, cr (Cree)."
+          "description": "BCP 47 spoken/written languages served, e.g. en, fr, es, zh, cr (Cree), oj (Ojibwe), iu (Inuktitut). Any code is allowed; the app names it in the UI language."
+        },
+        "languagesSometimes": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Codes from languages that are not always available: on request, or only when a staff member or volunteer who speaks it answers. The app shows these apart and says to ask."
         },
         "interpretation": {
           "type": "boolean",
