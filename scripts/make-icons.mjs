@@ -1,4 +1,5 @@
-// Regenerates the PNG app icons from brand/logo-mark.svg. Run by hand after changing the mark:
+// Regenerates the PNG app icons (home screen / install) from Scott's logo, brand/logo-full-384.png.
+// Run by hand after changing the logo:
 //   node scripts/make-icons.mjs
 // Needs Playwright with Chromium installed somewhere Node can find it. Not part of the build or CI;
 // the PNGs it writes are committed.
@@ -9,19 +10,19 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const BG = '#f3f5f7'; // same as the app background and manifest background_color
+// Same light green-grey as the favicon disc. Icons are opaque: iOS fills transparent pixels with black.
+const BG = '#eef2ee';
 // Paths are from the repo root, wherever the script is run from.
 const root = (p) => fileURLToPath(new URL('../' + p, import.meta.url));
-const svg = readFileSync(root('brand/logo-mark.svg'), 'utf8');
-const src = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+const src = 'data:image/png;base64,' + readFileSync(root('brand/logo-full-384.png')).toString('base64');
 
-// [file, size in px, share of the square the mark fills]
-// Maskable icons keep the mark inside the 80% safe circle, so it is drawn smaller.
+// [file, size in px, share of the square the logo fills]
+// The logo is round. Maskable icons keep it inside the 80% safe circle, so it is drawn smaller.
 const ICONS = [
-  ['public/apple-touch-icon.png', 180, 0.78],
-  ['public/icon-192.png', 192, 0.78],
-  ['public/icon-512.png', 512, 0.78],
-  ['public/icon-maskable-512.png', 512, 0.6],
+  ['public/apple-touch-icon.png', 180, 0.86],
+  ['public/icon-192.png', 192, 0.86],
+  ['public/icon-512.png', 512, 0.86],
+  ['public/icon-maskable-512.png', 512, 0.76],
 ];
 
 const browser = await chromium.launch();
