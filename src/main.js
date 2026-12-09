@@ -494,20 +494,20 @@ function renderResults() {
   const el = $('results');
   if (!el) return;
   const pr = app.state.profile;
-  if (!pr.country) { el.innerHTML = '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
-  if (!app.index.bundle) { el.innerHTML = '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
+  // AA/NA meetings are not in the dataset: point to the official finders, even before a place is picked.
+  const meet = isMeetingQuery(app.q) ? '<div class="card meet-hint"><p>' + esc(t('find.meetings')) + '</p><div class="row">' +
+      '<a class="btn ghost" href="https://www.aa.org/find-aa" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsAA')) + '</a>' +
+      '<a class="btn ghost" href="https://na.org/meetingsearch/" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsNA')) + '</a></div></div>' : '';
+  if (!pr.country) { el.innerHTML = meet + '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
+  if (!app.index.bundle) { el.innerHTML = meet + '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
   if (!pr.region) {
-    el.innerHTML = '<div class="empty">' + esc(t('find.pickRegion.' + pr.country)) +
+    el.innerHTML = meet + '<div class="empty">' + esc(t('find.pickRegion.' + pr.country)) +
       '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
     return;
   }
   const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
   let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
-  if (isMeetingQuery(app.q)) {
-    h += '<div class="card meet-hint"><p>' + esc(t('find.meetings')) + '</p><div class="row">' +
-      '<a class="btn ghost" href="https://www.aa.org/find-aa" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsAA')) + '</a>' +
-      '<a class="btn ghost" href="https://na.org/meetingsearch/" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsNA')) + '</a></div></div>';
-  }
+  h += meet;
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.

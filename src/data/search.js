@@ -16,17 +16,19 @@ export const SYNONYMS = buildSynonyms({
     'desintoxicacion', 'abstinencia',
     '戒毒', '脱毒', '戒断',
   ],
-  'residential residential_short residential_long': [
-    'rehab', 'residential', 'inpatient',
+  'residential residential_short residential_long mh_residential': [
+    'rehab', 'residential',
     'residentiel', 'hebergement', 'interne',
     'residencial', 'internamiento', 'rehabilitacion',
     '住院', '康复',
   ],
+  'residential residential_short residential_long mh_residential inpatient_hospital': ['inpatient', 'hospitalisation', 'hospitalizacion'],
+  inpatient_hospital: ['hospital', 'hopital', '医院'],
   buprenorphine: ['suboxone', 'subutex', 'sublocade', 'buprenorphine', 'buprenorfina', '丁丙诺啡'],
   opioid_treatment_program: ['methadone', 'metadona', '美沙酮'],
   'buprenorphine naltrexone opioid_treatment_program': ['mat', 'moud', 'tao'],
   naltrexone: ['vivitrol', 'naltrexone', 'naltrexona', '纳曲酮'],
-  'outpatient intensive_outpatient': ['outpatient', 'externe', 'ambulatoire', 'ambulatorio', 'ambulatoria', '门诊'],
+  'outpatient intensive_outpatient outpatient_with_lodging': ['outpatient', 'externe', 'ambulatoire', 'ambulatorio', 'ambulatoria', '门诊'],
   intensive_outpatient: ['iop', 'intensive', 'intensive outpatient', 'intensif', 'intensivo'],
   partial_hospitalization: ['php', 'day program', 'day treatment', 'hopital de jour', 'hospital de dia', '日间'],
   peer_support: ['peer', 'pair aidant', 'pairs aidants', 'pares', '同伴'],
@@ -49,9 +51,17 @@ const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
 const CJK_RUN = /([\u3400-\u9fff\uf900-\ufaff]+)/gu;
 const LONGEST_PHRASE = 3;
 
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'of', 'and', 'in', 'for', 'near', 'me', 'my', 'center', 'centre', 'centers', 'centres', 'program', 'programs', 'treatment',
+  'de', 'du', 'des', 'la', 'le', 'les', 'pour', 'pres', 'programme', 'programmes', 'traitement',
+  'el', 'los', 'las', 'para', 'cerca', 'en', 'centro', 'centros', 'programa', 'programas', 'tratamiento',
+  '中心', '机构', '服务', '附近', '我', '治疗', '项目',
+]);
+
 /** Lowercase, strip accents, turn punctuation into spaces. Keeps letters, digits and Chinese. */
 export function fold(s) {
   return String(s || '')
+    .replace(/['\u2019]/g, '')
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
@@ -86,7 +96,10 @@ export function parseQuery(q) {
     let n = Math.min(LONGEST_PHRASE, words.length - i);
     for (; n > 1 && !SYNONYMS.has(words.slice(i, i + n).join(' ')); n--);
     const text = words.slice(i, i + n).join(' ');
-    terms.push({ text, tags: synonymTags(text) });
+    const tags = synonymTags(text);
+    // Filler words ("near me", "centre", "de") and Chinese leftovers (program text is mostly English)
+    // never rule a program out; they only count toward a name match when they are in the name.
+    terms.push({ text, tags, soft: !tags && (STOPWORDS.has(text) || CJK.test(text)) });
     i += n;
   }
   return terms;
@@ -109,7 +122,7 @@ function indexed(p) {
   if (!c) {
     const name = ' ' + fold([p.name, p.orgName].join(' ')) + ' ';
     const rest = ' ' + fold([p.locality, p.county, p.address, p.postalCode].join(' ')) + ' ';
-    c = { name, all: name + rest, services: new Set(p.services || []) };
+    c = { name, all: name + rest + fold(String(p.postalCode || '').replace(/\s/g, '')) + ' ', services: new Set(p.services || []) };
     cache.set(p, c);
   }
   return c;
@@ -130,7 +143,10 @@ export function matchQuery(p, terms) {
   let inName = true;
   for (const t of terms) {
     const text = hasText(c.all, t.text);
-    if (!text && !(t.tags && t.tags.some((g) => c.services.has(g)))) return 0;
+    if (!text && !(t.tags && t.tags.some((g) => c.services.has(g)))) {
+      if (t.soft) continue;
+      return 0;
+    }
     if (!hasText(c.name, t.text)) inName = false;
   }
   return inName ? 2 : 1;
@@ -142,11 +158,12 @@ const MEETING_WORDS = [
   'aa', 'na', 'alcoholics anonymous', 'narcotics anonymous', '12 step', 'twelve step', 'meeting', 'meetings',
   'alcooliques anonymes', 'narcotiques anonymes', 'reunion', 'reunions', 'groupe d entraide',
   'alcoholicos anonimos', 'narcoticos anonimos', 'reuniones', '12 pasos', 'doce pasos',
-  '匿名戒酒会', '匿名戒毒会', '嗜酒者互诫协会', '戒酒会', '互助会', '十二步',
+  'a a', 'n a', // "A.A.", "N.A."
+  '匿名戒酒会', '匿名戒毒会', '嗜酒者互诫协会', '戒酒会', '互助会', '十二步', '聚会', '会议', '戒酒',
 ].map(fold);
 
 /** True when the query asks for AA/NA-style meetings. */
 export function isMeetingQuery(q) {
-  const f = ' ' + fold(q) + ' ';
+  const f = ' ' + fold(q).replace(CJK_RUN, ' $1 ') + ' ';
   return MEETING_WORDS.some((w) => (CJK.test(w) ? f.includes(w) : f.includes(' ' + w + ' ')));
 }

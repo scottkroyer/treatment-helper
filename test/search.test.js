@@ -41,15 +41,28 @@ test('Chinese runs split on known synonyms; multi-word synonyms stay together', 
   assert.deepEqual(parseQuery('rehab洛杉矶').map((t) => t.text), ['rehab', '洛杉矶']);
 });
 
-test('real data: accents, names first, synonyms', () => {
-  assert.ok(find(CA, 'CA-QC', 'readaptation wapan').some((p) => p.name === 'Centre de réadaptation Wapan'));
-  const roch = find(US, 'US-MN', 'rochester');
-  assert.ok(roch.length >= 2);
+test('real data: synonyms find programs by service', () => {
   const detox = find(US, 'US-MN', 'detox');
   assert.ok(detox.length > 10 && detox.every((p) => p.services.includes('withdrawal_management') || /\bdetox/i.test(p.name + ' ' + p.address)));
-  // A program searched by name comes before programs that only match on city or service.
-  const named = find(US, 'US-MN', 'hazelden');
-  assert.ok(named.length && /hazelden/i.test(named[0].name + named[0].orgName));
+  const inpatient = find(US, 'US-MN', 'inpatient');
+  const hosp = US.programs.filter((p) => p.region === 'US-MN' && p.status === 'active' && p.services.includes('inpatient_hospital'));
+  assert.ok(hosp.every((p) => inpatient.includes(p) || p.audience.youth === 'youth_only'), 'hospital inpatient programs are found');
+});
+
+test('accents and apostrophes fold; name matches sort first', () => {
+  const a = P({ id: 'a', name: 'Centre de réadaptation Wapan', region: 'X', status: 'active', care: {}, audience: {} });
+  const b = P({ id: 'b', name: 'Lakeside Counseling', locality: 'Wapan Lake', region: 'X', status: 'active', care: { coOccurring: 'yes' }, audience: {} });
+  const c = P({ id: 'c', name: 'River’s Shore', region: 'X', status: 'active', care: {}, audience: {} });
+  const f = (q) => filterPrograms([a, b, c], { region: 'X', need: 'any', audience: 'any', youth: false, q }).map((p) => p.id);
+  assert.deepEqual(f('readaptation'), ['a']);
+  assert.deepEqual(f('wapan'), ['a', 'b'], 'name match beats co-occurring');
+  assert.deepEqual(f('rivers shore'), ['c']);
+});
+
+test('filler words and Chinese leftovers never empty the list', () => {
+  const p = P({ name: 'Valley Counseling', locality: 'Duluth', services: ['withdrawal_management'], postalCode: 'T2S 0L6' });
+  for (const q of ['detox near me', '戒毒中心', 'centre de désintox', 'detox duluth', 'T2S0L6', 't2s 0l6']) assert.ok(matchQuery(p, parseQuery(q)) > 0, q);
+  assert.equal(matchQuery(p, parseQuery('detox fargo')), 0, 'real words still must match');
 });
 
 test('search over the largest region stays fast', () => {
@@ -61,6 +74,6 @@ test('search over the largest region stays fast', () => {
 
 test('AA/NA and meeting words show the meetings hint', async () => {
   const { isMeetingQuery } = await import('../src/data/search.js');
-  for (const q of ['AA', 'na meetings', 'Alcooliques Anonymes', 'alcohólicos anónimos', '匿名戒酒会', '12-step']) assert.ok(isMeetingQuery(q), q);
+  for (const q of ['AA', 'na meetings', 'Alcooliques Anonymes', 'alcohólicos anónimos', '匿名戒酒会', '12-step', 'A.A.', 'N.A. meetings', 'AA聚会', '聚会']) assert.ok(isMeetingQuery(q), q);
   for (const q of ['', 'detox', 'naltrexone', 'Saanich', 'aaron']) assert.equal(isMeetingQuery(q), false, q);
 });
