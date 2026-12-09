@@ -1,5 +1,6 @@
 import './styles.css';
 import { t, pick, setLang, getLang, setCountry, detectLang, LANGS } from './i18n/index.js';
+import { langList, showLanguages } from './i18n/langnames.js';
 import { $, esc, today, addDays, niceDate, telHref, phoneDisplay, safeUrl, isoDate } from './util.js';
 import * as db from './store/db.js';
 import * as S from './store/state.js';
@@ -704,7 +705,14 @@ function lineHtml(l) {
   if (hours && desc && desc.includes(hours)) hours = '';
   // One block per line, so its buttons sit with its name (the divider comes after the buttons).
   return '<div class="line"><div class="tel"><div><b>' + esc(pick(l.name)) + '</b>' + (desc ? '<div class="meta">' + esc(desc) + '</div>' : '') +
-    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + '</div></div>' + contactsHtml(l.contacts) + '</div>';
+    (hours ? '<div class="meta">' + esc(hours) + '</div>' : '') + langsHtml(l) + '</div></div>' + contactsHtml(l.contacts) + '</div>';
+}
+/** Languages a line answers in, when it is more than English alone, and whether it has interpreters. */
+function langsHtml(l) {
+  const parts = [];
+  if (showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(l.languages, getLang()) }));
+  if (l.interpretation) parts.push(t('crisis.interpreters'));
+  return parts.length ? '<div class="meta">' + esc(parts.join(' · ')) + '</div>' : '';
 }
 function renderCrisis() {
   const pr = app.state.profile;

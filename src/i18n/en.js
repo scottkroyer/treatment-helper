@@ -133,6 +133,8 @@ export default {
   'crisis.directory': 'Find your local crisis line',
   'crisis.hours': 'Hours',
   'crisis.allDay': '24 hours, every day',
+  'crisis.languages': 'Languages: {list}',
+  'crisis.interpreters': 'Interpreters for other languages',
   'crisis.pickRegion': 'Choose your state or province in Find programs to see local lines.',
 
   // My list
