@@ -248,6 +248,11 @@
     "oj",
     "iu"
    ],
+   "languagesSometimes": [
+    "cr",
+    "oj",
+    "iu"
+   ],
    "hours": {
     "en": "24/7"
    },
@@ -1111,6 +1116,10 @@
     "iu",
     "fr"
    ],
+   "languagesSometimes": [
+    "iu",
+    "fr"
+   ],
    "hours": {
     "en": "24/7"
    },
@@ -1126,7 +1135,7 @@
    "status": "active",
    "priority": 50,
    "description": {
-    "en": "Anonymous, confidential listening line run by trained volunteers. Many volunteers also speak Inuktitut."
+    "en": "Anonymous, confidential listening line run by trained volunteers."
    },
    "sourceUrl": "https://nunavuthelpline.ca/helpline"
   }

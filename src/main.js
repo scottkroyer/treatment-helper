@@ -710,9 +710,13 @@ function lineHtml(l) {
 /** Languages a line answers in, when it is more than English alone, and whether it has interpreters. */
 function langsHtml(l) {
   const parts = [];
-  if (showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(l.languages, getLang()) }));
+  // Languages only some staff speak, or only on request, are listed apart so nobody counts on them.
+  const some = (l.languagesSometimes || []).filter((c) => (l.languages || []).includes(c));
+  const always = (l.languages || []).filter((c) => !some.includes(c));
+  if (showLanguages(l.languages)) parts.push(t('crisis.languages', { list: langList(always, getLang()) }));
+  if (some.length) parts.push(t('crisis.languagesSometimes', { list: langList(some, getLang()) }));
   if (l.interpretation) parts.push(t('crisis.interpreters'));
-  return parts.length ? '<div class="meta">' + esc(parts.join(' · ')) + '</div>' : '';
+  return parts.map((x) => '<div class="meta">' + esc(x) + '</div>').join('');
 }
 function renderCrisis() {
   const pr = app.state.profile;

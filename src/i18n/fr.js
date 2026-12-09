@@ -131,6 +131,7 @@ export default {
   'crisis.hours': 'Heures',
   'crisis.allDay': '24 heures sur 24, tous les jours',
   'crisis.languages': 'Langues : {list}',
+  'crisis.languagesSometimes': 'Parfois aussi : {list}. Demandez-le quand vous appelez.',
   'crisis.interpreters': 'Interprètes pour d’autres langues',
   'crisis.pickRegion': 'Choisissez votre État ou province dans « Trouver un programme » pour voir les lignes locales.',
 

@@ -88,6 +88,7 @@ function semantic(b, file) {
     common(c, p);
     if (c.scope.level !== 'national' && !(c.scope.regions || []).length) err(p, 'non-national line needs scope.regions');
     for (const r of c.scope.regions || []) if (!regionCodes.has(r)) err(p, `unknown region ${r}`);
+    for (const l of c.languagesSometimes || []) if (!c.languages.includes(l)) err(p, `languagesSometimes ${l} is not in languages`);
     if (c.is24x7 && !/24\/7/.test(c.hours.en)) warn(p, 'is24x7 true but hours text does not say 24/7');
   });
   if (!b.crisisLines.some(c => c.contacts.some(x => x.value === '988') && c.status === 'active'))

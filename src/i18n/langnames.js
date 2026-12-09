@@ -37,13 +37,16 @@ export function langName(code, ui) {
 
 /** A list of language codes as one phrase, e.g. "English, French and Inuktitut (ᐃᓄᒃᑎᑐᑦ)". */
 export function langList(codes, ui) {
-  const names = [...new Set(codes || [])].map((c) => langName(c, ui));
+  const names = [...new Set((codes || []).map((c) => langName(c, ui)))];
   try {
     return new Intl.ListFormat(ui, { style: 'long', type: 'conjunction' }).format(names);
   } catch {
     return names.join(ui === 'zh-Hans' ? '、' : ', ');
   }
 }
+
+/** True when the app has its own checked name for this code (not a browser fallback). */
+export function hasHandName(code) { return String(code).toLowerCase().split('-')[0] in NAMES; }
 
 /** Worth showing only when a line serves something besides English alone. */
 export function showLanguages(codes) {
