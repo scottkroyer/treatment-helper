@@ -122,6 +122,8 @@ async function loadData(c) {
   app.index = indexBundle(r.bundle);
   app.dataStale = r.stale;
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
+  if (app.wantRegion && app.index.regions.has(app.wantRegion)) { app.state.profile.region = app.wantRegion; app.filtersOpen = false; saveInBackground(); }
+  app.wantRegion = null;
   if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) saveInBackground();
   // Keep each saved program's name, phones and address with the list, so they still show after
   // switching country in Find.
@@ -1333,10 +1335,10 @@ async function start() {
   const pr = app.state.profile;
   // "Open in the app" from a static region page: ?region=US-MN picks that place in Find, as if the person had.
   const want = new URLSearchParams(location.search).get('region');
+  // The region is checked against the dataset once it loads (see loadData), so an unknown code changes nothing.
   if (want && /^(US|CA)-[A-Z]{2}$/.test(want)) {
-    if (pr.country !== want.slice(0, 2)) pr.country = want.slice(0, 2);
-    pr.region = want;
-    save();
+    app.wantRegion = want;
+    if (pr.country !== want.slice(0, 2)) { pr.country = want.slice(0, 2); pr.region = ''; save(); }
   }
   if (want != null) history.replaceState(null, '', location.pathname + location.hash);
   setLang(pr.lang || detectLang(navigator.languages || [navigator.language]));

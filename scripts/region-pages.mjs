@@ -38,8 +38,10 @@ function contacts(list) {
 
 function lineHtml(l) {
   const desc = en(l.description);
-  const hours = l.is24x7 ? t('crisis.allDay') : en(l.hours);
-  return '<li><b>' + esc(en(l.name)) + '</b>' + (desc ? '<br>' + esc(desc) : '') + (hours && !desc.includes(hours) ? '<br>' + esc(hours) : '') + contacts(l.contacts) + '</li>';
+  let hours = l.is24x7 ? t('crisis.allDay') : en(l.hours);
+  // Don't say the hours twice ("Adults, 24/7" then "24 hours, every day").
+  if (hours && (desc.includes(hours) || (l.is24x7 && /24\s*\/\s*7|24 hours/i.test(desc)))) hours = '';
+  return '<li><b>' + esc(en(l.name)) + '</b>' + (desc ? '<br>' + esc(desc) : '') + (hours ? '<br>' + esc(hours) : '') + contacts(l.contacts) + '</li>';
 }
 
 function tags(p) {
@@ -83,8 +85,8 @@ function page({ title, description, canonical, body, csp }) {
 
 function crisisBlock(bundle, code) {
   const g = groupCrisisLines(bundle.crisisLines, code, 'any', false);
-  // Lines for one group (youth, LGBTQ...) are not "for you" here, so they go with the national lines.
-  const local = g.local, national = [...g.forYou, ...g.national].sort((x, y) => (y.priority || 0) - (x.priority || 0));
+  // With no audience picked, groupCrisisLines puts lines for one group (youth, LGBTQ...) under national; forYou is empty.
+  const local = g.local, national = g.national;
   let h = '<section class="crisis"><h2>Crisis help</h2><p>' + esc(t('crisis.lead')) + '</p>';
   if (local.length) h += '<h3>' + esc(t('crisis.local')) + '</h3><ul>' + local.map(lineHtml).join('') + '</ul>';
   h += '<h3>' + esc(t('crisis.national')) + '</h3><ul>' + national.map(lineHtml).join('') + '</ul></section>';
@@ -109,10 +111,18 @@ export function buildRegionPages(bundles, { site, csp }) {
       const rows = filterPrograms(b.programs, { region: r.code, need: 'any', audience: 'any', youth: false, q: '' })
         .concat(filterPrograms(b.programs, { region: r.code, need: 'any', audience: 'any', youth: true, q: '' }).filter((p) => (p.audience || {}).youth === 'youth_only'));
       const both = rows.filter((p) => (p.care || {}).coOccurring === 'yes').length;
-      const byCity = new Map();
-      rows.forEach((p) => { const c = p.locality || 'Other'; if (!byCity.has(c)) byCity.set(c, []); byCity.get(c).push(p); });
-      const cities = [...byCity.keys()].sort((x, y) => x.localeCompare(y));
-      const slug = (c) => 'c-' + c.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-');
+      // Group by city ignoring case, accents and punctuation ("PHOENIX" = "Phoenix", "St. Paul" = "St Paul").
+      const cityKey = (c) => (c || 'Other').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const groups = new Map(); // key -> {names: Map(name -> count), list}
+      rows.forEach((p) => {
+        const k = cityKey(p.locality);
+        if (!groups.has(k)) groups.set(k, { names: new Map(), list: [] });
+        const g = groups.get(k), n = p.locality || 'Other';
+        g.names.set(n, (g.names.get(n) || 0) + 1); g.list.push(p);
+      });
+      // Show the most common spelling, preferring one that isn't all capitals.
+      const label = (g) => [...g.names].sort((a, b) => (a[0] === a[0].toUpperCase()) - (b[0] === b[0].toUpperCase()) || b[1] - a[1])[0][0];
+      const cities = [...groups.keys()].map((k) => ({ k, name: label(groups.get(k)), list: groups.get(k).list })).sort((x, y) => x.name.localeCompare(y.name));
       let body = '<h1>Substance use and mental health treatment in ' + esc(name) + '</h1>' +
         '<p>' + rows.length + ' programs listed' + (both ? ', ' + both + ' of them treating substance use and mental health together' : '') + '. ' +
         'Programs that treat both are marked “' + esc(t('care.both')) + '”. ' + esc(t('footer.confirm')) + '</p>' +
@@ -121,8 +131,8 @@ export function buildRegionPages(bundles, { site, csp }) {
       const reg = r.directoryUrl && safeUrl(r.directoryUrl);
       if (reg) body += '<p><a href="' + esc(reg) + '" rel="noopener noreferrer">' + esc(t('crisis.directory')) + '</a></p>';
       if (rows.length) {
-        body += '<section><h2>Programs by city</h2>' + (cities.length > 8 ? '<nav class="cities"><p>' + cities.map((c) => '<a href="#' + slug(c) + '">' + esc(c) + '</a>').join(' · ') + '</p></nav>' : '');
-        cities.forEach((c) => { body += '<h2 id="' + slug(c) + '" class="city">' + esc(c) + '</h2>' + byCity.get(c).map((p) => programHtml(p, sources)).join(''); });
+        body += '<section><h2>Programs by city</h2>' + (cities.length > 8 ? '<nav class="cities"><p>' + cities.map((c) => '<a href="#c-' + c.k + '">' + esc(c.name) + '</a>').join(' · ') + '</p></nav>' : '');
+        cities.forEach((c) => { body += '<h2 id="c-' + c.k + '" class="city">' + esc(c.name) + '</h2>' + c.list.map((p) => programHtml(p, sources)).join(''); });
         body += '</section>';
       } else body += '<p>No programs in ' + esc(name) + ' are in this directory yet. The crisis lines above and the official directory can help.</p>';
       body += '<p class="meta">Dataset version ' + esc(b.datasetVersion) + '. <a href="./">All states and provinces</a></p>';
