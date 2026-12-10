@@ -20,4 +20,5 @@ test('JSON-LD parses and matches og:url and SITE_URL', () => {
   assert.equal(ld['@type'], 'WebApplication');
   assert.equal(ld.url, SITE_URL);
   assert.ok(html.includes('<meta property="og:url" content="' + SITE_URL + '">'));
+  assert.ok(html.includes('<meta property="og:image" content="' + SITE_URL + 'og-image.png">'));
 });

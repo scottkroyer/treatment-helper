@@ -34,7 +34,7 @@ export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().s
       '  <url><loc>' + site + '</loc><lastmod>' + today + '</lastmod></url>',
       '</urlset>', ''].join('\n'),
     'llms.txt': ['# Treatment Help', '',
-      '> Free web app for finding substance use and mental health treatment programs in every US state and territory and every Canadian province and territory, especially programs that treat both together (co-occurring). It also helps people keep track of calls and next steps. English, French, Spanish and Simplified Chinese.', '',
+      '> Free web app for finding substance use and mental health treatment programs in every US state and DC, and every Canadian province and territory, especially programs that treat both together (co-occurring). It also helps people keep track of calls and next steps. English, French, Spanish and Simplified Chinese.', '',
       'Not medical advice and not a referral service. In immediate danger, call 911. For a mental health or substance use crisis in the US or Canada, call or text 988.', '',
       'Everything a person saves (their list, calls, appointments, notes) stays in their own browser. There are no accounts and no tracking.', '',
       '## Data', '',
@@ -62,7 +62,9 @@ function privacyAndOffline() {
     apply: 'build',
     configResolved(c) { outDir = c.build.outDir; },
     generateBundle() {
-      Object.entries(crawlerFiles()).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
+      // lastmod = when the dataset was generated, so it changes only when the listings do.
+      const generated = String(JSON.parse(readFileSync('public/data/manifest.json', 'utf8')).generatedAt || '').slice(0, 10) || undefined;
+      Object.entries(crawlerFiles(SITE_URL, generated)).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
     },
     transformIndexHtml(html) {
       return html.replace('<!--%CSP%-->', '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">');
