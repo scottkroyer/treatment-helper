@@ -20,12 +20,12 @@ const CSP = [
 ].join('; ');
 
 // The public address of the site. Used only for files crawlers need as absolute URLs
-// (sitemap.xml, robots.txt, llms.txt). Change it here when the custom domain goes live.
-export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
+// (sitemap.xml, robots.txt, llms.txt, region page canonicals). Must match og:url, og:image and the JSON-LD url in index.html.
+export const SITE_URL = 'https://treatmenthelp.org/';
 // Built for search engines and AI assistants only, so not cached for offline use.
 const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 
-/** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root, so it starts working with the custom domain. */
+/** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root. */
 export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().slice(0, 10), pages = []) {
   return {
     'robots.txt': ['# All crawlers welcome, including AI search. Nothing here is personal: what people save stays in their browser.',
