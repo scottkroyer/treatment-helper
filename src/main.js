@@ -10,6 +10,7 @@ import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
+import { makeTools, registerTools } from './agent/tools.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -52,6 +53,7 @@ const app = {
   detailsOpen: '', // the one program on My list whose "Details and notes" is open
   filtersOpen: false, // Find: show the full filters even after a place is picked
   pendingCall: null, // {id, at} after tapping a program's phone number
+  pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
   storageOK: true,
 };
@@ -506,8 +508,12 @@ function renderResults() {
       '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
     return;
   }
-  const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
-  let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
+  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
+  const count = rows.length;
+  // A program an assistant asked to show comes first and says so, even if the filters would hide it.
+  const pinned = app.pin && app.index.byId.get(app.pin);
+  if (pinned && pinned.region === pr.region) rows = [pinned, ...rows.filter((p) => p !== pinned)];
+  let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: count })) + '</span></h2>';
   h += meet;
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
@@ -527,6 +533,7 @@ function renderResults() {
     const on = !!app.state.myPrograms[p.id];
     h += '<article class="card"><div class="head"><div><h3>' + esc(p.name) + '</h3><div class="meta">' + esc(p.locality) + (p.orgName ? ' · ' + esc(p.orgName) : '') + '</div></div>' + (on ? statusPill(p.id) : '') + '</div>';
     h += careTags(p);
+    if (p === pinned) h += '<span class="flag pinned">' + esc(t('find.pinned')) + '</span> ';
     if (p.flag) h += '<span class="flag">' + esc(pick(p.flag)) + '</span>';
     if (p.note) h += '<p class="note">' + esc(pick(p.note)) + '</p>';
     h += contactsHtml(p.contacts, { pid: p.id });
@@ -1071,7 +1078,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
       if (lang || exitUrl) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = '';
+      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
@@ -1083,7 +1090,7 @@ document.addEventListener('click', async (ev) => {
 document.addEventListener('input', (ev) => {
   const el = ev.target;
   if (el.id === 'q') {
-    app.q = el.value; app.limit = 25;
+    app.q = el.value; app.limit = 25; app.pin = null;
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
     return;
   }
@@ -1098,6 +1105,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
+  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
@@ -1281,6 +1289,43 @@ document.addEventListener('keydown', (ev) => {
   lastEsc = now;
 });
 
+/* ---------- AI assistants in the browser (WebMCP) ---------- */
+// Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.
+const agentBundles = new Map(); // country -> {at, promise}
+const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the manifest after an hour, so a tab left open gets new listings
+async function agentBundle(c) {
+  // The app's own data when it is loaded (or loading). Never starts the app's load: that re-renders the screen.
+  if (app.dataLoading && app.state.profile.country === c) { try { await app.dataPromise; } catch { /* fall through */ } }
+  if (app.dataCountry === c && app.index.bundle) return app.index.bundle;
+  const hit = agentBundles.get(c);
+  if (hit && Date.now() - hit.at < AGENT_CACHE_MS) return hit.promise;
+  // Kept in memory only, nothing saved on the device.
+  const promise = loadCountry(c, fetch, { persist: false }).then((r) => r.bundle, () => null)
+    .then((b) => { if (!b) agentBundles.delete(c); return b; });
+  agentBundles.set(c, { at: Date.now(), promise });
+  return promise;
+}
+/**
+ * show_program: put the program at the top of Find's results until the person changes a filter or the search.
+ * Saves nothing and changes no filter (the region and audience also pick the crisis lines shown).
+ */
+function showFromAgent(p) {
+  const pr = app.state.profile;
+  if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
+  if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
+  if (!app.index.bundle || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
+  app.pin = p.id;
+  // Never moves the person off the screen they are on (a crisis screen, a half-filled form).
+  $('sumlive').textContent = t('find.pinned') + ': ' + p.name; // screen readers hear it; focus stays where it is
+  if (app.view === 'find') {
+    const r = $('results'), had = r && r.contains(document.activeElement);
+    renderResults();
+    if (had && $('results-h')) $('results-h').focus({ preventScroll: true }); // don't drop focus to the page
+    return {};
+  }
+  return { note: 'The person is on another screen. It will be first when they open Find programs.' };
+}
+
 /* ---------- start ---------- */
 async function start() {
   const saved = await db.get('state');
@@ -1292,6 +1337,7 @@ async function start() {
   route();
   updateBadge();
   ensureData();
+  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));
   clearIcsCache();
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

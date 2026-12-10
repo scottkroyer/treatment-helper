@@ -45,6 +45,7 @@ export default {
   'aud.youthHint': 'Solo programas que atienden a jóvenes.',
   'find.search': 'Buscar por nombre o ciudad',
   'find.results': '{n} programas',
+  'find.pinned': 'Mostrado por su asistente de IA',
   'find.meetings': '¿Busca reuniones de AA o NA? Las reuniones no aparecen aquí. Los sitios oficiales le ayudan a encontrar una cerca o en línea.',
   'find.meetingsAA': 'Buscar reuniones de AA (aa.org)',
   'find.meetingsNA': 'Buscar reuniones de NA (na.org)',

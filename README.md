@@ -16,6 +16,8 @@ The second: **Leave quickly site check.** "Leave quickly" goes to www.google.com
 
 **Hosting and traffic totals.** The site is served by GitHub Pages, with Cloudflare (free plan) in front of it as a proxy, so both see each visitor's IP address and browser, as any host does. The only traffic numbers the owner uses are Cloudflare's aggregate dashboard totals (requests, countries, bandwidth), collected on the server side. There is no analytics script, beacon or cookie, and the app sends nothing it stores to either host. Both keep their own logs under their own privacy policies; the Settings text says so. The Settings privacy list says this in all four languages (`set.privHost`).
 
+**AI assistants in the browser (WebMCP).** Where a browser supports [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`, a Chrome origin trial as of December 2026), the app offers an assistant four tools: `list_regions`, `find_programs`, `get_crisis_lines` (all marked read-only) and `show_program` (puts a program first in Find's results, until they change a filter or the search, so the person can act on it themselves; labelled as shown by the assistant, only within the state or province they picked; it never switches screens). They read only the public dataset and return its records as they are, with their sources and verification dates. No tool reads or changes anything saved on the device (My list, calls, appointments, papers, notes, settings, Find filters); the module imports nothing from `src/store/`, and a test checks that. Data an assistant asks for that the app hasn't loaded is kept in memory only (re-checked hourly), not saved. If the data can't load or the region isn't recognized, `get_crisis_lines` still returns the app's built-in 911 and 988 lines, as the Crisis screen does. There is no setting for this: an assistant can already read whatever the page shows, and these tools expose nothing beyond the public listings. What a person asks an assistant, and what it reads, goes to that assistant's company under its own terms, as with any page it reads. The app adds no script, token or third-party request for this. If an assistant asks about data the app hasn't loaded (usually the other country), the app fetches that public file from its own site, as Find would; browsers without WebMCP see no change.
+
 ## What it does
 
 - **Today:** one "Do this next" card (overdue tasks, then today's tasks, then the next open step), then anything else due and the next 7 days. "I did it", "Not today", and "Add to calendar" on each, with undo.
@@ -62,6 +64,7 @@ Cloudflare sits in front of Pages only to proxy and count traffic. Keep these of
 | `src/store/` | On-device storage and the tracking model (programs, calls, tasks, steps), prototype import |
 | `src/today.js` | Chooses what Today shows |
 | `src/ics.js` | Calendar files |
+| `src/agent/tools.js` | WebMCP tools for browser AI assistants (public directory only, read-only) |
 | `src/content/guide.js` | Stages, steps, questions, statuses, call outcomes (text is in `src/i18n/`) |
 | `src/i18n/` | One file per language; `key.US` / `key.CA` override a key for one country |
 | `sw/sw.js` | Service worker template; the build fills in the file list |

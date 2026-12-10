@@ -27,9 +27,11 @@ export function checkBundle(bundle, country, manifest) {
 /**
  * Load the bundle for a country. Returns {bundle, stale, error}.
  * stale = true when the network copy failed a check or could not be fetched and the last good copy is used.
+ * persist = false: no copy is read from or saved on the device (an assistant asked about another country).
  */
-export async function loadCountry(country, fetchImpl = fetch) {
+export async function loadCountry(country, fetchImpl = fetch, { persist = true } = {}) {
   const key = 'bundle:' + country;
+  const dbGet = (k) => (persist ? db.get(k) : null);
   let error = '';
   try {
     const mres = await fetchImpl(BASE + 'manifest.json', { cache: 'no-cache' });
@@ -38,7 +40,7 @@ export async function loadCountry(country, fetchImpl = fetch) {
     if (majorOf(manifest.schemaVersion) !== SUPPORTED_MAJOR) throw new Error('unknown schema ' + manifest.schemaVersion);
     const entry = (manifest.bundles || []).find((b) => b.country === country);
     if (!entry) throw new Error('no bundle for ' + country);
-    const last = await db.get(key);
+    const last = await dbGet(key);
     if (last && last.datasetVersion === manifest.datasetVersion && last.sha256 === entry.sha256) {
       return { bundle: last.bundle, stale: false, error: '' };
     }
@@ -50,12 +52,12 @@ export async function loadCountry(country, fetchImpl = fetch) {
     const bundle = JSON.parse(new TextDecoder().decode(buf));
     const bad = checkBundle(bundle, country, manifest);
     if (bad) throw new Error(bad);
-    await db.set(key, { datasetVersion: manifest.datasetVersion, sha256: entry.sha256, bundle });
+    if (persist) await db.set(key, { datasetVersion: manifest.datasetVersion, sha256: entry.sha256, bundle });
     return { bundle, stale: false, error: '' };
   } catch (e) {
     error = String(e && e.message || e);
   }
-  const last = await db.get(key);
+  const last = await dbGet(key);
   if (last && last.bundle) return { bundle: last.bundle, stale: true, error };
   return { bundle: null, stale: true, error };
 }
