@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
+import { buildRegionPages, DIR as REGION_DIR } from './scripts/region-pages.mjs';
 
 // Strict policy: everything from this site only, no third-party requests of any kind.
 const CSP = [
@@ -25,13 +26,13 @@ export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
 const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 
 /** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root, so it starts working with the custom domain. */
-export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().slice(0, 10)) {
+export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().slice(0, 10), pages = []) {
   return {
     'robots.txt': ['# All crawlers welcome, including AI search. Nothing here is personal: what people save stays in their browser.',
       'User-agent: *', 'Allow: /', '', 'Sitemap: ' + site + 'sitemap.xml', ''].join('\n'),
     'sitemap.xml': ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      '  <url><loc>' + site + '</loc><lastmod>' + today + '</lastmod></url>',
+      ...['', ...pages].map((p) => '  <url><loc>' + site + p + '</loc><lastmod>' + today + '</lastmod></url>'),
       '</urlset>', ''].join('\n'),
     'llms.txt': ['# Treatment Help', '',
       '> Free web app for finding substance use and mental health treatment programs in every US state and DC, and every Canadian province and territory, especially programs that treat both together (co-occurring). It also helps people keep track of calls and next steps. English, French, Spanish and Simplified Chinese.', '',
@@ -41,6 +42,7 @@ export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().s
       '- [Dataset manifest](' + site + 'data/manifest.json): lists the current dataset version and one bundle per country.',
       '- [US programs and crisis lines](' + site + 'data/US.json): large JSON file (programs, crisis lines, regions).',
       '- [Canada programs and crisis lines](' + site + 'data/CA.json)',
+      '- [Programs and crisis lines by state and province](' + site + 'regions/): plain HTML, one page per region.',
       '- Sources: SAMHSA FindTreatment.gov for most US programs; official federal, provincial, territorial and program pages for Canada and for crisis lines. Each record carries its source and verification date. Listings can be out of date: call to confirm.', '',
       '## For AI assistants in the browser', '',
       '- The app offers WebMCP tools (document.modelContext): list_regions, find_programs, get_crisis_lines, show_program. They read only the public dataset.', ''].join('\n'),
@@ -64,7 +66,12 @@ function privacyAndOffline() {
     generateBundle() {
       // lastmod = when the dataset was generated, so it changes only when the listings do.
       const generated = String(JSON.parse(readFileSync('public/data/manifest.json', 'utf8')).generatedAt || '').slice(0, 10) || undefined;
-      Object.entries(crawlerFiles(SITE_URL, generated)).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
+      // One static page per region, built from the same dataset files the app loads.
+      const bundles = { US: JSON.parse(readFileSync('public/data/US.json', 'utf8')), CA: JSON.parse(readFileSync('public/data/CA.json', 'utf8')) };
+      const pages = buildRegionPages(bundles, { site: SITE_URL, csp: CSP });
+      Object.entries(pages).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
+      const urls = Object.keys(pages).map((f) => f.replace(/index\.html$/, '')).sort();
+      Object.entries(crawlerFiles(SITE_URL, generated, urls)).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
     },
     transformIndexHtml(html) {
       return html.replace('<!--%CSP%-->', '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">');
@@ -72,7 +79,7 @@ function privacyAndOffline() {
     closeBundle() {
       const files = walk(outDir).map((p) => relative(outDir, p).split('\\').join('/'))
         // og-image.png is only for link previews made by other sites, so it is not cached for offline use.
-        .filter((f) => f !== 'sw.js' && f !== 'og-image.png' && !CRAWLER_FILES.includes(f) && !f.startsWith('data/'));
+        .filter((f) => f !== 'sw.js' && f !== 'og-image.png' && !CRAWLER_FILES.includes(f) && !f.startsWith('data/') && !f.startsWith(REGION_DIR));
       const hash = createHash('sha256');
       files.sort().forEach((f) => hash.update(f).update(readFileSync(join(outDir, f))));
       const version = hash.digest('hex').slice(0, 12);

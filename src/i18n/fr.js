@@ -277,6 +277,7 @@ export default {
   'footer.organizer': 'Cette appli est un outil d’organisation. Elle ne donne pas d’avis médical, ne fait pas de recommandations et n’appuie aucun programme.',
   'footer.confirm': 'Les programmes changent. Appelez toujours pour confirmer les places, la couverture et les délais.',
   'footer.translation': 'Traduction automatique en cours de révision.',
+  'footer.regions': 'Programmes et lignes de crise par État et province (en anglais)',
 
   'mine.savedProgram': "Programme enregistré",
   'ics.discreet': "Rappeler",

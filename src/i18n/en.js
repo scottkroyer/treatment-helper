@@ -284,6 +284,7 @@ export default {
   'footer.organizer': 'This app is an organizer. It does not give medical advice, make referrals, or endorse any program.',
   'footer.confirm': 'Programs change. Always call to confirm beds, coverage and wait times.',
   'footer.translation': '',
+  'footer.regions': 'Programs and crisis lines by state and province',
 
   'mine.savedProgram': "Saved program",
   'ics.discreet': "Call back",

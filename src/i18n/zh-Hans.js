@@ -277,6 +277,7 @@ export default {
   'footer.organizer': '本应用只是整理工具。它不提供医疗建议，不做转介，也不为任何项目背书。',
   'footer.confirm': '项目情况会变化。请务必打电话确认床位、保险和等待时间。',
   'footer.translation': '机器翻译，正在审校中。',
+  'footer.regions': '按州和省份查看项目和危机热线（英文）',
 
   'mine.savedProgram': "已保存的项目",
   'ics.discreet': "回电",

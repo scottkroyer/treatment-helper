@@ -1331,6 +1331,14 @@ async function start() {
   const saved = await db.get('state');
   if (saved) app.state = S.normalize(saved);
   const pr = app.state.profile;
+  // "Open in the app" from a static region page: ?region=US-MN picks that place in Find, as if the person had.
+  const want = new URLSearchParams(location.search).get('region');
+  if (want && /^(US|CA)-[A-Z]{2}$/.test(want)) {
+    if (pr.country !== want.slice(0, 2)) pr.country = want.slice(0, 2);
+    pr.region = want;
+    save();
+  }
+  if (want != null) history.replaceState(null, '', location.pathname + location.hash);
   setLang(pr.lang || detectLang(navigator.languages || [navigator.language]));
   setCountry(pr.country);
   applyStatic();
