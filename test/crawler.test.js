@@ -22,3 +22,10 @@ test('JSON-LD parses and matches og:url and SITE_URL', () => {
   assert.ok(html.includes('<meta property="og:url" content="' + SITE_URL + '">'));
   assert.ok(html.includes('<meta property="og:image" content="' + SITE_URL + 'og-image.png">'));
 });
+
+test('origin-trial meta tags: one per token, only base64 characters kept', async () => {
+  const { originTrialMeta } = await import('../vite.config.js');
+  assert.equal(originTrialMeta([]), '');
+  assert.equal(originTrialMeta([{ origin: 'https://a.example', token: 'AbC+/9=="><script>' }]), '<meta http-equiv="origin-trial" content="AbC+/9==script">');
+  assert.equal(originTrialMeta([{ token: 'A' }, { token: 'B' }]).split('\n').length, 2);
+});

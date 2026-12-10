@@ -22,6 +22,19 @@ const CSP = [
 // The public address of the site. Used only for files crawlers need as absolute URLs
 // (sitemap.xml, robots.txt, llms.txt). Change it here when the custom domain goes live.
 export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
+// Chrome origin-trial tokens, one per site address (origin). WebMCP needs one until Chrome ships it.
+// A token is a signed string from https://developer.chrome.com/origintrials that only switches the feature on
+// for that origin; the page sends nothing anywhere. Add the custom domain's token here when it goes live,
+// and drop a token once its trial ends.
+export const ORIGIN_TRIAL_TOKENS = [
+  // { origin: 'https://scottkroyer.github.io', feature: 'WebMCP', token: '...' },
+];
+
+/** <meta http-equiv="origin-trial"> tags for the tokens above. */
+export function originTrialMeta(tokens = ORIGIN_TRIAL_TOKENS) {
+  return tokens.filter((t) => t && t.token).map((t) => '<meta http-equiv="origin-trial" content="' + t.token.replace(/[^A-Za-z0-9+/=]/g, '') + '">').join('\n');
+}
+
 // Built for search engines and AI assistants only, so not cached for offline use.
 const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 
@@ -74,7 +87,7 @@ function privacyAndOffline() {
       Object.entries(crawlerFiles(SITE_URL, generated, urls)).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
     },
     transformIndexHtml(html) {
-      return html.replace('<!--%CSP%-->', '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">');
+      return html.replace('<!--%CSP%-->', ['<meta http-equiv="Content-Security-Policy" content="' + CSP + '">', originTrialMeta()].filter(Boolean).join('\n'));
     },
     closeBundle() {
       const files = walk(outDir).map((p) => relative(outDir, p).split('\\').join('/'))
