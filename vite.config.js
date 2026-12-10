@@ -20,6 +20,7 @@ const CSP = [
 ].join('; ');
 
 // The public address of the site. Used only for files crawlers need as absolute URLs
+<<<<<<< HEAD
 // (sitemap.xml, robots.txt, llms.txt). Change it here when the custom domain goes live.
 export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
 // Chrome origin-trial tokens, one per site address (origin). WebMCP needs one until Chrome ships it.
@@ -27,7 +28,7 @@ export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
 // for that origin; the page sends nothing anywhere. Add the custom domain's token here when it goes live,
 // and drop a token once its trial ends.
 export const ORIGIN_TRIAL_TOKENS = [
-  // { origin: 'https://scottkroyer.github.io', feature: 'WebMCP', token: '...' },
+  // { origin: 'https://treatmenthelp.org', feature: 'WebMCP', token: '...' },
 ];
 
 /** <meta http-equiv="origin-trial"> tags for the tokens above. */
@@ -35,10 +36,14 @@ export function originTrialMeta(tokens = ORIGIN_TRIAL_TOKENS) {
   return tokens.filter((t) => t && t.token).map((t) => '<meta http-equiv="origin-trial" content="' + t.token.replace(/[^A-Za-z0-9+/=]/g, '') + '">').join('\n');
 }
 
+=======
+// (sitemap.xml, robots.txt, llms.txt, region page canonicals). Must match og:url, og:image and the JSON-LD url in index.html.
+export const SITE_URL = 'https://treatmenthelp.org/';
+>>>>>>> origin/main
 // Built for search engines and AI assistants only, so not cached for offline use.
 const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 
-/** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root, so it starts working with the custom domain. */
+/** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root. */
 export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().slice(0, 10), pages = []) {
   return {
     'robots.txt': ['# All crawlers welcome, including AI search. Nothing here is personal: what people save stays in their browser.',
