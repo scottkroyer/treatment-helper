@@ -76,3 +76,16 @@ test('a repeated call answer moves the open follow-up instead of adding another'
   S.setFollowUp(st, 'a', { kind: 'checkin', due: '2026-12-21', repeat: { everyDays: 7 } });
   assert.deepEqual(st.tasks.map((tk) => tk.kind + ':' + tk.due), ['callback:2026-12-11', 'checkin:2026-12-21']);
 });
+
+test('first-run privacy note folds with an accessible More/Less button', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const btn = html.match(/<button[^>]*id="privmore"[^>]*>/)[0];
+  assert.match(btn, /aria-expanded="false"/);
+  assert.match(btn, /aria-controls="privtext"/);
+  assert.match(btn, / hidden/, 'button stays hidden until JS measures the note');
+  assert.match(html, /id="privtext"/);
+  assert.doesNotMatch(html, /class="[^"]*clamped/, 'never folded in the markup, so nothing is hidden without JS');
+  const { _tables } = await import('../src/i18n/index.js');
+  for (const tb of Object.values(_tables)) { assert.ok(tb['app.more']); assert.ok(tb['app.less']); }
+});

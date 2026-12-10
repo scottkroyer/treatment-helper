@@ -2,6 +2,8 @@
 export default {
   'app.title': 'Ayuda para tratamiento',
   'app.tagline': 'Encuentre programas de uso de sustancias y salud mental, sobre todo los que tratan ambos a la vez. Lleve el control de sus llamadas y próximos pasos.',
+  'app.more': 'Más',
+  'app.less': 'Menos',
   'app.privacy': "Sus notas se quedan en este dispositivo. Nada de lo que escribe se sube, se comparte ni se rastrea, a menos que elija Google Calendar para un recordatorio. Guardar su propio sitio para “Salir rápido” comprueba ese sitio una vez. Si borra los datos del navegador, se pierden; guarde una copia en Ajustes (el botón del engranaje, arriba).",
   'app.storageWarn': 'Este navegador no está guardando los cambios. Guarde una copia en Ajustes (el botón del engranaje, arriba) antes de cerrar la página.',
   'app.crisisButton': 'Ayuda en crisis',
