@@ -13,6 +13,11 @@ const PRECACHE = __PRECACHE__;
 const CAL_CACHE = 'th-cal';
 const CAL_TTL = 10 * 60 * 1000;
 const calHeld = new Map();
+// Shown for a region page when offline (region pages are not cached).
+const OFFLINE_REGION = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+  '<title>Offline | Treatment Help</title></head><body><h1>You are offline</h1><p>This page of listings needs a connection. ' +
+  'In immediate danger, call <a href="tel:911">911</a>. For a mental health or substance use crisis, call or text <a href="tel:988">988</a> (US and Canada).</p>' +
+  '<p><a href="../">Open Treatment Help</a>: it works offline with your saved list and the last listings it loaded.</p></body></html>';
 function calResponse(text) {
   // X-TH-Cal lets the page check that this worker has the route before it hands off.
   return new Response(text, { status: 200, headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-TH-Cal': '1' } });
@@ -85,6 +90,12 @@ self.addEventListener('fetch', (e) => {
       }
       return calResponse(text);
     }));
+    return;
+  }
+  // Region pages are not cached (they are large). Offline, say so and point to the app, which is cached:
+  // serving the app shell at /regions/ would break its relative paths.
+  if (e.request.mode === 'navigate' && url.pathname.startsWith(new URL('regions/', self.registration.scope).pathname)) {
+    e.respondWith(fetch(e.request).catch(() => new Response(OFFLINE_REGION, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
     return;
   }
   if (e.request.mode === 'navigate') {

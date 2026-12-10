@@ -277,6 +277,7 @@ export default {
   'footer.organizer': 'Esta app es un organizador. No da consejos médicos, no hace referidos y no respalda ningún programa.',
   'footer.confirm': 'Los programas cambian. Llame siempre para confirmar camas, cobertura y tiempos de espera.',
   'footer.translation': 'Traducción automática en revisión.',
+  'footer.regions': 'Programas y líneas de crisis por estado y provincia (en inglés)',
 
   'mine.savedProgram': "Programa guardado",
   'ics.discreet': "Volver a llamar",
