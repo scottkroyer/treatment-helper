@@ -6,13 +6,15 @@ It grew out of the [MN Women's Treatment Tracker](https://github.com/scottkroyer
 
 ## Privacy rule
 
-Everything a person enters stays on their device, in IndexedDB (localStorage as a fallback). No accounts, no sync, no analytics, no cookies, no third-party fonts or scripts. The production build sets a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`), so the page cannot contact any other site. Reminders are `.ics` files built on the device and handed to the phone's own calendar. Entries are titled with the program name, with what the entry is and any note in the description; a Discreet setting shortens titles to a word and a first letter and drops the place.
+Everything a person enters stays on their device, in IndexedDB (localStorage as a fallback). No accounts, no sync, no in-app analytics or tracking, no cookies, no third-party fonts or scripts. The production build sets a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`), so the page cannot contact any other site. Reminders are `.ics` files built on the device and handed to the phone's own calendar. Entries are titled with the program name, with what the entry is and any note in the description; a Discreet setting shortens titles to a word and a first letter and drops the place.
 
 The opt-in exceptions:
 
 The first: "Add to calendar" also offers **Google Calendar**. That is a link the person taps, which opens Google's site in a new tab with the entry's title (the program name), what it is, date, time and place (with Discreet on: only the short title, date and time). Notes the person adds to an appointment are never sent. The page never contacts Google itself, sends no referrer and says so beside the button, including that "Leave quickly" cannot close the Google tab (Google's pages cut the link back to the app, and the link opens with `noopener`).
 
 The second: **Leave quickly site check.** "Leave quickly" goes to www.google.com unless the person sets their own site in Settings. When they save one, the app checks once whether it opens over https, so the button never waits on a redirect: the service worker sends a `GET` to the https address (`no-cors`, no cookies, no referrer, response not read; tried a second time after half a second if the first fails; 4 second limit overall). If it answers, the https URL is stored, even if the person typed `http://`. If it fails, the app keeps what was typed (https unless the person typed `http://`) and says the site didn't answer and to check the address, since a failure can also mean a typo or a site that refuses requests from other sites; an https page can't test http (mixed content), so the app never switches to http on its own. If the device is offline, the worker isn't running yet or no answer comes in time, the address is stored as typed and the person is told it wasn't checked. The site sees the device's IP address and browser, as with any visit, but no cookies, no referrer and nothing the person entered. The page's own policy stays `connect-src 'self'`; the check runs in the worker because of that. The button then uses the stored URL directly with `location.replace`, so the app is not left in the tab's history. Erase everything keeps the language and the Leave quickly site.
+
+**Hosting and traffic totals.** The site is served by GitHub Pages, with Cloudflare (free plan) in front of it as a proxy, so both see each visitor's IP address and browser, as any host does. The only traffic numbers the owner uses are Cloudflare's aggregate dashboard totals (requests, countries, bandwidth), collected on the server side. There is no analytics script, beacon or cookie, and the app sends nothing it stores. The Settings privacy list says this in all four languages (`set.privHost`).
 
 ## What it does
 
@@ -47,6 +49,8 @@ npm run preview  # serve dist/
 ## Publishing
 
 The repository root is source code, not the site: a browser cannot run `index.html` from it. The `pages` workflow builds the app and publishes `dist/` on every push to `main`. One-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Do not use "Deploy from a branch".
+
+Cloudflare sits in front of Pages only to proxy and count traffic. Keep these off in the Cloudflare dashboard, since each would add a script or a cookie the privacy text says isn't there: Web Analytics / Real User Monitoring (JS beacon), Bot Fight Mode (`__cf_bm` cookie), Always Online, Rocket Loader, Email Address Obfuscation and other content rewrites. The page's CSP (`script-src`/`connect-src 'self'`) would block an injected beacon anyway, but don't rely on that.
 
 ## Code map
 
