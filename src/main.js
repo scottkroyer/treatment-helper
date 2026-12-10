@@ -10,6 +10,7 @@ import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
+import { makeTools, registerTools } from './agent/tools.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -1281,6 +1282,28 @@ document.addEventListener('keydown', (ev) => {
   lastEsc = now;
 });
 
+/* ---------- AI assistants in the browser (WebMCP) ---------- */
+// Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.
+const agentBundles = new Map();
+async function agentBundle(c) {
+  // The person's own country: share the app's load instead of fetching it twice.
+  if (app.state.profile.country === c) { await ensureData(); if (app.dataCountry === c && app.index.bundle) return app.index.bundle; }
+  if (!agentBundles.has(c)) {
+    agentBundles.set(c, loadCountry(c).then((r) => r.bundle, () => null).then((b) => { if (!b) agentBundles.delete(c); return b; }));
+  }
+  return agentBundles.get(c);
+}
+/** show_program: open Find on that program. Only the Find filters change, as if the person had picked them. */
+function showFromAgent(p, c) {
+  const pr = app.state.profile;
+  if (pr.country !== c) { pr.country = c; setCountry(c); app.index = indexBundle(null); app.dataCountry = ''; }
+  pr.region = p.region; pr.need = 'any';
+  app.q = p.name; app.limit = 25; app.filtersOpen = false;
+  save();
+  if (location.hash !== '#find') location.hash = '#find'; else render();
+  ensureData();
+}
+
 /* ---------- start ---------- */
 async function start() {
   const saved = await db.get('state');
@@ -1292,6 +1315,7 @@ async function start() {
   route();
   updateBadge();
   ensureData();
+  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, showProgram: showFromAgent }));
   clearIcsCache();
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
