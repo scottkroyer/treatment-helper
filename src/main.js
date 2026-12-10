@@ -826,7 +826,7 @@ function render() {
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
   applyIntro();
-  document.querySelectorAll('nav a, #crisisbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav a, #crisisbtn, #settingsbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
   placeFooter();
   renderSum();
@@ -834,6 +834,7 @@ function render() {
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
   const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
+  if (bar && !cur) bar.scrollLeft = 0; // Settings and Crisis live in the safety bar, not the section tabs
   if (cur) {
     const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
     if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;

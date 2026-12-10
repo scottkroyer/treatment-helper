@@ -50,8 +50,9 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 /* Leave quickly, Crisis help, Home and the sections stay on screen while scrolling. */
 .stickytop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .safety{display:flex;gap:8px;align-items:center;padding-top:6px;padding-bottom:2px}
-.safety .home-btn{margin-left:auto}
+.safety .settings-btn{margin-left:auto}
 .safety a[aria-current="page"]{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:400px){.safety{gap:6px}.safety .small-btn{padding:6px 10px}} /* room for Settings + Home on 375px phones */
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
