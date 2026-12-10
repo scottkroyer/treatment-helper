@@ -21,7 +21,7 @@ const CSP = [
 
 // The public address of the site. Used only for files crawlers need as absolute URLs
 // (sitemap.xml, robots.txt, llms.txt). Change it here when the custom domain goes live.
-export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
+export const SITE_URL = 'https://treatmenthelp.org/';
 // Built for search engines and AI assistants only, so not cached for offline use.
 const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
 
