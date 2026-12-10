@@ -36,6 +36,10 @@ The schema, import tools and the refresh job are maintained separately (see the 
 
 Saved items reference programs by id only. When a record's id changes, the dataset lists the old id in `aliases`, and the app moves saved notes to the new id.
 
+## Search engines and AI search
+
+The build writes `robots.txt` (all crawlers allowed), `sitemap.xml` and `llms.txt` (a plain-text summary for AI tools, with links to the public dataset) from `SITE_URL` in `vite.config.js`, and `index.html` carries JSON-LD (`WebApplication`). These are not cached for offline use. Crawlers read `robots.txt` only at a host's root, so it starts working once the custom domain is live (until then, submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools if wanted): then change `SITE_URL`, `og:url`, `og:image` and the JSON-LD `url` together (a test checks they match). With Cloudflare in front, keep **AI Crawler and Agent access** on Allow for Search and Agents.
+
 ## Develop
 
 ```sh
