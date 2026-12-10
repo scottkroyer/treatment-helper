@@ -828,25 +828,17 @@ function applyIntro() {
   const seen = !!app.state.profile.introSeen;
   $('intro').hidden = seen;
   $('privline').hidden = !seen;
-  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts folded
-  fitPriv();
+  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts with details closed
+  syncPrivMore();
 }
 
-/**
- * Fold the first-run privacy note to two lines with a More/Less button.
- * The button shows only when the note is folded and actually cut off, or when it is open.
- */
-function fitPriv() {
-  const p = $('privtext'); const b = $('privmore');
-  if (!p || !b) return;
-  // Only measure while the note is on screen; fitPriv runs again when it shows (render, resize, language).
-  if ($('intro').hidden || app.view !== 'today') return;
-  p.classList.add('clamped');
-  const cut = p.scrollHeight > p.clientHeight + 1;
-  if (!cut) app.privOpen = false; // fits in two lines now (wider screen): no More or Less needed
+/** First-run note: the lead always shows; the details open with More and close with Less. */
+function syncPrivMore() {
+  const d = $('privtext'); const b = $('privmore');
+  if (!d || !b) return;
   const open = !!app.privOpen;
-  p.classList.toggle('clamped', cut && !open);
-  b.hidden = !cut;
+  d.hidden = !open;
+  b.hidden = false;
   b.setAttribute('aria-expanded', open ? 'true' : 'false');
   b.textContent = t(open ? 'app.less' : 'app.more');
 }
@@ -958,7 +950,7 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
-  if (act === 'privmore') { app.privOpen = !app.privOpen; fitPriv(); return; }
+  if (act === 'privmore') { app.privOpen = !app.privOpen; syncPrivMore(); return; }
   if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
@@ -1273,13 +1265,6 @@ document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
-// Re-check whether the folded privacy note is cut off when the width changes (rotation, desktop resize).
-let privRaf = 0; let privW = window.innerWidth;
-window.addEventListener('resize', () => {
-  if (window.innerWidth === privW) return; // phone URL bar showing or hiding changes only the height
-  privW = window.innerWidth;
-  cancelAnimationFrame(privRaf); privRaf = requestAnimationFrame(fitPriv);
-});
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
