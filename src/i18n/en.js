@@ -6,7 +6,7 @@ export default {
   'app.more': 'More',
   'app.less': 'Less',
   'app.privLead': "Your notes stay on this device. “Leave quickly” switches to another site right away.",
-  'app.privMore': "Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder. Saving your own Leave quickly site checks that site once. Clearing your browser data erases your notes, so save a backup in Settings (the gear button at the top). Leave quickly keeps your saved list on this device, and you can also press Esc twice.",
+  'app.privMore': "Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder. Clearing your browser data erases your notes, so save a backup in Settings (the gear button at the top). Pressing Esc twice also leaves quickly. Either way, your saved list stays on this device. If you save your own site for “Leave quickly”, the app checks that site once.",
   'app.privacy': "Your notes stay on this device. Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder. Saving your own Leave quickly site checks that site once. Clearing your browser data erases it, so save a backup in Settings (the gear button at the top).",
   'app.storageWarn': 'This browser is not saving changes. Save a backup in Settings (the gear button at the top) before you close the page.',
   'app.crisisButton': 'Crisis help',

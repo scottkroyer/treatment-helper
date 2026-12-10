@@ -5,7 +5,7 @@ export default {
   'app.more': 'Plus',
   'app.less': 'Moins',
   'app.privLead': "Vos notes restent sur cet appareil. « Quitter vite » ouvre tout de suite un autre site.",
-  'app.privMore': "Rien de ce que vous saisissez n’est envoyé, partagé ou suivi, sauf si vous choisissez Google Agenda pour un rappel. Enregistrer votre propre site pour « Quitter vite » vérifie ce site une fois. Effacer les données du navigateur supprime vos notes : enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut). « Quitter vite » garde votre liste sur cet appareil, et vous pouvez aussi appuyer deux fois sur Échap.",
+  'app.privMore': "Rien de ce que vous saisissez n’est envoyé, partagé ou suivi, sauf si vous choisissez Google Agenda pour un rappel. Effacer les données du navigateur supprime vos notes : enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut). Appuyer deux fois sur Échap permet aussi de quitter vite. Dans les deux cas, votre liste reste enregistrée sur cet appareil. Si vous enregistrez votre propre site pour « Quitter vite », l’appli vérifie ce site une fois.",
   'app.privacy': "Vos notes restent sur cet appareil. Rien de ce que vous saisissez n’est envoyé, partagé ou suivi, sauf si vous choisissez Google Agenda pour un rappel. Enregistrer votre propre site pour « Quitter vite » vérifie ce site une fois. Effacer les données du navigateur les supprime : enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut).",
   'app.storageWarn': 'Ce navigateur n’enregistre pas vos changements. Enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut) avant de fermer la page.',
   'app.crisisButton': 'Aide en crise',
