@@ -834,6 +834,7 @@ function render() {
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
   const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
+  if (bar && !cur) bar.scrollLeft = 0; // Settings and Crisis live in the safety bar, not the section tabs
   if (cur) {
     const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
     if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;
