@@ -26,6 +26,11 @@ function sourcesOf(bundle, ids) {
   return (ids || []).map((id) => all.find((s) => s.id === id)).filter(Boolean).map((s) => drop({ name: s.name, url: s.url }));
 }
 
+/** Every contact as listed, including a text line's keyword (e.g. HOME or HOLA to 741741). */
+function contactOut(c, lang) {
+  return drop({ kind: c.kind, value: c.value, keyword: c.keyword, role: c.role, label: loc(c.label, lang) });
+}
+
 function programOut(p, bundle, lang) {
   return drop({
     id: p.id,
@@ -37,7 +42,7 @@ function programOut(p, bundle, lang) {
     postalCode: p.postalCode,
     addressConfirmed: p.addressConfirmed === false ? false : undefined,
     addressNote: loc(p.addressNote, lang),
-    phones: (p.contacts || []).filter((c) => c.kind === 'call' || c.kind === 'text').map((c) => drop({ kind: c.kind, number: c.value, role: c.role })),
+    contacts: (p.contacts || []).map((c) => contactOut(c, lang)),
     website: p.website,
     care: p.care,
     services: p.services,
@@ -57,7 +62,7 @@ function lineOut(l, bundle, lang) {
     id: l.id,
     name: loc(l.name, lang),
     description: loc(l.description, lang),
-    contacts: (l.contacts || []).map((c) => drop({ kind: c.kind, value: c.value, label: loc(c.label, lang) })),
+    contacts: (l.contacts || []).map((c) => contactOut(c, lang)),
     hours: loc(l.hours, lang),
     open24x7: l.is24x7 === true ? true : undefined,
     languages: l.languages,
@@ -193,9 +198,10 @@ export function makeTools(ctx) {
       annotations: { readOnlyHint: true },
       async execute(input = {}) {
         const audience = input.audience == null ? 'any' : input.audience;
-        if (!AUDIENCES.includes(audience)) return err('audience must be one of ' + AUDIENCES.join(', ') + '.');
-        if (input.youth != null && typeof input.youth !== 'boolean') return err('youth must be true or false.');
-        const r = await resolveRegion(input.region, ctx.getBundle, first());
+        let r;
+        if (!AUDIENCES.includes(audience)) r = err('audience must be one of ' + AUDIENCES.join(', ') + '.');
+        else if (input.youth != null && typeof input.youth !== 'boolean') r = err('youth must be true or false.');
+        else r = await resolveRegion(input.region, ctx.getBundle, first());
         if (r.error) {
           // Never leave the assistant with no number: on any error, the lines built into the app (911, 988), as the Crisis screen does.
           return { error: r.error, emergency: '911', national: (ctx.fallbackLines || []).map((l) => lineOut(l, { sources: [] }, lang(input))) };

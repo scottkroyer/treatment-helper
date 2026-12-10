@@ -7,15 +7,16 @@ const BUNDLES = {
   US: JSON.parse(readFileSync(new URL('../public/data/US.json', import.meta.url))),
   CA: JSON.parse(readFileSync(new URL('../public/data/CA.json', import.meta.url))),
 };
+const FALLBACK = [{ id: 'fb:911', name: { en: '911' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '911' }], status: 'active' }];
 const loads = [];
 const shown = [];
 const tools = makeTools({
   getBundle: async (c) => { loads.push(c); return BUNDLES[c] || null; },
   lang: () => 'en',
   country: () => 'CA',
+  fallbackLines: FALLBACK,
   showProgram: (p, c) => { shown.push([p.id, c]); return p.region === 'CA-AB' || p.region === 'US-MN' ? {} : { error: 'other region' }; },
 });
-const FALLBACK = [{ id: 'fb:911', name: { en: '911' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '911' }], status: 'active' }];
 const offline = makeTools({ getBundle: async () => null, lang: () => 'en', fallbackLines: FALLBACK });
 const tool = (n) => tools.find((x) => x.name === n);
 const run = (n, input) => tool(n).execute(input, { signal: new AbortController().signal });
@@ -76,6 +77,10 @@ test('get_crisis_lines returns dataset lines only, grouped like the app', async 
   assert.ok(ids.length && ids.every((id) => known.has(id)), 'nothing outside the dataset');
   assert.ok(r.national.some((l) => l.contacts.some((c) => c.value === '988')));
   assert.ok(r.forYou.length > 0);
+  const ctl = [...r.national, ...r.forYou].find((l) => l.id === BUNDLES.US.crisisLines.find((x) => (x.contacts || []).some((c) => c.keyword)).id);
+  assert.ok(ctl && ctl.contacts.some((c) => c.keyword), 'text keywords (HOME, START...) are kept');
+  const badAud = await run('get_crisis_lines', { region: 'US-MN', audience: 'kids' });
+  assert.ok(badAud.error && badAud.emergency === '911' && badAud.national.length, 'bad input still gets the built-in numbers');
   const bad = await run('get_crisis_lines', { region: 'nowhere' });
   assert.ok(bad.error && bad.emergency === '911' && Array.isArray(bad.national), 'an unknown region still gets the built-in numbers');
 });

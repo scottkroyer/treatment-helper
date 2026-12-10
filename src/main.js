@@ -853,7 +853,6 @@ function route() {
   app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
-  if (app.view !== 'find') app.pin = null;
   render();
 }
 
@@ -1106,7 +1105,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
-  if (el.closest && el.closest('#v-find')) app.pin = null; // a filter change ends a program shown by an assistant
+  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
@@ -1317,7 +1316,13 @@ function showFromAgent(p) {
   if (!app.index.bundle || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
   // Never moves the person off the screen they are on (a crisis screen, a half-filled form).
-  if (app.view === 'find') { renderResults(); return {}; }
+  $('sumlive').textContent = t('find.pinned') + ': ' + p.name; // screen readers hear it; focus stays where it is
+  if (app.view === 'find') {
+    const r = $('results'), had = r && r.contains(document.activeElement);
+    renderResults();
+    if (had && $('results-h')) $('results-h').focus({ preventScroll: true }); // don't drop focus to the page
+    return {};
+  }
   return { note: 'The person is on another screen. It will be first when they open Find programs.' };
 }
 
