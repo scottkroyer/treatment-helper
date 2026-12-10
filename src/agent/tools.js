@@ -7,6 +7,7 @@
 // No DOM here except through the callbacks passed in, so the tools are unit-tested in node.
 
 import { filterPrograms, groupCrisisLines } from '../data/filter.js';
+import { fold } from '../data/search.js';
 
 export const MAX_LIMIT = 20;
 const NEEDS = ['any', 'both', 'sud', 'mh'];
@@ -14,7 +15,6 @@ const AUDIENCES = ['any', 'women', 'men', 'lgbtq'];
 const COUNTRIES = ['US', 'CA'];
 const LANGS = ['en', 'fr', 'es', 'zh-Hans'];
 
-const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const err = (error) => ({ error });
 const str = (v) => (typeof v === 'string' ? v : '');
 /** Localized dataset text ({en, fr, ...} or a string) in the asked language, falling back to English. */
@@ -70,22 +70,26 @@ function lineOut(l, bundle, lang) {
   });
 }
 
+/** The app's own country first, so a lookup there never loads the other country's data. */
+function order(first) { return COUNTRIES.includes(first) ? [first, ...COUNTRIES.filter((x) => x !== first)] : COUNTRIES; }
+
 /**
  * Resolve a region given as a code ("US-MN") or a name in any app language ("Minnesota", "Québec").
- * Returns {country, code} or {error}.
+ * Returns {country, code, bundle} or {error, loadFailed?}.
  */
-async function resolveRegion(input, getBundle) {
+async function resolveRegion(input, getBundle, first) {
   const raw = str(input).trim();
   if (!raw) return err('region is required: a code such as "US-MN" or "CA-ON", or a state or province name. Call list_regions for the codes.');
   const m = /^(US|CA)-[A-Z]{2}$/i.exec(raw);
-  const countries = m ? [m[1].toUpperCase()] : COUNTRIES;
   const want = fold(raw);
-  for (const c of countries) {
+  let failed = false;
+  for (const c of m ? [m[1].toUpperCase()] : order(first)) {
     const b = await getBundle(c);
-    if (!b) continue;
+    if (!b) { failed = true; continue; }
     const r = b.regions.find((x) => x.code.toUpperCase() === raw.toUpperCase() || Object.values(x.name || {}).some((n) => fold(n) === want));
     if (r) return { country: c, code: r.code, bundle: b };
   }
+  if (failed) return { error: 'The directory could not be loaded (the device may be offline). Try again later.', loadFailed: true };
   return err('Unknown region "' + raw + '". Call list_regions for the codes.');
 }
 
@@ -96,10 +100,12 @@ function langOf(v, fallback) { return LANGS.includes(v) ? v : LANGS.includes(fal
  * ctx.getBundle(country) -> Promise<bundle|null>  (public dataset only)
  * ctx.lang() -> current UI language
  * ctx.country() -> country the app has loaded, if any (optional)
- * ctx.showProgram(program) -> void  (opens Find on that program; optional)
+ * ctx.fallbackLines -> crisis lines built into the app (911, 988), for when the dataset can't load
+ * ctx.showProgram(program, country) -> {} or {error}  (shows it at the top of Find; optional)
  */
 export function makeTools(ctx) {
   const lang = (input) => langOf(input && input.language, ctx.lang && ctx.lang());
+  const first = () => ctx.country && ctx.country();
   const tools = [
     {
       name: 'list_regions',
@@ -117,7 +123,7 @@ export function makeTools(ctx) {
         if (input.country != null && !COUNTRIES.includes(input.country)) return err('country must be "US" or "CA".');
         const lg = lang(input);
         const out = [];
-        for (const c of input.country ? [input.country] : COUNTRIES) {
+        for (const c of input.country ? [input.country] : order(first())) {
           const b = await ctx.getBundle(c);
           if (!b) return err('The ' + c + ' directory could not be loaded. Try again later.');
           b.regions.forEach((r) => out.push({ code: r.code, name: loc(r.name, lg), country: c }));
@@ -155,8 +161,8 @@ export function makeTools(ctx) {
         if (input.query != null && typeof input.query !== 'string') return err('query must be text.');
         const limit = input.limit == null ? 10 : Number(input.limit);
         if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) return err('limit must be a whole number from 1 to ' + MAX_LIMIT + '.');
-        const r = await resolveRegion(input.region, ctx.getBundle);
-        if (r.error) return r;
+        const r = await resolveRegion(input.region, ctx.getBundle, first());
+        if (r.error) return err(r.error);
         const q = str(input.query).slice(0, 200);
         const rows = filterPrograms(r.bundle.programs, { region: r.code, need, audience, youth: !!input.youth, q });
         const lg = lang(input);
@@ -189,7 +195,11 @@ export function makeTools(ctx) {
         const audience = input.audience == null ? 'any' : input.audience;
         if (!AUDIENCES.includes(audience)) return err('audience must be one of ' + AUDIENCES.join(', ') + '.');
         if (input.youth != null && typeof input.youth !== 'boolean') return err('youth must be true or false.');
-        const r = await resolveRegion(input.region, ctx.getBundle);
+        const r = await resolveRegion(input.region, ctx.getBundle, first());
+        if (r.loadFailed) {
+          // Never leave the assistant with no number: the lines built into the app, as the Crisis screen does.
+          return { error: r.error, emergency: '911', national: (ctx.fallbackLines || []).map((l) => lineOut(l, { sources: [] }, lang(input))) };
+        }
         if (r.error) return r;
         const g = groupCrisisLines(r.bundle.crisisLines, r.code, audience, !!input.youth);
         const lg = lang(input);
@@ -202,7 +212,8 @@ export function makeTools(ctx) {
     tools.push({
       name: 'show_program',
       title: 'Show a program in the app',
-      description: 'Opens the Find screen on one program from find_programs, so the person can read it, call, or add it to their own list themselves. Changes nothing they have saved.',
+      description: 'Shows one program from find_programs at the top of the Find screen, so the person can read it, call, or add it to their own list themselves. ' +
+        'Works only for a program in the state or province the person picked in the app. Changes nothing they have saved, including their filters.',
       inputSchema: {
         type: 'object',
         properties: { programId: { type: 'string', maxLength: 300, description: 'The id from find_programs.' } },
@@ -211,12 +222,13 @@ export function makeTools(ctx) {
       async execute(input = {}) {
         const id = str(input.programId);
         if (!id) return err('programId is required. Use an id from find_programs.');
-        // The country already loaded in the app first, so a lookup there never loads the other country's data.
-        const cur = ctx.country && ctx.country();
-        for (const c of COUNTRIES.includes(cur) ? [cur, ...COUNTRIES.filter((x) => x !== cur)] : COUNTRIES) {
+        for (const c of order(first())) {
           const b = await ctx.getBundle(c);
           const p = b && b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));
-          if (p && p.status === 'active') { ctx.showProgram(p, c); return { shown: p.id, name: p.name }; }
+          if (p && p.status === 'active') {
+            const r = ctx.showProgram(p, c) || {};
+            return r.error ? err(r.error) : { shown: p.id, name: p.name };
+          }
         }
         return err('No program with id "' + id + '". Use an id from find_programs.');
       },
@@ -229,8 +241,9 @@ export function makeTools(ctx) {
  * Register the tools with the browser if it supports WebMCP. Returns an AbortController
  * whose abort() removes them all (the spec has no unregisterTool), or null when unsupported.
  */
-export function registerTools(tools, doc = globalThis.document) {
-  const mc = doc && 'modelContext' in doc ? doc.modelContext : null;
+export function registerTools(tools, doc = globalThis.document, nav = globalThis.navigator) {
+  // document.modelContext per the current draft; navigator.modelContext is the older, deprecated place (Chrome < 150).
+  const mc = (doc && doc.modelContext) || (nav && nav.modelContext) || null;
   if (!mc || typeof mc.registerTool !== 'function') return null;
   const ac = new AbortController();
   tools.forEach((tool) => {

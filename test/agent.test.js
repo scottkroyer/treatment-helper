@@ -13,8 +13,10 @@ const tools = makeTools({
   getBundle: async (c) => { loads.push(c); return BUNDLES[c] || null; },
   lang: () => 'en',
   country: () => 'CA',
-  showProgram: (p, c) => shown.push([p.id, c]),
+  showProgram: (p, c) => { shown.push([p.id, c]); return p.region === 'CA-AB' || p.region === 'US-MN' ? {} : { error: 'other region' }; },
 });
+const FALLBACK = [{ id: 'fb:911', name: { en: '911' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '911' }], status: 'active' }];
+const offline = makeTools({ getBundle: async () => null, lang: () => 'en', fallbackLines: FALLBACK });
 const tool = (n) => tools.find((x) => x.name === n);
 const run = (n, input) => tool(n).execute(input, { signal: new AbortController().signal });
 
@@ -30,7 +32,7 @@ test('tool definitions are well formed and read-only except show_program', () =>
 
 test('no tool reads anything saved on the device', () => {
   const code = readFileSync(new URL('../src/agent/tools.js', import.meta.url), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
-  assert.deepEqual(code.match(/from '[^']+'/g), ["from '../data/filter.js'"], 'imports only the pure filters');
+  assert.deepEqual(code.match(/from '[^']+'/g), ["from '../data/filter.js'", "from '../data/search.js'"], 'imports only the pure filters');
   assert.doesNotMatch(code, /store|indexedDB|localStorage|myPrograms|papers|tasks|app\.state/);
 });
 
@@ -52,8 +54,11 @@ test('find_programs matches the app filter and validates input', async () => {
   const byName = await run('find_programs', { region: 'minnesota', query: 'rochester' });
   assert.equal(byName.region, 'US-MN', 'names resolve, case and accents ignored');
   assert.ok(byName.programs.every((p) => /rochester/i.test(p.city + p.name + (p.address || ''))));
+  loads.length = 0;
   const qc = await run('find_programs', { region: 'Québec' });
   assert.equal(qc.region, 'CA-QC');
+  assert.deepEqual(loads, ['CA'], 'a name is looked up in the app country first');
+  assert.equal((await run('find_programs', { region: 'Ile du Prince Edouard' })).region, 'CA-PE', 'hyphens and accents optional');
   const both = await run('find_programs', { region: 'US-MN', need: 'both', limit: MAX_LIMIT });
   assert.ok(both.programs.every((p) => p.care.coOccurring === 'yes' || (p.care.substanceUse && p.care.mentalHealth)));
   for (const bad of [{}, { region: 'US-ZZ' }, { region: 'US-MN', need: 'detox' }, { region: 'US-MN', audience: 'x' },
@@ -74,19 +79,33 @@ test('get_crisis_lines returns dataset lines only, grouped like the app', async 
   assert.ok((await run('get_crisis_lines', { region: 'nowhere' })).error);
 });
 
+test('offline: says the data could not load, and crisis lines fall back to the built-in numbers', async () => {
+  const run2 = (n, i) => offline.find((x) => x.name === n).execute(i, {});
+  const f = await run2('find_programs', { region: 'US-MN' });
+  assert.match(f.error, /could not be loaded/);
+  const c = await run2('get_crisis_lines', { region: 'US-MN' });
+  assert.match(c.error, /could not be loaded/);
+  assert.equal(c.emergency, '911');
+  assert.deepEqual(c.national.map((l) => l.id), ['fb:911']);
+});
+
 test('show_program looks in the app country first and rejects unknown ids', async () => {
   loads.length = 0;
-  const caId = BUNDLES.CA.programs.find((p) => p.status === 'active').id;
+  const caId = BUNDLES.CA.programs.find((p) => p.status === 'active' && p.region === 'CA-AB').id;
   const out = await run('show_program', { programId: caId });
   assert.equal(out.shown, caId);
   assert.deepEqual(shown.at(-1), [caId, 'CA']);
   assert.deepEqual(loads, ['CA'], 'did not load the US data to find a Canadian program');
   assert.ok((await run('show_program', { programId: 'nope' })).error);
+  const onId = BUNDLES.CA.programs.find((p) => p.status === 'active' && p.region === 'CA-ON').id;
+  assert.equal((await run('show_program', { programId: onId })).error, 'other region', 'the app can refuse');
   assert.ok((await run('show_program', {})).error);
 });
 
 test('registerTools: does nothing without WebMCP, registers with one abort signal when present', () => {
-  assert.equal(registerTools(tools, {}), null);
+  assert.equal(registerTools(tools, {}, {}), null);
+  const old = []; registerTools(tools, {}, { modelContext: { registerTool: (t) => old.push(t.name) } });
+  assert.equal(old.length, tools.length, 'falls back to the older navigator.modelContext');
   const got = [];
   const doc = { modelContext: { registerTool: (t, o) => { got.push([t.name, o.signal]); return Promise.resolve(); } } };
   const ac = registerTools(tools, doc);

@@ -53,6 +53,7 @@ const app = {
   detailsOpen: '', // the one program on My list whose "Details and notes" is open
   filtersOpen: false, // Find: show the full filters even after a place is picked
   pendingCall: null, // {id, at} after tapping a program's phone number
+  pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
   storageOK: true,
 };
@@ -507,7 +508,10 @@ function renderResults() {
       '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
     return;
   }
-  const rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
+  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
+  // A program an assistant asked to show comes first, even if the filters would hide it.
+  const pinned = app.pin && app.index.byId.get(app.pin);
+  if (pinned && pinned.region === pr.region) rows = [pinned, ...rows.filter((p) => p !== pinned)];
   let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
   h += meet;
   if (!rows.length) {
@@ -847,6 +851,7 @@ function route() {
   app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
   app.view = VIEWS.includes(h) ? h : 'today';
+  if (app.view !== 'find') app.pin = null;
   render();
 }
 
@@ -1072,7 +1077,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
       if (lang || exitUrl) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = '';
+      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
@@ -1084,7 +1089,7 @@ document.addEventListener('click', async (ev) => {
 document.addEventListener('input', (ev) => {
   const el = ev.target;
   if (el.id === 'q') {
-    app.q = el.value; app.limit = 25;
+    app.q = el.value; app.limit = 25; app.pin = null;
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
     return;
   }
@@ -1099,6 +1104,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
+  if (el.closest && el.closest('#v-find')) app.pin = null; // a filter change ends a program shown by an assistant
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
@@ -1289,19 +1295,26 @@ async function agentBundle(c) {
   // The person's own country: share the app's load instead of fetching it twice.
   if (app.state.profile.country === c) { await ensureData(); if (app.dataCountry === c && app.index.bundle) return app.index.bundle; }
   if (!agentBundles.has(c)) {
-    agentBundles.set(c, loadCountry(c).then((r) => r.bundle, () => null).then((b) => { if (!b) agentBundles.delete(c); return b; }));
+    // Another country than the person's: kept in memory only, nothing saved on the device.
+    agentBundles.set(c, loadCountry(c, fetch, { persist: false }).then((r) => r.bundle, () => null).then((b) => { if (!b) agentBundles.delete(c); return b; }));
   }
   return agentBundles.get(c);
 }
-/** show_program: open Find on that program. Only the Find filters change, as if the person had picked them. */
-function showFromAgent(p, c) {
+/**
+ * show_program: put the program at the top of Find's results until the person changes a filter or the search.
+ * Saves nothing and changes no filter (the region and audience also pick the crisis lines shown).
+ */
+function showFromAgent(p) {
   const pr = app.state.profile;
-  if (pr.country !== c) { pr.country = c; setCountry(c); app.index = indexBundle(null); app.dataCountry = ''; }
-  pr.region = p.region; pr.need = 'any';
-  app.q = p.name; app.limit = 25; app.filtersOpen = false;
-  save();
-  if (location.hash !== '#find') location.hash = '#find'; else render();
-  ensureData();
+  if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
+  if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
+  const a = document.activeElement;
+  if (app.view !== 'find' && a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+    return { error: 'The person is typing in the app. Try again when they are done.' };
+  }
+  app.pin = p.id;
+  if (app.view !== 'find') location.hash = '#find'; else renderResults();
+  return {};
 }
 
 /* ---------- start ---------- */
@@ -1315,7 +1328,7 @@ async function start() {
   route();
   updateBadge();
   ensureData();
-  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, showProgram: showFromAgent }));
+  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));
   clearIcsCache();
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
