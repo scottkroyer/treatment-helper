@@ -45,6 +45,7 @@ export default {
   'aud.youthHint': '只显示为青少年服务的项目。',
   'find.search': '按名称或城市搜索',
   'find.results': '{n} 个项目',
+  'find.pinned': '由您的 AI 助手显示',
   'find.meetings': '在找匿名戒酒会 (AA) 或匿名戒毒会 (NA) 的聚会？这里不列出聚会。可在官方网站查找附近或线上的聚会。',
   'find.meetingsAA': '查找 AA 聚会 (aa.org)',
   'find.meetingsNA': '查找 NA 聚会 (na.org)',

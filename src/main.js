@@ -509,10 +509,11 @@ function renderResults() {
     return;
   }
   let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
-  // A program an assistant asked to show comes first, even if the filters would hide it.
+  const count = rows.length;
+  // A program an assistant asked to show comes first and says so, even if the filters would hide it.
   const pinned = app.pin && app.index.byId.get(app.pin);
   if (pinned && pinned.region === pr.region) rows = [pinned, ...rows.filter((p) => p !== pinned)];
-  let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: rows.length })) + '</span></h2>';
+  let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: count })) + '</span></h2>';
   h += meet;
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
@@ -532,6 +533,7 @@ function renderResults() {
     const on = !!app.state.myPrograms[p.id];
     h += '<article class="card"><div class="head"><div><h3>' + esc(p.name) + '</h3><div class="meta">' + esc(p.locality) + (p.orgName ? ' · ' + esc(p.orgName) : '') + '</div></div>' + (on ? statusPill(p.id) : '') + '</div>';
     h += careTags(p);
+    if (p === pinned) h += '<span class="flag pinned">' + esc(t('find.pinned')) + '</span> ';
     if (p.flag) h += '<span class="flag">' + esc(pick(p.flag)) + '</span>';
     if (p.note) h += '<p class="note">' + esc(pick(p.note)) + '</p>';
     h += contactsHtml(p.contacts, { pid: p.id });
@@ -1290,15 +1292,19 @@ document.addEventListener('keydown', (ev) => {
 
 /* ---------- AI assistants in the browser (WebMCP) ---------- */
 // Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.
-const agentBundles = new Map();
+const agentBundles = new Map(); // country -> {at, promise}
+const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the manifest after an hour, so a tab left open gets new listings
 async function agentBundle(c) {
-  // The person's own country: share the app's load instead of fetching it twice.
-  if (app.state.profile.country === c) { await ensureData(); if (app.dataCountry === c && app.index.bundle) return app.index.bundle; }
-  if (!agentBundles.has(c)) {
-    // Another country than the person's: kept in memory only, nothing saved on the device.
-    agentBundles.set(c, loadCountry(c, fetch, { persist: false }).then((r) => r.bundle, () => null).then((b) => { if (!b) agentBundles.delete(c); return b; }));
-  }
-  return agentBundles.get(c);
+  // The app's own data when it is loaded (or loading). Never starts the app's load: that re-renders the screen.
+  if (app.dataLoading && app.state.profile.country === c) { try { await app.dataPromise; } catch { /* fall through */ } }
+  if (app.dataCountry === c && app.index.bundle) return app.index.bundle;
+  const hit = agentBundles.get(c);
+  if (hit && Date.now() - hit.at < AGENT_CACHE_MS) return hit.promise;
+  // Kept in memory only, nothing saved on the device.
+  const promise = loadCountry(c, fetch, { persist: false }).then((r) => r.bundle, () => null)
+    .then((b) => { if (!b) agentBundles.delete(c); return b; });
+  agentBundles.set(c, { at: Date.now(), promise });
+  return promise;
 }
 /**
  * show_program: put the program at the top of Find's results until the person changes a filter or the search.
@@ -1308,13 +1314,11 @@ function showFromAgent(p) {
   const pr = app.state.profile;
   if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
   if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
-  const a = document.activeElement;
-  if (app.view !== 'find' && a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
-    return { error: 'The person is typing in the app. Try again when they are done.' };
-  }
+  if (!app.index.bundle || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
-  if (app.view !== 'find') location.hash = '#find'; else renderResults();
-  return {};
+  // Never moves the person off the screen they are on (a crisis screen, a half-filled form).
+  if (app.view === 'find') { renderResults(); return {}; }
+  return { note: 'The person is on another screen. It will be first when they open Find programs.' };
 }
 
 /* ---------- start ---------- */

@@ -76,7 +76,8 @@ test('get_crisis_lines returns dataset lines only, grouped like the app', async 
   assert.ok(ids.length && ids.every((id) => known.has(id)), 'nothing outside the dataset');
   assert.ok(r.national.some((l) => l.contacts.some((c) => c.value === '988')));
   assert.ok(r.forYou.length > 0);
-  assert.ok((await run('get_crisis_lines', { region: 'nowhere' })).error);
+  const bad = await run('get_crisis_lines', { region: 'nowhere' });
+  assert.ok(bad.error && bad.emergency === '911' && Array.isArray(bad.national), 'an unknown region still gets the built-in numbers');
 });
 
 test('offline: says the data could not load, and crisis lines fall back to the built-in numbers', async () => {
@@ -100,6 +101,10 @@ test('show_program looks in the app country first and rejects unknown ids', asyn
   const onId = BUNDLES.CA.programs.find((p) => p.status === 'active' && p.region === 'CA-ON').id;
   assert.equal((await run('show_program', { programId: onId })).error, 'other region', 'the app can refuse');
   assert.ok((await run('show_program', {})).error);
+  const usId = BUNDLES.US.programs.find((p) => p.status === 'active').id;
+  loads.length = 0;
+  assert.ok((await run('show_program', { programId: usId })).error, 'only looks in the app country');
+  assert.deepEqual(loads, ['CA']);
 });
 
 test('registerTools: does nothing without WebMCP, registers with one abort signal when present', () => {

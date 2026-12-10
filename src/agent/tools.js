@@ -196,11 +196,10 @@ export function makeTools(ctx) {
         if (!AUDIENCES.includes(audience)) return err('audience must be one of ' + AUDIENCES.join(', ') + '.');
         if (input.youth != null && typeof input.youth !== 'boolean') return err('youth must be true or false.');
         const r = await resolveRegion(input.region, ctx.getBundle, first());
-        if (r.loadFailed) {
-          // Never leave the assistant with no number: the lines built into the app, as the Crisis screen does.
+        if (r.error) {
+          // Never leave the assistant with no number: on any error, the lines built into the app (911, 988), as the Crisis screen does.
           return { error: r.error, emergency: '911', national: (ctx.fallbackLines || []).map((l) => lineOut(l, { sources: [] }, lang(input))) };
         }
-        if (r.error) return r;
         const g = groupCrisisLines(r.bundle.crisisLines, r.code, audience, !!input.youth);
         const lg = lang(input);
         const out = (arr) => arr.map((l) => lineOut(l, r.bundle, lg));
@@ -213,7 +212,8 @@ export function makeTools(ctx) {
       name: 'show_program',
       title: 'Show a program in the app',
       description: 'Shows one program from find_programs at the top of the Find screen, so the person can read it, call, or add it to their own list themselves. ' +
-        'Works only for a program in the state or province the person picked in the app. Changes nothing they have saved, including their filters.',
+        'Works only for a program in the state or province the person picked in the app. Does not switch screens: if the person is elsewhere, it is first when they open Find. ' +
+        'Changes nothing they have saved, including their filters.',
       inputSchema: {
         type: 'object',
         properties: { programId: { type: 'string', maxLength: 300, description: 'The id from find_programs.' } },
@@ -222,15 +222,15 @@ export function makeTools(ctx) {
       async execute(input = {}) {
         const id = str(input.programId);
         if (!id) return err('programId is required. Use an id from find_programs.');
-        for (const c of order(first())) {
-          const b = await ctx.getBundle(c);
-          const p = b && b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));
-          if (p && p.status === 'active') {
-            const r = ctx.showProgram(p, c) || {};
-            return r.error ? err(r.error) : { shown: p.id, name: p.name };
-          }
-        }
-        return err('No program with id "' + id + '". Use an id from find_programs.');
+        // Only the app's own country: the program must be in the person's picked region anyway.
+        const c = first();
+        if (!COUNTRIES.includes(c)) return err('The person has not picked a country and region in the app yet.');
+        const b = await ctx.getBundle(c);
+        if (!b) return err('The directory could not be loaded (the device may be offline). Try again later.');
+        const p = b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));
+        if (!p || p.status !== 'active') return err('No program with id "' + id + '" in the app\'s current country. Use an id from find_programs.');
+        const r = ctx.showProgram(p, c) || {};
+        return r.error ? err(r.error) : drop({ shown: p.id, name: p.name, note: r.note });
       },
     });
   }
