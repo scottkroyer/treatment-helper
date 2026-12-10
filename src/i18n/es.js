@@ -5,7 +5,7 @@ export default {
   'app.more': 'Más',
   'app.less': 'Menos',
   'app.privLead': "Sus notas se quedan en este dispositivo. “Salir rápido” cambia a otro sitio al instante.",
-  'app.privMore': "Nada de lo que escribe se sube, se comparte ni se rastrea, a menos que elija Google Calendar para un recordatorio. Guardar su propio sitio para “Salir rápido” comprueba ese sitio una vez. Si borra los datos del navegador, sus notas se pierden; guarde una copia en Ajustes (el botón del engranaje, arriba). “Salir rápido” mantiene su lista guardada en este dispositivo, y también puede pulsar Esc dos veces.",
+  'app.privMore': "Nada de lo que escribe se sube, se comparte ni se rastrea, a menos que elija Google Calendar para un recordatorio. Si borra los datos del navegador, sus notas se pierden; guarde una copia en Ajustes (el botón del engranaje, arriba). Con un teclado, también puede pulsar Esc dos veces seguidas para salir. Tanto si usa “Salir rápido” como Esc, su lista guardada se queda en este dispositivo. Si guarda su propio sitio para “Salir rápido”, la app comprueba ese sitio una vez.",
   'app.privacy': "Sus notas se quedan en este dispositivo. Nada de lo que escribe se sube, se comparte ni se rastrea, a menos que elija Google Calendar para un recordatorio. Guardar su propio sitio para “Salir rápido” comprueba ese sitio una vez. Si borra los datos del navegador, se pierden; guarde una copia en Ajustes (el botón del engranaje, arriba).",
   'app.storageWarn': 'Este navegador no está guardando los cambios. Guarde una copia en Ajustes (el botón del engranaje, arriba) antes de cerrar la página.',
   'app.crisisButton': 'Ayuda en crisis',
