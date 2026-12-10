@@ -828,12 +828,12 @@ function applyIntro() {
   const seen = !!app.state.profile.introSeen;
   $('intro').hidden = seen;
   $('privline').hidden = !seen;
-  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts folded
-  fitPriv();
+  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts with details closed
+  syncPrivMore();
 }
 
 /** First-run note: the lead always shows; the details open with More and close with Less. */
-function fitPriv() {
+function syncPrivMore() {
   const d = $('privtext'); const b = $('privmore');
   if (!d || !b) return;
   const open = !!app.privOpen;
@@ -950,7 +950,7 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
-  if (act === 'privmore') { app.privOpen = !app.privOpen; fitPriv(); return; }
+  if (act === 'privmore') { app.privOpen = !app.privOpen; syncPrivMore(); return; }
   if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }

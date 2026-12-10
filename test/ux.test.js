@@ -83,7 +83,7 @@ test('first-run privacy note: lead always shows, details behind an accessible Mo
   const btn = html.match(/<button[^>]*id="privmore"[^>]*>/)[0];
   assert.match(btn, /aria-expanded="false"/);
   assert.match(btn, /aria-controls="privtext"/);
-  assert.match(btn, / hidden/, 'button stays hidden until JS measures the note');
+  assert.match(btn, / hidden/, 'button stays hidden without JS (details show in full)');
   assert.match(html, /id="privtext"/);
   assert.doesNotMatch(html.match(/<span[^>]*id="privtext"[^>]*>/)[0], / hidden/, 'details are not hidden in the markup, so nothing is hidden without JS');
   const { _tables } = await import('../src/i18n/index.js');
