@@ -1301,6 +1301,8 @@ $('exit').addEventListener('click', quickExit);
 let lastEsc = 0;
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
+  // An Esc that closes an input method's candidate list (pinyin and others) is not a request to leave.
+  if (ev.isComposing || ev.keyCode === 229) { lastEsc = 0; return; }
   const now = Date.now();
   if (now - lastEsc < 800) quickExit();
   lastEsc = now;
