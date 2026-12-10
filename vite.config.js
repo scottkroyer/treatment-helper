@@ -18,6 +18,35 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
+// The public address of the site. Used only for files crawlers need as absolute URLs
+// (sitemap.xml, robots.txt, llms.txt). Change it here when the custom domain goes live.
+export const SITE_URL = 'https://scottkroyer.github.io/treatment-helper/';
+// Built for search engines and AI assistants only, so not cached for offline use.
+const CRAWLER_FILES = ['robots.txt', 'sitemap.xml', 'llms.txt'];
+
+/** robots.txt, sitemap.xml and llms.txt. Crawlers read robots.txt only at a host's root, so it starts working with the custom domain. */
+export function crawlerFiles(site = SITE_URL, today = new Date().toISOString().slice(0, 10)) {
+  return {
+    'robots.txt': ['# All crawlers welcome, including AI search. Nothing here is personal: what people save stays in their browser.',
+      'User-agent: *', 'Allow: /', '', 'Sitemap: ' + site + 'sitemap.xml', ''].join('\n'),
+    'sitemap.xml': ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      '  <url><loc>' + site + '</loc><lastmod>' + today + '</lastmod></url>',
+      '</urlset>', ''].join('\n'),
+    'llms.txt': ['# Treatment Help', '',
+      '> Free web app for finding substance use and mental health treatment programs in every US state and territory and every Canadian province and territory, especially programs that treat both together (co-occurring). It also helps people keep track of calls and next steps. English, French, Spanish and Simplified Chinese.', '',
+      'Not medical advice and not a referral service. In immediate danger, call 911. For a mental health or substance use crisis in the US or Canada, call or text 988.', '',
+      'Everything a person saves (their list, calls, appointments, notes) stays in their own browser. There are no accounts and no tracking.', '',
+      '## Data', '',
+      '- [Dataset manifest](' + site + 'data/manifest.json): lists the current dataset version and one bundle per country.',
+      '- [US programs and crisis lines](' + site + 'data/US.json): large JSON file (programs, crisis lines, regions).',
+      '- [Canada programs and crisis lines](' + site + 'data/CA.json)',
+      '- Sources: SAMHSA FindTreatment.gov for most US programs; official federal, provincial, territorial and program pages for Canada and for crisis lines. Each record carries its source and verification date. Listings can be out of date: call to confirm.', '',
+      '## For AI assistants in the browser', '',
+      '- The app offers WebMCP tools (document.modelContext): list_regions, find_programs, get_crisis_lines, show_program. They read only the public dataset.', ''].join('\n'),
+  };
+}
+
 function walk(dir) {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -32,13 +61,16 @@ function privacyAndOffline() {
     name: 'privacy-and-offline',
     apply: 'build',
     configResolved(c) { outDir = c.build.outDir; },
+    generateBundle() {
+      Object.entries(crawlerFiles()).forEach(([fileName, source]) => this.emitFile({ type: 'asset', fileName, source }));
+    },
     transformIndexHtml(html) {
       return html.replace('<!--%CSP%-->', '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">');
     },
     closeBundle() {
       const files = walk(outDir).map((p) => relative(outDir, p).split('\\').join('/'))
         // og-image.png is only for link previews made by other sites, so it is not cached for offline use.
-        .filter((f) => f !== 'sw.js' && f !== 'og-image.png' && !f.startsWith('data/'));
+        .filter((f) => f !== 'sw.js' && f !== 'og-image.png' && !CRAWLER_FILES.includes(f) && !f.startsWith('data/'));
       const hash = createHash('sha256');
       files.sort().forEach((f) => hash.update(f).update(readFileSync(join(outDir, f))));
       const version = hash.digest('hex').slice(0, 12);
