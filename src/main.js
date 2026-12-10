@@ -37,6 +37,7 @@ const FALLBACK_LINES = [
 const app = {
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
+  privOpen: false, // first-run privacy note unfolded by More
   state: S.emptyState(),
   reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
@@ -827,6 +828,25 @@ function applyIntro() {
   const seen = !!app.state.profile.introSeen;
   $('intro').hidden = seen;
   $('privline').hidden = !seen;
+  fitPriv();
+}
+
+/**
+ * Fold the first-run privacy note to two lines with a More/Less button.
+ * The button shows only when the note is folded and actually cut off, or when it is open.
+ */
+function fitPriv() {
+  const p = $('privtext'); const b = $('privmore');
+  if (!p || !b) return;
+  const open = !!app.privOpen;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = t(open ? 'app.less' : 'app.more');
+  if (open) { p.classList.remove('clamped'); b.hidden = false; return; }
+  p.classList.add('clamped');
+  // A hidden note measures 0 by 0; fitPriv runs again when it shows (render, resize, language).
+  const cut = p.scrollHeight > p.clientHeight + 1;
+  b.hidden = !cut;
+  if (!cut) p.classList.remove('clamped');
 }
 
 function render() {
@@ -936,6 +956,7 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
+  if (act === 'privmore') { app.privOpen = !app.privOpen; fitPriv(); return; }
   if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
@@ -1250,6 +1271,9 @@ document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
+// Re-check whether the folded privacy note is cut off when the width changes (rotation, desktop resize).
+let privRaf = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(privRaf); privRaf = requestAnimationFrame(fitPriv); });
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {

@@ -40,6 +40,11 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 .privline{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;color:var(--muted)}
 .privline::before{content:'\1F512';margin-right:6px;text-decoration:none}
 .priv{margin:10px 0 0;color:var(--ink);background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
+/* The privacy note opens folded to two lines; main.js adds .clamped only when it also shows the More button, so nothing is hidden without JS. */
+.privtext{display:block}
+.privtext.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.privmore{display:block;padding:0 4px;margin-left:-4px;min-height:44px;font-size:inherit}
+.privmore[hidden]{display:none}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sum:empty{display:none}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}

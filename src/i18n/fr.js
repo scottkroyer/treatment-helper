@@ -2,6 +2,8 @@
 export default {
   'app.title': 'Aide au traitement',
   'app.tagline': 'Trouvez des programmes en dépendances et en santé mentale, surtout ceux qui traitent les deux ensemble. Suivez vos appels et vos prochaines étapes.',
+  'app.more': 'Plus',
+  'app.less': 'Moins',
   'app.privacy': "Vos notes restent sur cet appareil. Rien de ce que vous saisissez n’est envoyé, partagé ou suivi, sauf si vous choisissez Google Agenda pour un rappel. Enregistrer votre propre site pour « Quitter vite » vérifie ce site une fois. Effacer les données du navigateur les supprime : enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut).",
   'app.storageWarn': 'Ce navigateur n’enregistre pas vos changements. Enregistrez une sauvegarde dans Paramètres (le bouton en forme d’engrenage, en haut) avant de fermer la page.',
   'app.crisisButton': 'Aide en crise',
