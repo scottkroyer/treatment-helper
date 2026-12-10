@@ -828,6 +828,7 @@ function applyIntro() {
   const seen = !!app.state.profile.introSeen;
   $('intro').hidden = seen;
   $('privline').hidden = !seen;
+  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts folded
   fitPriv();
 }
 
@@ -838,15 +839,16 @@ function applyIntro() {
 function fitPriv() {
   const p = $('privtext'); const b = $('privmore');
   if (!p || !b) return;
+  // Only measure while the note is on screen; fitPriv runs again when it shows (render, resize, language).
+  if ($('intro').hidden || app.view !== 'today') return;
+  p.classList.add('clamped');
+  const cut = p.scrollHeight > p.clientHeight + 1;
+  if (!cut) app.privOpen = false; // fits in two lines now (wider screen): no More or Less needed
   const open = !!app.privOpen;
+  p.classList.toggle('clamped', cut && !open);
+  b.hidden = !cut;
   b.setAttribute('aria-expanded', open ? 'true' : 'false');
   b.textContent = t(open ? 'app.less' : 'app.more');
-  if (open) { p.classList.remove('clamped'); b.hidden = false; return; }
-  p.classList.add('clamped');
-  // A hidden note measures 0 by 0; fitPriv runs again when it shows (render, resize, language).
-  const cut = p.scrollHeight > p.clientHeight + 1;
-  b.hidden = !cut;
-  if (!cut) p.classList.remove('clamped');
 }
 
 function render() {
@@ -1272,8 +1274,12 @@ document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id ===
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
 // Re-check whether the folded privacy note is cut off when the width changes (rotation, desktop resize).
-let privRaf = 0;
-window.addEventListener('resize', () => { cancelAnimationFrame(privRaf); privRaf = requestAnimationFrame(fitPriv); });
+let privRaf = 0; let privW = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === privW) return; // phone URL bar showing or hiding changes only the height
+  privW = window.innerWidth;
+  cancelAnimationFrame(privRaf); privRaf = requestAnimationFrame(fitPriv);
+});
 window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
