@@ -398,9 +398,15 @@ function focusStepAfter(stepId, skipBtn = false) {
   const el = document.querySelector((skipBtn ? '[data-act="stepskip"][data-id="' : '[data-step="') + CSS.escape(stepId) + '"]') ||
     document.querySelector('[data-step="' + CSS.escape(stepId) + '"]');
   if (el && !el.closest('details:not([open])')) { el.focus({ preventScroll: true }); return; }
+  focusPlanStage();
+}
+/** Focus the current stage's heading (scrolled into view) and announce the save; used when a control folded away. */
+function focusPlanStage() {
   const h = $('stage-cur-h') || $('plan-steps');
-  if (h) h.focus({ preventScroll: true });
-  $('sumlive').textContent = t('common.saved');
+  if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest' }); }
+  // Clear first, so a screen reader announces the same word again.
+  const live = $('sumlive'); live.textContent = '';
+  requestAnimationFrame(() => { live.textContent = t('common.saved'); });
 }
 
 /** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
@@ -501,10 +507,11 @@ function keepTyped(fn) {
   document.querySelectorAll(sel).forEach((el) => kept.set(key(el), el.value));
   // Open sections other than "Details and notes" (which app.detailsOpen restores), keyed by their card and summary text.
   const dkey = (d) => { const c = d.closest('article'); return (c ? c.id : '') + '|' + (d.querySelector('summary') || {}).textContent; };
-  const openDetails = [...document.querySelectorAll('#app details[open]:not(.mp-more)')].map(dkey);
+  const openDetails = [...document.querySelectorAll('#app details[open]:not(.mp-more):not([data-grp])')].map(dkey);
   fn();
   document.querySelectorAll(sel).forEach((el) => { const k = key(el); if (kept.has(k)) el.value = kept.get(k); });
-  document.querySelectorAll('#app details:not(.mp-more)').forEach((d) => { if (openDetails.includes(dkey(d))) d.open = true; });
+  // Plan's folds (data-grp) are restored by renderToday itself, keyed by stage.
+  document.querySelectorAll('#app details:not(.mp-more):not([data-grp])').forEach((d) => { if (openDetails.includes(dkey(d))) d.open = true; });
 }
 
 /** Re-render Find without losing what was typed in the "add a program of your own" form. */
@@ -1096,7 +1103,7 @@ document.addEventListener('click', async (ev) => {
     // Un-skipping leaves the step open, even when the app would tick it from the person's data.
     if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
     else st.steps[id] = 'skipped';
-    save(); renderToday(); focusStepAfter(id, true);
+    save(); keepTyped(renderToday); focusStepAfter(id, true);
   }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
@@ -1212,7 +1219,8 @@ document.addEventListener('change', async (ev) => {
     if (app.view === 'today') {
       const pid = el.getAttribute('data-id');
       keepTyped(renderToday);
-      const again = document.querySelector('[data-paper="have"][data-id="' + CSS.escape(pid) + '"]'); if (again && !again.closest('details:not([open])')) again.focus({ preventScroll: true });
+      const again = document.querySelector('[data-paper="have"][data-id="' + CSS.escape(pid) + '"]');
+      if (again && !again.closest('details:not([open])')) again.focus({ preventScroll: true }); else focusPlanStage();
     }
     return;
   }
