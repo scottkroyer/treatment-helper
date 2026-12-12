@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { checkReport, buildIssue, LIMITS } from '../worker/report.js';
+import worker from '../worker/report.js';
+import { checkReport, buildIssue, LIMITS } from '../worker/lib.js';
 import { REPORT, reportPayload, reportProblem, sendReport } from '../src/report.js';
 
 const good = { kind: 'problem', text: 'The Find page shows nothing for Yukon.', version: '0.1.0+abc1234', lang: 'en', website: '' };
@@ -214,4 +215,29 @@ test('worker daily cap counts per date only and stops at DAILY_MAX', async () =>
 test('buildIssue keeps titles under GitHub\'s limit even with many combining marks', () => {
   const { title } = buildIssue({ kind: 'problem', text: ('a' + '\u0301'.repeat(10)).repeat(60), version: '1', lang: 'en' });
   assert.ok(title.length < 256, String(title.length));
+});
+
+test('worker main module exports only the handler (Workers treat named exports as entrypoints)', async () => {
+  assert.deepEqual(Object.keys(await import('../worker/report.js')), ['default']);
+});
+
+test('buildIssue title stays under 256 even when full of @ and combining marks', () => {
+  const { title } = buildIssue({ kind: 'suggestion', text: ('@' + '\u0301\u0301').repeat(80), version: '1', lang: 'en' });
+  assert.ok(title.length <= 200, String(title.length));
+});
+
+test('worker: DAILY_MAX "0" pauses reports; a GitHub timeout says it may have been sent and counts', async () => {
+  const store = new Map();
+  const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  await withFetch(async (calls) => {
+    assert.equal((await (await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '0' })).json()).code, 'daily');
+    assert.equal(calls.length, 0);
+  }, async () => new Response('{}', { status: 201 }));
+  await withFetch(async () => {
+    const res = await worker.fetch(req(good), { ...ENV, COUNTS });
+    assert.equal(res.status, 504);
+    assert.equal((await res.json()).code, 'maybe');
+    assert.equal([...store.values()][0], '1');
+  }, async () => { throw new DOMException('timed out', 'TimeoutError'); });
+  assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"maybe"}', { status: 504 }))).code, 'maybe');
 });

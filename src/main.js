@@ -1169,9 +1169,9 @@ async function submitReport() {
 // Its own page, reached from the padlock link at the top. Settings keeps only the choices.
 function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
-  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + (REPORT.enabled ? ' ' + esc(t('app.privacyReport')) : '') + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(REPORT.enabled ? 'app.privacyWithReport' : 'app.privacy')) + '</p>';
   h += '<div class="card"><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].concat(REPORT.enabled ? ['set.privReport'] : []).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear'].concat(REPORT.enabled ? ['set.privHostWithReport', 'set.privReport'] : ['set.privHost']).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
     '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +

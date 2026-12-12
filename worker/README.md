@@ -36,9 +36,9 @@ If spam gets through anyway, the next step would be Cloudflare Turnstile on the 
    ```sh
    curl -i -X POST https://treatmenthelp.org/api/report \
      -H 'Origin: https://treatmenthelp.org' -H 'Content-Type: application/json' \
-     -d '{"kind":"problem","text":"Test report from setup, please close.","version":"test","lang":"en","website":"","ms":5000}'
+     -d '{"kind":"problem","text":"Test report from setup, please close.","version":"test","lang":"en","website":""}'
    ```
-   Expect `200` with `{"ok":true,...}`. `503` means the token secret or `REPO` is missing; `502` means GitHub refused the token.
+   Expect `200` with `{"ok":true,...}`. `503` means the token secret or `REPO` is missing; `502` means GitHub refused the token; `504` means GitHub was slow (the issue may still have been made).
 5. **Tell Claude it works.** The form is off in the app (`REPORT.enabled = false` in `src/report.js`) until the Worker answers, so the live site never shows a form that can't send. Turning it on is a one-line change.
 
 ## Changing it later

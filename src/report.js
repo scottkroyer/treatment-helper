@@ -29,7 +29,7 @@ export function reportProblem({ kind, text }) {
   return '';
 }
 
-/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'links', 'fail'). */
+/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'links', 'maybe', 'fail'). */
 // Longer than the Worker's own 10-second limit on GitHub, so a slow GitHub ends in the Worker's answer, not here.
 export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -50,7 +50,7 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
     try { data = await res.json(); } catch { /* not JSON, e.g. a 404 page */ }
     if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
     if (res.status === 429) return { ok: false, code: data && data.code === 'daily' ? 'daily' : 'busy' };
-    if (data && ['short', 'long', 'links'].includes(data.code)) return { ok: false, code: data.code };
+    if (data && ['short', 'long', 'links', 'maybe'].includes(data.code)) return { ok: false, code: data.code };
     return { ok: false, code: 'fail' };
   } catch {
     return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'fail' };

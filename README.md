@@ -77,7 +77,7 @@ Cloudflare sits in front of Pages only to proxy and count traffic. Keep these of
 | `src/content/guide.js` | Stages, steps, questions, statuses, call outcomes (text is in `src/i18n/`) |
 | `src/i18n/` | One file per language; `key.US` / `key.CA` override a key for one country |
 | `src/report.js` | About page report form: payload, checks, sending to `/api/report` |
-| `worker/` | Cloudflare Worker that turns a report into a GitHub issue, and its setup steps |
+| `worker/` | Cloudflare Worker (`report.js` handler, `lib.js` checks and issue text) that turns a report into a GitHub issue, and its setup steps |
 | `sw/sw.js` | Service worker template; the build fills in the file list |
 
 ## What this is not
