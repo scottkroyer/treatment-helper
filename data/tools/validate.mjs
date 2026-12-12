@@ -126,9 +126,14 @@ function semantic(b, file) {
     else if (daysAgo(v.lastVerified) > STALE_DAYS) warn(p, `not verified in ${STALE_DAYS}+ days`);
     if (v.level === 'unconfirmed') warn(p, `unconfirmed: ${v.note || 'no note'}`);
   });
+  // A region served only by one area-limited record leaves people elsewhere in it with nothing that fits.
+  for (const r of b.regions) {
+    const recs = (b.localOffices || []).filter(o => o.region === r.code);
+    if (recs.length === 1 && recs[0].area) warn(file, `${r.code} only has a record for ${recs[0].area}; the rest of the region has none`);
+  }
   const missing = b.regions.map(r => r.code).filter(c => !(b.localOffices || []).some(o => o.region === c));
   if (b.localOffices && missing.length) warn(file, `no local office for ${missing.join(', ')}`);
-  return { ids, aliases: aliasOwner };
+  return { ids, aliases: aliasOwner, loIds };
 }
 
 // ---- run ----
@@ -141,15 +146,15 @@ for (const entry of manifest.bundles) {
   if (b.schemaVersion !== manifest.schemaVersion) err(file, 'schemaVersion differs from manifest');
   if (b.datasetVersion !== manifest.datasetVersion) err(file, 'datasetVersion differs from manifest');
   if (errors.length > before) continue; // semantic checks assume structure is right
-  const { ids, aliases } = semantic(b, file);
+  const { ids, aliases, loIds } = semantic(b, file);
 
   // Continuity: an id published before must never vanish. It can stay, become a
   // tombstone (status closed/unlisted), or be listed in another record's aliases.
   if (prevDir && existsSync(join(prevDir, file))) {
     const prev = JSON.parse(readFileSync(join(prevDir, file), 'utf8'));
     let removed = 0;
-    for (const r of [...prev.programs, ...prev.crisisLines]) {
-      if (!ids.has(r.id) && !aliases.has(r.id)) err(file, `id ${r.id} disappeared; keep it as a tombstone or alias`);
+    for (const r of [...prev.programs, ...prev.crisisLines, ...(prev.localOffices || [])]) {
+      if (!ids.has(r.id) && !aliases.has(r.id) && !loIds.has(r.id)) err(file, `id ${r.id} disappeared; keep it as a tombstone or alias`);
     }
     const prevActive = prev.programs.filter(r => r.status === 'active').length;
     const nowActive = b.programs.filter(r => r.status === 'active').length;

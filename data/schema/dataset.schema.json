@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://treatment-helper/schema/dataset/1.1.0",
   "title": "Treatment Help dataset bundle",
-  "description": "One country bundle (US or CA) shipped to the device as static data. Crisis lines and programs only; no user data ever goes in here.",
+  "description": "One country bundle (US or CA) shipped to the device as static data. Crisis lines, programs and local coverage/intake offices only; no user data ever goes in here.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -695,7 +695,7 @@
         },
         "area": {
           "type": "string",
-          "description": "Part of the region this record serves, e.g. 'Fraser Health'. Omit when it covers the whole region."
+          "description": "Proper name of the part of the region served, e.g. 'Fraser Health' or 'St. John’s'. Omit when it covers the whole region. Not translated."
         },
         "name": {
           "$ref": "#/$defs/i18nText"

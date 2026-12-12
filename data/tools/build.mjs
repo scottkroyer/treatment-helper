@@ -108,7 +108,7 @@ function buildCountry(country) {
   for (const [id, p] of programs) if ('sourceRecordId' in p) { const { sourceRecordId, ...rest } = p; programs.set(id, rest); }
   const list = [...programs.values()].sort((a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name));
   const loFile = join(root, `src/local-offices/${country}.json`);
-  const localOffices = existsSync(loFile) ? [...read(loFile).localOffices]
+  const localOffices = existsSync(loFile) ? [...(read(loFile).localOffices || [])]
     .sort((a, b) => a.region.localeCompare(b.region) || (a.area || '').localeCompare(b.area || '') || a.id.localeCompare(b.id)) : [];
   log.push(`${country}: ${imported} imported, ${list.length} programs total, ${tombstoned} tombstoned, ${crisis.crisisLines.length} crisis lines, ${localOffices.length} local offices`);
   return {

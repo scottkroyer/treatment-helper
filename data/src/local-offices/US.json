@@ -733,7 +733,7 @@
    "name": {
     "en": "ODHS office finder"
    },
-   "url": "https://www.oregon.gov/odhs/Pages/office-finder.aspx",
+   "url": "https://www.oregon.gov/odhs/about/pages/contact.aspx",
    "phone": "+18006999075",
    "note": {
     "en": "Find your county or area on this page, then call or visit that office.",
@@ -744,7 +744,8 @@
    "sourceUrl": "https://www.oregon.gov/odhs/about/pages/contact.aspx",
    "verification": {
     "level": "official_source",
-    "lastVerified": "2026-12-12"
+    "lastVerified": "2026-12-12",
+    "note": "The page links to the ODHS office finder (choose a service and enter your location)."
    }
   },
   {
@@ -857,13 +858,13 @@
    "name": {
     "en": "2-1-1 Texas (HHS directs Medicaid/SNAP help here)"
    },
-   "url": "https://www.211texas.org/",
+   "url": "https://resources.hhs.texas.gov/directories",
    "phone": "211",
    "note": {
-    "en": "Call to apply or to ask where to get help in person.",
-    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
-    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
-    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+    "en": "Call to ask where to apply and where to get help in person.",
+    "fr": "Appelez pour savoir où faire une demande et où obtenir de l’aide en personne.",
+    "es": "Llame para preguntar dónde solicitar y dónde recibir ayuda en persona.",
+    "zh-Hans": "致电询问在哪里申请以及在哪里获得当面帮助。"
    },
    "sourceUrl": "https://resources.hhs.texas.gov/directories",
    "verification": {
@@ -1026,10 +1027,10 @@
    "url": "https://prod.myflfamilies.com/services/public-assistance/economic-self-sufficiency-frequently-asked-questions",
    "phone": "+18503004323",
    "note": {
-    "en": "Call to apply or to ask where to get help in person.",
-    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
-    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
-    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+    "en": "Call to ask where to apply and where to get help in person.",
+    "fr": "Appelez pour savoir où faire une demande et où obtenir de l’aide en personne.",
+    "es": "Llame para preguntar dónde solicitar y dónde recibir ayuda en persona.",
+    "zh-Hans": "致电询问在哪里申请以及在哪里获得当面帮助。"
    },
    "sourceUrl": "https://prod.myflfamilies.com/services/public-assistance/economic-self-sufficiency-frequently-asked-questions",
    "verification": {

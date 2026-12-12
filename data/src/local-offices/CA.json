@@ -165,10 +165,10 @@
    "url": "https://www.gov.mb.ca/mhcw/index.html",
    "phone": "211",
    "note": {
-    "en": "Call to be connected with mental health and addiction services near you.",
-    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
-    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
-    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+    "en": "Call to find mental health and addiction services near you.",
+    "fr": "Appelez pour trouver des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para encontrar servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电查找您附近的心理健康和成瘾服务。"
    },
    "sourceUrl": "https://www.gov.mb.ca/mhcw/index.html",
    "verification": {
@@ -206,7 +206,7 @@
    "name": {
     "en": "Find your CLSC (psychosocial intake)"
    },
-   "url": "https://sante.gouv.qc.ca/en/repertoire-ressources/clsc/",
+   "url": "https://www.quebec.ca/en/health/health-system-and-services/service-organization/clsc",
    "phone": "811",
    "note": {
     "en": "Find the mental health and addiction services for your community on this page.",
@@ -218,7 +218,7 @@
    "verification": {
     "level": "official_source",
     "lastVerified": "2026-12-12",
-    "note": "Walk in to the CLSC psychosocial reception desk, or call Info-Social 811, option 2."
+    "note": "The page links to the CLSC finder. Walk in to the CLSC psychosocial reception desk, or call Info-Social 811, option 2."
    }
   },
   {
@@ -291,7 +291,7 @@
    "id": "lo:ca-nl-eastern",
    "region": "CA-NL",
    "kind": "intake_line",
-   "area": "St. John’s area",
+   "area": "St. John’s",
    "name": {
     "en": "Central Intake for Adult Mental Health and Addictions Services (St. John’s)"
    },

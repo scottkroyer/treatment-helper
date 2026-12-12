@@ -33,9 +33,10 @@ Where a person finds the local office that handles public coverage or intake, fo
 - Canada: the health authority's mental health and addictions intake line or lookup page.
   BC has one record per health authority (`area`).
 - `phone` only when the number is region- or authority-wide. Never a guessed county number.
-- Official government sources only, cited in `sourceUrl`, with `verification.lastVerified`.
+- Official government sources only, cited in `sourceUrl`, with `verification.lastVerified`. The `url` the app opens is the checked page.
+- `lo:` ids are permanent like program ids: a published id must not disappear (validate checks this).
 - A region with no official source is left out; `validate.mjs` warns about it. Gap as of 2026-12-12: US-OH
-  (the ODJFS county directory page has no readable list; the only copy is a 2021 PDF).
+  (the ODJFS county directory page has no readable list; the only copy is a 2021 PDF) and NL outside St. John’s.
 
 ## Rules
 
