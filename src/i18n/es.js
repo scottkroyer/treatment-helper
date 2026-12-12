@@ -196,7 +196,7 @@ export default {
 
   'today.next': "Lo siguiente",
   'today.alsoDue': 'También pendiente',
-  'today.nothing': "No hay nada pendiente ahora. Puede avanzar en sus pasos, o descansar.",
+  'today.nothing': "No hay nada pendiente ahora, y todos sus pasos están hechos.",
   'today.done': 'Ya lo hice',
   'today.notToday': 'Hoy no',
   'today.movedTomorrow': 'Movido a mañana',

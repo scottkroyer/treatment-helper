@@ -201,7 +201,7 @@ export default {
   // Today
   'today.next': "Up next",
   'today.alsoDue': 'Also due',
-  'today.nothing': "Nothing is due right now. You can take one of your steps, or rest.",
+  'today.nothing': "Nothing is due right now, and your steps are all done.",
   'today.done': 'I did it',
   'today.notToday': 'Not today',
   'today.movedTomorrow': 'Moved to tomorrow',

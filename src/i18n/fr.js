@@ -196,7 +196,7 @@ export default {
 
   'today.next': "À suivre",
   'today.alsoDue': 'Aussi à faire',
-  'today.nothing': "Rien à faire pour l’instant. Vous pouvez avancer dans vos étapes, ou vous reposer.",
+  'today.nothing': "Rien à faire pour l’instant, et toutes vos étapes sont faites.",
   'today.done': 'C’est fait',
   'today.notToday': 'Pas aujourd’hui',
   'today.movedTomorrow': 'Déplacé à demain',
