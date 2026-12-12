@@ -105,7 +105,7 @@ function langOf(v, fallback) { return LANGS.includes(v) ? v : LANGS.includes(fal
  * ctx.getBundle(country, region?) -> Promise<bundle|null>  (public dataset only). Without a region the bundle may
  *   hold no programs (the app fetches programs by state or province); with one, it holds that region's programs,
  *   or is null when they could not be loaded.
- * ctx.region() -> the state or province picked in the app, if any (optional; for show_program)
+ * ctx.region() -> the state or province picked in the app, if any (show_program needs it: without it, nothing is picked)
  * ctx.lang() -> current UI language
  * ctx.country() -> country the app has loaded, if any (optional)
  * ctx.fallbackLines -> crisis lines built into the app (911, 988), for when the dataset can't load
@@ -240,7 +240,7 @@ export function makeTools(ctx) {
         if (!COUNTRIES.includes(c)) return err('The person has not picked a country and region in the app yet.');
         // Only the picked region's programs are looked in, so say which one when the id isn't there.
         const region = ctx.region ? ctx.region() : '';
-        if (ctx.region && !region) return err('The person has not picked a state or province in the app yet. They can pick one in Find themselves.');
+        if (!region) return err('The person has not picked a state or province in the app yet. They can pick one in Find themselves.');
         const b = await ctx.getBundle(c, region || undefined);
         if (!b) return err('The directory could not be loaded (the device may be offline). Try again later.');
         const p = b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));

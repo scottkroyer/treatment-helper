@@ -166,9 +166,13 @@ function ensureData() {
 
 async function loadData(c, regions, all) {
   let r;
+  // app.loadStep settles when this one load has been applied (app.dataPromise also waits for follow-up loads).
+  let stepDone;
+  app.loadStep = new Promise((res) => { stepDone = res; });
   try { r = await loadCountry(c, fetch, { regions }); }
   catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
-  finally { app.dataLoading = false; }
+  // Waiters on loadStep run after this function's synchronous part below, so they see the applied result.
+  finally { app.dataLoading = false; stepDone(); }
   if (app.wiping) return; // Erase everything started while this loaded: keep nothing from it
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
@@ -176,8 +180,10 @@ async function loadData(c, regions, all) {
   const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
+  // Places that failed before and weren't asked for this time stay failed, so they aren't asked for again and again.
+  const before = added ? [...app.dataFailed].filter((x) => !(r.regions || []).includes(x)) : [];
   app.dataRegions = new Set(r.regions || []);
-  app.dataFailed = new Set(r.failed || []);
+  app.dataFailed = new Set([...(r.failed || []), ...before]);
   app.dataStale = r.stale;
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
   if (app.wantRegion && app.index.regions.has(app.wantRegion)) { app.state.profile.region = app.wantRegion; app.filtersOpen = false; saveInBackground(); }
@@ -1625,7 +1631,7 @@ document.addEventListener('change', async (ev) => {
     if (pr.region) {
       app.dataFailed.delete(pr.region);
       if (app.regionPointer) ensureData();
-      else app.regionTimer = setTimeout(() => { if (app.state.profile.region === pr.region) ensureData(); }, 600);
+      else { const picked = pr.region; app.regionTimer = setTimeout(() => { if (app.state.profile.region === picked) ensureData(); }, 600); }
     }
     // On wide screens the filters stay beside the results, and arrow keys keep stepping through the list.
     // With the keyboard, browsers fire change on each arrow key, so only a pointer pick folds; "Show results" folds otherwise.
@@ -1871,7 +1877,8 @@ async function showFromAgent(p) {
   if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
   // The app's own load of the picked place may still be running: wait for it. Never start one from here,
   // since a load re-renders the screen the person is on.
-  if (!regionLoaded(p.region) && app.dataLoading) { try { await app.dataPromise; } catch { /* checked below */ } }
+  // Wait load by load (not for the whole chain, which can include a download of every region).
+  for (let i = 0; i < 5 && !regionLoaded(p.region) && app.dataLoading && !app.dataFailed.has(p.region); i++) { try { await app.loadStep; } catch { break; } }
   if (!regionLoaded(p.region) && app.dataFailed.has(p.region)) return { error: 'The app could not load the listings for ' + p.region + ' (the device may be offline). The person can tap Try again in Find.' };
   if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;

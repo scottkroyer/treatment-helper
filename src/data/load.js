@@ -137,7 +137,8 @@ async function loadSaved(country, regions, persist, error) {
   if (!persist) return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
   // What this page already read comes first (it may not have fit in the device's storage), then the device.
   const saved = async (key) => { if (lastRead.has(key)) return lastRead.get(key); const v = await db.get(key); return v && v.data; };
-  const core = await saved('core:' + country);
+  let core = await saved('core:' + country);
+  if (core && checkBundle(core, country)) core = null; // another schema, or damaged: as if missing
   // Saved by an earlier version of the app: the whole country in one copy (kept until every region has its own).
   const whole = await db.get('bundle:' + country);
   if (!core) {
