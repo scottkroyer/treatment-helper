@@ -10,10 +10,13 @@ const BUNDLES = {
 const FALLBACK = [{ id: 'fb:911', name: { en: '911' }, scope: { level: 'national' }, contacts: [{ kind: 'call', value: '911' }], status: 'active' }];
 const loads = [];
 const shown = [];
+// Like the app: without a region a bundle has no programs (they are fetched by state or province).
+const sliced = (c, region) => BUNDLES[c] && { ...BUNDLES[c], programs: region ? BUNDLES[c].programs.filter((p) => p.region === region) : [] };
 const tools = makeTools({
-  getBundle: async (c) => { loads.push(c); return BUNDLES[c] || null; },
+  getBundle: async (c, region) => { loads.push(region ? c + ':' + region : c); return sliced(c, region) || null; },
   lang: () => 'en',
   country: () => 'CA',
+  region: () => 'CA-AB',
   fallbackLines: FALLBACK,
   showProgram: (p, c) => { shown.push([p.id, c]); return p.region === 'CA-AB' || p.region === 'US-MN' ? {} : { error: 'other region' }; },
 });
@@ -58,7 +61,7 @@ test('find_programs matches the app filter and validates input', async () => {
   loads.length = 0;
   const qc = await run('find_programs', { region: 'Québec' });
   assert.equal(qc.region, 'CA-QC');
-  assert.deepEqual(loads, ['CA'], 'a name is looked up in the app country first');
+  assert.deepEqual(loads, ['CA', 'CA:CA-QC'], 'a name is looked up in the app country first, then only that region\'s programs load');
   assert.equal((await run('find_programs', { region: 'Ile du Prince Edouard' })).region, 'CA-PE', 'hyphens and accents optional');
   const both = await run('find_programs', { region: 'US-MN', need: 'both', limit: MAX_LIMIT });
   assert.ok(both.programs.every((p) => p.care.coOccurring === 'yes' || (p.care.substanceUse && p.care.mentalHealth)));
@@ -101,15 +104,15 @@ test('show_program looks in the app country first and rejects unknown ids', asyn
   const out = await run('show_program', { programId: caId });
   assert.equal(out.shown, caId);
   assert.deepEqual(shown.at(-1), [caId, 'CA']);
-  assert.deepEqual(loads, ['CA'], 'did not load the US data to find a Canadian program');
+  assert.deepEqual(loads, ['CA:CA-AB'], 'loads only the app region, not the US data, to find a Canadian program');
   assert.ok((await run('show_program', { programId: 'nope' })).error);
   const onId = BUNDLES.CA.programs.find((p) => p.status === 'active' && p.region === 'CA-ON').id;
-  assert.equal((await run('show_program', { programId: onId })).error, 'other region', 'the app can refuse');
+  assert.ok((await run('show_program', { programId: onId })).error, 'a program outside the app region is refused');
   assert.ok((await run('show_program', {})).error);
   const usId = BUNDLES.US.programs.find((p) => p.status === 'active').id;
   loads.length = 0;
   assert.ok((await run('show_program', { programId: usId })).error, 'only looks in the app country');
-  assert.deepEqual(loads, ['CA']);
+  assert.deepEqual(loads, ['CA:CA-AB']);
 });
 
 test('registerTools: does nothing without WebMCP, registers with one abort signal when present', () => {

@@ -1,7 +1,10 @@
 // The only module that knows where the program and crisis-line dataset lives.
 // Layout (from the dataset thread): data/manifest.json lists one bundle per country
 // ({country, file, bytes, sha256, counts}); each bundle follows schema/dataset.schema.json v1.
-// A new bundle replaces the last good one only if its hash, country and schema major check out.
+// At build time each bundle is also split into data/parts/ (a small core file per country and one file
+// of programs per state or province, listed with their hashes in data/parts/index.json), so the app
+// downloads only the places it needs. A new part replaces the last good one only if its hash,
+// country, region and schema major check out.
 import * as db from '../store/db.js';
 
 export const SUPPORTED_MAJOR = '1';
@@ -25,11 +28,11 @@ export function checkBundle(bundle, country, manifest) {
 }
 
 /**
- * Load the bundle for a country. Returns {bundle, stale, error}.
- * stale = true when the network copy failed a check or could not be fetched and the last good copy is used.
- * persist = false: no copy is read from or saved on the device (an assistant asked about another country).
+ * The whole bundle for a country in one file (manifest.json, then {country}.json).
+ * Used only when the split files (data/parts/) are not there, such as a static server run on public/.
+ * Returns {bundle, stale, error}.
  */
-export async function loadCountry(country, fetchImpl = fetch, { persist = true } = {}) {
+async function loadWhole(country, fetchImpl, { persist }) {
   const key = 'bundle:' + country;
   const dbGet = (k) => (persist ? db.get(k) : null);
   let error = '';
@@ -60,6 +63,119 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true }
   const last = await dbGet(key);
   if (last && last.bundle) return { bundle: last.bundle, stale: true, error };
   return { bundle: null, stale: true, error };
+}
+
+export function checkRegionPart(part, country, region, version) {
+  if (!part || typeof part !== 'object') return 'not an object';
+  if (majorOf(part.schemaVersion) !== SUPPORTED_MAJOR) return 'unknown schema ' + part.schemaVersion;
+  if (part.country !== country || part.region !== region) return 'wrong region';
+  if (version && part.datasetVersion !== version) return 'version mismatch';
+  if (!Array.isArray(part.programs)) return 'missing programs';
+  return '';
+}
+
+// Parts already read on this page, by sha256, so loading one more region does not re-read the others.
+const seen = new Map();
+let seenVersion = '';
+
+/**
+ * One split file: from this page's memory, else the device copy when its hash matches, else the network
+ * (hash-checked, then saved on the device). If the network fails, the last good device copy of any version
+ * is used and marked stale. Throws when there is nothing to show.
+ */
+async function getPart(fetchImpl, key, info, check, persist) {
+  if (seen.has(info.sha256)) return { data: seen.get(info.sha256), stale: false };
+  const last = persist ? await db.get(key) : null;
+  if (last && last.sha256 === info.sha256 && last.data) { seen.set(info.sha256, last.data); return { data: last.data, stale: false }; }
+  try {
+    const res = await fetchImpl(BASE + 'parts/' + info.file);
+    if (!res.ok) throw new Error(key + ' ' + res.status);
+    const buf = await res.arrayBuffer();
+    const hex = await sha256Hex(buf);
+    if (hex && hex !== info.sha256) throw new Error('hash mismatch');
+    const data = JSON.parse(new TextDecoder().decode(buf));
+    const bad = check(data);
+    if (bad) throw new Error(bad);
+    if (persist) await db.set(key, { sha256: info.sha256, data });
+    seen.set(info.sha256, data);
+    return { data, stale: false };
+  } catch (e) {
+    if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
+    throw e;
+  }
+}
+
+/** The device copies only (no network, or the list of parts could not be read). */
+async function loadSaved(country, regions, persist, error) {
+  const failed = [];
+  if (!persist) return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
+  const core = await db.get('core:' + country);
+  if (!core || !core.data) {
+    // Saved by an earlier version of the app: the whole country in one copy.
+    const whole = await db.get('bundle:' + country);
+    if (whole && whole.bundle) return { bundle: whole.bundle, stale: true, error, regions: whole.bundle.regions.map((r) => r.code), failed };
+    return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
+  }
+  const programs = [];
+  const loaded = [];
+  for (const code of regions) {
+    const part = await db.get('region:' + code);
+    if (part && part.data && !checkRegionPart(part.data, country, code)) { programs.push(...part.data.programs); loaded.push(code); }
+    else failed.push(code);
+  }
+  return { bundle: { ...core.data, programs }, stale: true, error, regions: loaded, failed };
+}
+
+/**
+ * Load a country's crisis lines, regions and local offices, plus the programs of the given states or
+ * provinces only (the dataset is split by region at build time; see scripts/split-data.mjs).
+ * Returns {bundle, stale, error, regions, failed}: bundle has the usual shape with programs from the
+ * loaded regions only; regions = codes whose programs are in it; failed = codes that could not be loaded.
+ * stale = true when any part came from an older copy on the device.
+ * persist = false: nothing is read from or saved on the device (an assistant asked about another country).
+ */
+export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [] } = {}) {
+  const want = [...new Set(regions.filter((r) => typeof r === 'string' && r.startsWith(country + '-')))];
+  let index;
+  try {
+    const res = await fetchImpl(BASE + 'parts/index.json', { cache: 'no-cache' });
+    if (res.status === 404) {
+      const r = await loadWhole(country, fetchImpl, { persist });
+      return { ...r, regions: r.bundle ? r.bundle.regions.map((x) => x.code) : [], failed: r.bundle ? [] : want };
+    }
+    if (!res.ok) throw new Error('index ' + res.status);
+    index = await res.json();
+    if (majorOf(index.schemaVersion) !== SUPPORTED_MAJOR) throw new Error('unknown schema ' + index.schemaVersion);
+  } catch (e) {
+    return loadSaved(country, want, persist, String(e && e.message || e));
+  }
+  if (index.datasetVersion !== seenVersion) { seen.clear(); seenVersion = index.datasetVersion; }
+  const entry = index.countries && index.countries[country];
+  if (!entry) return loadSaved(country, want, persist, 'no bundle for ' + country);
+  const v = index.datasetVersion;
+  // Core and regions in parallel: one round trip after the index.
+  const corep = getPart(fetchImpl, 'core:' + country, entry.core, (b, old) => checkBundle(b, country, old ? null : index), persist).catch((e) => ({ error: String(e && e.message || e) }));
+  const parts = want.map((code) => {
+    const info = entry.regions[code];
+    if (!info) return Promise.resolve({ code, data: { programs: [] } }); // a region with no programs in this dataset
+    return getPart(fetchImpl, 'region:' + code, info, (p, old) => checkRegionPart(p, country, code, old ? '' : v), persist)
+      .then((r) => ({ code, ...r }), (e) => ({ code, error: String(e && e.message || e) }));
+  });
+  const core = await corep;
+  const got = await Promise.all(parts);
+  if (!core.data) return loadSaved(country, want, persist, core.error);
+  const programs = [];
+  const loaded = [];
+  const failed = [];
+  let stale = !!core.stale;
+  let error = core.error || '';
+  got.forEach((g) => {
+    if (g.data) { programs.push(...g.data.programs); loaded.push(g.code); stale = stale || !!g.stale; error = error || g.error || ''; }
+    else { failed.push(g.code); error = error || g.error; }
+  });
+  // The whole-country copy an earlier version of the app kept (17 MB for the US) is no longer needed.
+  if (persist) db.del('bundle:' + country).catch(() => {});
+  return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed };
 }
 
 /** Build lookups: id -> program, alias -> canonical id, region code -> region. */

@@ -3,6 +3,7 @@ import { readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { buildRegionPages, DIR as REGION_DIR } from './scripts/region-pages.mjs';
+import { splitDataset, PARTS_DIR } from './scripts/split-data.mjs';
 
 // Strict policy: everything from this site only, no third-party requests of any kind.
 const CSP = [
@@ -91,8 +92,37 @@ function privacyAndOffline() {
   };
 }
 
+/**
+ * The dataset split into a small core file per country plus one file per state or province
+ * (see scripts/split-data.mjs), so the app downloads only the place the person picked.
+ * Emitted at build time and served from memory by the dev server; public/data stays the full dataset.
+ */
+function datasetParts() {
+  let parts = null;
+  const get = () => (parts ||= splitDataset('public/data'));
+  return {
+    name: 'dataset-parts',
+    configureServer(server) {
+      server.watcher.add('public/data');
+      server.watcher.on('change', (f) => { if (f.split('\\').join('/').includes('public/data/')) parts = null; });
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent((req.url || '').split('?')[0]);
+        const i = path.indexOf('/' + PARTS_DIR);
+        if (i < 0) return next();
+        const buf = get()[path.slice(i + 1 + PARTS_DIR.length)];
+        if (!buf) { res.statusCode = 404; return res.end(); }
+        res.setHeader('Content-Type', 'application/json');
+        res.end(buf);
+      });
+    },
+    generateBundle() {
+      Object.entries(splitDataset('public/data')).forEach(([f, source]) => this.emitFile({ type: 'asset', fileName: PARTS_DIR + f, source }));
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   build: { target: 'es2020', modulePreload: { polyfill: false } },
-  plugins: [privacyAndOffline()],
+  plugins: [datasetParts(), privacyAndOffline()],
 });

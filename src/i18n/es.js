@@ -7,6 +7,7 @@ export default {
   'app.crisisButton': 'Ayuda en crisis',
   'app.language': 'Idioma',
   'app.loading': 'Cargando…',
+  'app.retry': 'Intentar de nuevo',
   'app.dataError': 'No se pudo cargar la información de los programas. Las líneas 988 y 911 siguen funcionando.',
   'app.offlineData': 'Mostrando información guardada el {date}.',
 

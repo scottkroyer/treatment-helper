@@ -50,6 +50,8 @@ const app = {
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
   index: indexBundle(null),
   dataCountry: '',
+  dataRegions: new Set(), // states or provinces whose programs are loaded (the dataset is fetched by region)
+  dataFailed: new Set(), // ones that could not be loaded this time; tried again when the person picks one
   dataStale: false,
   dataError: '',
   dataLoading: false,
@@ -114,25 +116,48 @@ function saveInBackground() { const r = app.restoring; app.restoring = true; sav
 function snapshot() { const s = JSON.stringify(app.state); return () => { app.state = S.normalize(JSON.parse(s)); app.mineFilter = null; app.restoring = true; save(); app.restoring = false; render(); }; }
 
 /* ---------- data ---------- */
-/** Load the selected country's data. While a load is running, callers wait on that same load. */
+/**
+ * The states or provinces whose programs the app needs in country c: the one picked in Find (or asked for
+ * by a link), and those of saved programs, so My list and Today show their latest details.
+ */
+function neededRegions(c) {
+  const out = new Set();
+  const pr = app.state.profile;
+  if (pr.region && pr.region.startsWith(c + '-')) out.add(pr.region);
+  if (app.wantRegion && app.wantRegion.startsWith(c + '-')) out.add(app.wantRegion);
+  Object.values(app.state.myPrograms).forEach((mp) => { const r = mp && mp.snap && mp.snap.region; if (r && r.startsWith(c + '-')) out.add(r); });
+  return out;
+}
+function regionLoaded(code) { return !!(app.index.bundle && app.dataRegions.has(code)); }
+
+/**
+ * Load the selected country's crisis lines and regions, and the programs of only the places it needs
+ * (see neededRegions). While a load is running, callers wait on that same load.
+ */
 function ensureData() {
   if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
-  if (!c || (app.dataCountry === c && app.index.bundle)) return Promise.resolve();
+  if (!c) return Promise.resolve();
+  const same = app.dataCountry === c && app.index.bundle;
+  const missing = [...neededRegions(c)].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
+  if (same && !missing.length) return Promise.resolve();
   app.dataLoading = true;
-  app.dataPromise = loadData(c);
+  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing);
   return app.dataPromise;
 }
 
-async function loadData(c) {
+async function loadData(c, regions) {
   let r;
-  try { r = await loadCountry(c); }
-  catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e) }; }
+  try { r = await loadCountry(c, fetch, { regions }); }
+  catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
   finally { app.dataLoading = false; }
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
+  const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
+  app.dataRegions = new Set(r.regions || []);
+  app.dataFailed = new Set(r.failed || []);
   app.dataStale = r.stale;
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
   if (app.wantRegion && app.index.regions.has(app.wantRegion)) { app.state.profile.region = app.wantRegion; app.filtersOpen = false; saveInBackground(); }
@@ -142,7 +167,10 @@ async function loadData(c) {
   // switching country in Find.
   if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
   renderDataWarn();
-  render();
+  // Only a place was added on Find: redraw just the results, so focus stays in the filters.
+  if (added && app.view === 'find') renderResults(); else render();
+  // The person picked another place while this load ran: load that one too.
+  await ensureData();
 }
 
 function renderDataWarn() {
@@ -169,7 +197,7 @@ function program(id) {
   // Not in the loaded country's data: use the copy saved with the list.
   // When the program's own country is loaded and it isn't there, it has left the dataset.
   if (mp && mp.snap) {
-    const gone = !!(app.index.bundle && !app.dataStale && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry);
+    const gone = !!(!app.dataStale && mp.snap.region && mp.snap.region.slice(0, 2) === app.dataCountry && regionLoaded(mp.snap.region));
     return { id, ...mp.snap, status: gone ? 'inactive' : (mp.snap.status || 'active'), fromSnap: true };
   }
   return null;
@@ -815,6 +843,13 @@ function renderResults() {
       '<a class="btn ghost" href="https://na.org/meetingsearch/" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsNA')) + '</a></div></div>' : '';
   if (!pr.country) { el.innerHTML = meet + '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
   if (!app.index.bundle) { el.innerHTML = meet + '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
+  // The picked place's programs are fetched when it is picked: say so until they arrive.
+  if (pr.region && !regionLoaded(pr.region)) {
+    const failed = app.dataFailed.has(pr.region) && !app.dataLoading;
+    el.innerHTML = meet + '<div class="empty" role="status">' + esc(failed ? t('app.dataError') : t('app.loading')) +
+      (failed ? '<div class="row"><button class="btn" data-act="retrydata">' + esc(t('app.retry')) + '</button></div>' : '') + '</div>';
+    return;
+  }
   if (!pr.region) {
     el.innerHTML = meet + '<div class="empty">' + esc(t('find.pickRegion.' + pr.country)) +
       '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
@@ -1301,6 +1336,7 @@ document.addEventListener('click', async (ev) => {
   if (act === 'exitsave') { saveExitSite(); return; }
   if (act === 'exitdefault') { cancelExitCheck(); st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
   if (act === 'go') { goStep(b.getAttribute('data-go') || ''); return; }
+  if (act === 'retrydata') { app.dataFailed.clear(); ensureData(); renderResults(); return; }
   if (act === 'svcoff') { app.svc = ''; app.limit = 25; renderResults(); const hh = $('results-h'); if (hh) hh.focus({ preventScroll: true }); return; }
   if (act === 'pickregion') {
     const r = $('region'); if (!r) return;
@@ -1458,7 +1494,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
+      app.index = indexBundle(null); app.dataCountry = ''; app.dataRegions = new Set(); app.dataFailed = new Set(); app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
@@ -1529,7 +1565,7 @@ document.addEventListener('change', async (ev) => {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
     // A US answer means nothing in Canada (and the other way round).
     pr.pay = cleanPay(pr.pay, pr.country); if (!pr.pay) pr.payOnly = false;
-    app.index = indexBundle(null); app.dataCountry = '';
+    app.index = indexBundle(null); app.dataCountry = ''; app.dataRegions = new Set(); app.dataFailed = new Set();
     save(); rerenderFind();
     // Once the states or provinces are filled in, move focus to that select, unless the person
     // has moved on to another field while the data loaded.
@@ -1543,6 +1579,7 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.id === 'region') {
     pr.region = el.value; app.limit = 25; save();
+    if (pr.region) { app.dataFailed.delete(pr.region); ensureData(); }
     // On wide screens the filters stay beside the results, and arrow keys keep stepping through the list.
     // With the keyboard, browsers fire change on each arrow key, so only a pointer pick folds; "Show results" folds otherwise.
     const byPointer = app.regionPointer; app.regionPointer = false;
@@ -1759,18 +1796,20 @@ document.addEventListener('touchend', (ev) => {
 
 /* ---------- AI assistants in the browser (WebMCP) ---------- */
 // Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.
-const agentBundles = new Map(); // country -> {at, promise}
-const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the manifest after an hour, so a tab left open gets new listings
-async function agentBundle(c) {
+const agentBundles = new Map(); // country or country:region -> {at, promise}
+const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the dataset index after an hour, so a tab left open gets new listings
+async function agentBundle(c, region) {
   // The app's own data when it is loaded (or loading). Never starts the app's load: that re-renders the screen.
   if (app.dataLoading && app.state.profile.country === c) { try { await app.dataPromise; } catch { /* fall through */ } }
-  if (app.dataCountry === c && app.index.bundle) return app.index.bundle;
-  const hit = agentBundles.get(c);
+  if (app.dataCountry === c && app.index.bundle && (!region || regionLoaded(region))) return app.index.bundle;
+  const key = region ? c + ':' + region : c;
+  const hit = agentBundles.get(key);
   if (hit && Date.now() - hit.at < AGENT_CACHE_MS) return hit.promise;
   // Kept in memory only, nothing saved on the device.
-  const promise = loadCountry(c, fetch, { persist: false }).then((r) => r.bundle, () => null)
-    .then((b) => { if (!b) agentBundles.delete(c); return b; });
-  agentBundles.set(c, { at: Date.now(), promise });
+  const promise = loadCountry(c, fetch, { persist: false, regions: region ? [region] : [] })
+    .then((r) => (r.bundle && (!region || r.regions.includes(region)) ? r.bundle : null), () => null)
+    .then((b) => { if (!b) agentBundles.delete(key); return b; });
+  agentBundles.set(key, { at: Date.now(), promise });
   return promise;
 }
 /**
@@ -1781,7 +1820,7 @@ function showFromAgent(p) {
   const pr = app.state.profile;
   if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
   if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
-  if (!app.index.bundle || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
+  if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
   // Never moves the person off the screen they are on (a crisis screen, a half-filled form).
   $('sumlive').textContent = t('find.pinned') + ': ' + p.name; // screen readers hear it; focus stays where it is
@@ -1814,7 +1853,7 @@ async function start() {
   if (location.hash === '#steps' || location.hash === '#papers') landOn(location.hash.slice(1)); // old Steps bookmarks and the papers link open Plan there
   updateBadge();
   ensureData();
-  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));
+  registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, region: () => app.state.profile.region, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));
   clearIcsCache();
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
