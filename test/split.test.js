@@ -123,3 +123,13 @@ test('offline, a region with no copy of its own comes from the older whole-count
   assert.equal(off.bundle.programs.length, CA.programs.filter((p) => p.region === 'CA-AB' || p.region === 'CA-ON').length);
   await db.del('bundle:CA');
 });
+
+test('an assistant lookup offline can read device copies but never saves', async () => {
+  const db = await import('../src/store/db.js');
+  const off = async () => { throw new Error('offline'); };
+  const r = await loadCountry('US', off, { persist: false, readSaved: true, regions: ['US-MN'] });
+  assert.deepEqual(r.regions, ['US-MN']);
+  await db.del('region:CA-BC');
+  await loadCountry('CA', server().f, { persist: false, regions: ['CA-BC'] });
+  assert.equal(await db.get('region:CA-BC'), undefined, 'nothing saved');
+});

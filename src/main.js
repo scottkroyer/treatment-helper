@@ -146,6 +146,7 @@ function regionLoaded(code) { return !!(app.index.bundle && app.dataRegions.has(
  */
 function ensureData() {
   if (app.wiping) return Promise.resolve();
+  const pr0 = app.state.profile;
   if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
   if (!c) return Promise.resolve();
@@ -160,7 +161,12 @@ function ensureData() {
   const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
   app.dataLoading = true;
-  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, all);
+  // Never rejects: an error while applying a load shows the data error, with Try again in Find.
+  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, all).catch((e) => {
+    app.dataLoading = false;
+    if (pr0 === app.state.profile && !app.index.bundle) app.dataError = String(e && e.message || e) || 'unavailable';
+    try { app.dataFailed = new Set([...app.dataFailed, ...missing]); renderDataWarn(); if (app.view === 'find') renderResults(); } catch { /* nothing more to show */ }
+  });
   return app.dataPromise;
 }
 
@@ -210,9 +216,10 @@ async function loadData(c, regions, all) {
   // not redrawn under the person (a half-typed note, an open panel); they use the new data when next shown.
   if (!added) render();
   else if (app.view === 'find') renderResults();
-  // The person picked another place while this load ran: load that one too.
+  // The person picked another place while this load ran: load that one too. Not awaited, so whoever waits
+  // on this load (an assistant, the country picker) isn't held up by a follow-up such as a whole-country look.
   // Not after a failed load: that would retry forever. Picking a place or Try again loads again.
-  if (r.bundle) await ensureData();
+  if (r.bundle) ensureData();
 }
 
 function renderDataWarn() {
@@ -1531,14 +1538,16 @@ document.addEventListener('click', async (ev) => {
       cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
       clearTimeout(saveTimer); // and a save still queued can't write the old data back
       app.wiping = true; // before any wait: no load or save may start or write until the erase is done
-      resetDataMemory(); // so a load still running can't save after the erase; then later loads save again
-      try { await db.clearAll(); } catch { /* still finish the erase below */ }
-      dropIcsCache();
-      try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
-      const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
-      // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
-      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
-      app.wiping = false;
+      try {
+        resetDataMemory(); // so a load still running can't save after the erase; then later loads save again
+        try { await db.clearAll(); } catch { /* still finish the erase below */ }
+        dropIcsCache();
+        try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
+        const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
+        // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
+        app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
+      } finally { app.wiping = false; }
+      const { lang, exitUrl, swipeExit } = app.state.profile;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.dataRegions = new Set(); app.dataFailed = new Set(); app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
@@ -1855,13 +1864,14 @@ const agentBundles = new Map(); // country or country:region -> {at, promise}
 const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the dataset index after an hour, so a tab left open gets new listings
 async function agentBundle(c, region) {
   // The app's own data when it is loaded (or loading). Never starts the app's load: that re-renders the screen.
-  if (app.dataLoading && app.state.profile.country === c) { try { await app.dataPromise; } catch { /* fall through */ } }
+  if (app.dataLoading && app.state.profile.country === c) await app.dataPromise;
   if (app.dataCountry === c && app.index.bundle && (!region || regionLoaded(region))) return app.index.bundle;
   const key = region ? c + ':' + region : c;
   const hit = agentBundles.get(key);
   if (hit && Date.now() - hit.at < AGENT_CACHE_MS) return hit.promise;
   // Kept in memory only, nothing saved on the device.
-  const promise = loadCountry(c, fetch, { persist: false, regions: region ? [region] : [] })
+  // Reads the copies already on the device (so it works offline for places seen before), saves nothing.
+  const promise = loadCountry(c, fetch, { persist: false, readSaved: true, regions: region ? [region] : [] })
     .then((r) => (r.bundle && (!region || r.regions.includes(region)) ? r.bundle : null), () => null)
     .then((b) => { if (!b) agentBundles.delete(key); return b; });
   agentBundles.set(key, { at: Date.now(), promise });

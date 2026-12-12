@@ -33,6 +33,7 @@ export function checkBundle(bundle, country, manifest) {
  * Returns {bundle, stale, error}.
  */
 async function loadWhole(country, fetchImpl, { persist }) {
+  const gen = generation;
   const key = 'bundle:' + country;
   const dbGet = (k) => (persist ? db.get(k) : null);
   let error = '';
@@ -55,7 +56,7 @@ async function loadWhole(country, fetchImpl, { persist }) {
     const bundle = JSON.parse(new TextDecoder().decode(buf));
     const bad = checkBundle(bundle, country, manifest);
     if (bad) throw new Error(bad);
-    if (persist) await db.set(key, { datasetVersion: manifest.datasetVersion, sha256: entry.sha256, bundle });
+    if (persist && gen === generation) await db.set(key, { datasetVersion: manifest.datasetVersion, sha256: entry.sha256, bundle });
     return { bundle, stale: false, error: '' };
   } catch (e) {
     error = String(e && e.message || e);
@@ -90,7 +91,7 @@ let generation = 0;
  * (hash-checked, then saved on the device). If the network fails, the last good device copy of any version
  * is used and marked stale. Throws when there is nothing to show.
  */
-async function getPart(fetchImpl, key, info, check, persist) {
+async function getPart(fetchImpl, key, info, check, persist, readSaved) {
   const gen = generation;
   const hit = seen.get(info.sha256);
   if (hit) {
@@ -98,7 +99,7 @@ async function getPart(fetchImpl, key, info, check, persist) {
     if (persist) lastRead.set(key, hit.data);
     return { data: hit.data, stale: false, saved: hit.saved };
   }
-  const last = persist ? await db.get(key) : null;
+  const last = persist || readSaved ? await db.get(key) : null;
   if (last && last.sha256 === info.sha256 && last.data) {
     if (gen === generation) { seen.set(info.sha256, { data: last.data, saved: true }); lastRead.set(key, last.data); }
     return { data: last.data, stale: false, saved: true }; }
@@ -132,9 +133,9 @@ export function dropWholeCopy(country) { return db.del('bundle:' + country).catc
 function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map((r) => r.code), ...want])]; }
 
 /** The device copies only (no network, or the list of parts could not be read). */
-async function loadSaved(country, regions, persist, error) {
+async function loadSaved(country, regions, readSaved, error) {
   const failed = [];
-  if (!persist) return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
+  if (!readSaved) return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
   // What this page already read comes first (it may not have fit in the device's storage), then the device.
   const saved = async (key) => { if (lastRead.has(key)) return lastRead.get(key); const v = await db.get(key); return v && v.data; };
   let core = await saved('core:' + country);
@@ -163,9 +164,10 @@ async function loadSaved(country, regions, persist, error) {
  * loaded regions only; regions = codes whose programs are in it; failed = codes that could not be loaded.
  * stale = true when any part came from an older copy on the device. split = true when it came from data/parts/;
  * saved = true when every part is stored on the device.
- * persist = false: nothing is read from or saved on the device (an assistant asked about another country).
+ * persist = false: nothing is saved on the device (an assistant's lookup); readSaved (default: persist) = the
+ * copies already on the device may be read, as when offline.
  */
-export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [] } = {}) {
+export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [], readSaved = persist } = {}) {
   const want = [...new Set(regions.filter((r) => typeof r === 'string' && r.startsWith(country + '-')))];
   let index;
   try {
@@ -183,23 +185,23 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
     }
     if (majorOf(index.schemaVersion) !== SUPPORTED_MAJOR) throw new Error('unknown schema ' + index.schemaVersion);
   } catch (e) {
-    return loadSaved(country, want, persist, String(e && e.message || e));
+    return loadSaved(country, want, readSaved, String(e && e.message || e));
   }
   if (index.datasetVersion !== seenVersion) { seen.clear(); seenVersion = index.datasetVersion; }
   const entry = index.countries && index.countries[country];
-  if (!entry) return loadSaved(country, want, persist, 'no bundle for ' + country);
+  if (!entry) return loadSaved(country, want, readSaved, 'no bundle for ' + country);
   const v = index.datasetVersion;
   // Core and regions in parallel: one round trip after the index.
-  const corep = getPart(fetchImpl, 'core:' + country, entry.core, (b, old) => checkBundle(b, country, old ? null : index), persist).catch((e) => ({ error: String(e && e.message || e) }));
+  const corep = getPart(fetchImpl, 'core:' + country, entry.core, (b, old) => checkBundle(b, country, old ? null : index), persist, readSaved).catch((e) => ({ error: String(e && e.message || e) }));
   const parts = want.map((code) => {
     const info = entry.regions[code];
     if (!info) return Promise.resolve({ code, data: { programs: [] } }); // a region with no programs in this dataset
-    return getPart(fetchImpl, 'region:' + code, info, (p, old) => checkRegionPart(p, country, code, old ? '' : v), persist)
+    return getPart(fetchImpl, 'region:' + code, info, (p, old) => checkRegionPart(p, country, code, old ? '' : v), persist, readSaved)
       .then((r) => ({ code, ...r }), (e) => ({ code, error: String(e && e.message || e) }));
   });
   const core = await corep;
   const got = await Promise.all(parts);
-  if (!core.data) return loadSaved(country, want, persist, core.error);
+  if (!core.data) return loadSaved(country, want, readSaved, core.error);
   const programs = [];
   const loaded = [];
   const failed = [];
