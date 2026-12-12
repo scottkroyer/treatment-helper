@@ -4,6 +4,7 @@ import { uid, today, addDays } from '../util.js';
 import { OUTCOMES, STATUSES } from '../content/guide.js';
 import { parseExitInput } from '../exit.js';
 import { cleanPay, payFilters } from '../coverage.js';
+import { emptyReady, cleanReady, cleanMeds } from '../ready.js';
 
 export const SCHEMA = 2;
 
@@ -17,6 +18,8 @@ export function emptyState() {
     tasks: [],
     steps: {},
     papers: defaultPapers(),
+    meds: [], // the person's medication list (Plan: gather papers)
+    ready: emptyReady(), // While I'm away, packing list and ride ticks
   };
 }
 
@@ -44,6 +47,8 @@ export function normalize(p, { restore = false } = {}) {
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];
   s.steps = p.steps && typeof p.steps === 'object' ? p.steps : {};
+  s.meds = cleanMeds(p.meds);
+  s.ready = cleanReady(p.ready);
   if (Array.isArray(p.papers)) {
     const have = new Map(p.papers.map((x) => [x.id, x]));
     s.papers = defaultPapers().map((d) => ({ ...d, ...(have.get(d.id) || {}) }))
