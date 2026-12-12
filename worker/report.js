@@ -56,7 +56,7 @@ async function readCaps(env) {
   try {
     const [d, m] = await Promise.all([env.COUNTS.get(c.day), env.COUNTS.get(c.min)]);
     c.dayN = Number(d) || 0; c.minN = Number(m) || 0;
-  } catch { c.code = 'busy'; return c; } // KV unreadable (down or out of quota): fail closed
+  } catch { c.code = 'unavailable'; return c; } // KV unreadable (down or out of quota): fail closed; the app offers GitHub
   if (!(c.dayN < capFrom(env.DAILY_MAX, 50))) c.code = 'daily';
   else if (!(c.minN < capFrom(env.MINUTE_MAX, 5))) c.code = 'busy';
   return c;
@@ -105,7 +105,7 @@ export default {
     // written after GitHub answers, so a burst can overshoot: LIMITER is the firm per-minute limit,
     // and the daily cap is a rough ceiling.
     const caps = await readCaps(env);
-    if (caps && caps.code) return json(429, { ok: false, code: caps.code });
+    if (caps && caps.code) return json(caps.code === 'unavailable' ? 503 : 429, { ok: false, code: caps.code });
 
     const issue = buildIssue(r.report, list(env.LABELS));
     let gh;

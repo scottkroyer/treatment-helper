@@ -264,12 +264,13 @@ test('worker minute cap (KV) answers busy', async () => {
   }, async () => new Response('{}', { status: 201 }));
 });
 
-test('worker refuses (busy) when KV can\'t be read, instead of dropping the caps', async () => {
+test('worker refuses (unavailable) when KV can\'t be read, instead of dropping the caps', async () => {
   const COUNTS = { get: async () => { throw new Error('quota'); }, put: async () => {} };
   await withFetch(async (calls) => {
     const res = await worker.fetch(req(good), { ...ENV, COUNTS });
-    assert.equal(res.status, 429);
-    assert.equal((await res.json()).code, 'busy');
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).code, 'unavailable');
     assert.equal(calls.length, 0);
+    assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"unavailable"}', { status: 503 }))).code, 'fail', 'app shows "use GitHub below"');
   }, async () => new Response('{}', { status: 201 }));
 });

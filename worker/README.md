@@ -10,9 +10,9 @@ A small Cloudflare Worker that turns the app's **Report a problem or make a sugg
 
 ## Spam guard (no extra script on the page)
 
-Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, and a hidden honeypot field. Two **site-wide** limits, not per person, so no IP address is used: Cloudflare's rate limiting binding (5 reports a minute, from the first deploy) and, in the `COUNTS` KV namespace, `DAILY_MAX` (50 a day) and a softer `MINUTE_MAX` (5). KV counts only per minute and per date. It is eventually consistent, so a burst can overshoot the daily cap a little. If KV can't be read, reports are refused ("try again") rather than let through. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error.
+Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, and a hidden honeypot field. Two **site-wide** limits, not per person, so no IP address is used: Cloudflare's rate limiting binding (5 reports a minute, from the first deploy) and, in the `COUNTS` KV namespace, `DAILY_MAX` (50 a day) and a softer `MINUTE_MAX` (5). KV counts only per minute and per date. KV is eventually consistent (a read can be up to a minute old), so during a burst the daily cap can be exceeded several times over; the rate limit binding is the firm limit. If KV can't be read, reports are refused (the app offers the GitHub link) rather than let through. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error.
 
-What this can't stop: someone who writes a script against `/api/report` can fake the Origin and the honeypot, so they could open up to the caps, and while they do, real reports get "try again in a minute" (or "try tomorrow" once the daily cap is reached). If that happens: set `DAILY_MAX = "0"` (pauses reports), or delete the token in GitHub, or remove the route in Cloudflare; then close the issues and consider Turnstile.
+What this can't stop: someone who writes a script against `/api/report` can fake the Origin and the honeypot, so they could open up to the caps, and while they do, real reports get "try again in a minute" (or "try tomorrow" once the daily cap is reached). If that happens: delete the token in GitHub or remove the route in Cloudflare (both stop it at once), or set `DAILY_MAX = "0"` (once KV is set up); then close the issues and consider Turnstile.
 
 Turnstile (Cloudflare's browser check) would add a Cloudflare script to the About page, so the privacy text would need to say so; it is not used now.
 
@@ -52,5 +52,5 @@ If a report fails: `503` = the `GITHUB_TOKEN` secret is missing; `502` = GitHub 
 ## Changing it later
 
 - Another repository: change `REPO` (and `SHOW_LINK`, `true` only for a public repo) in `wrangler.toml`, make a token for that repository, and replace the `GITHUB_TOKEN` secret. If the new repo is public, also set `REPORT.public = true` in `src/report.js` so the form warns that reports are public.
-- Pause reports: set `DAILY_MAX = "0"` in `wrangler.toml`, or set `REPORT.enabled = false` in the app, or remove the route in the Cloudflare dashboard.
+- Pause reports: set `DAILY_MAX = "0"` in `wrangler.toml` (needs the KV step done), or set `REPORT.enabled = false` in the app, or remove the route in the Cloudflare dashboard.
 - For someone with Node.js: `cd worker && npx wrangler deploy` and `npx wrangler secret put GITHUB_TOKEN` do the same as the dashboard steps.

@@ -436,6 +436,7 @@ export default {
   'about.err.maybe': "GitHub was slow to answer, so it may have been sent. Please wait a few minutes before sending it again.",
   'set.privHostWithReport': "Opening this app and loading program information is an ordinary visit to the site that hosts it (GitHub Pages). The visit passes through Cloudflare, a service that delivers websites. Like any website host, both can see your device’s internet address and keep their own records under their own privacy rules. Cloudflare also counts visits in total, such as how many and from which countries, and those totals are all the app’s owner looks at. The app itself collects nothing, and nothing you type into it is sent to either, except a report you choose to send from About.",
   'app.privacyWithReport': "Your notes stay on this device. Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder or send a report from About. Saving your own Leave quickly site checks that site once. Clearing your browser data erases it, so save a backup in Settings (the gear button at the top).",
+  'app.privacyWithReportPublic': "Your notes stay on this device. Nothing you enter is uploaded, shared or tracked, unless you choose Google Calendar for a reminder or send a report from About (which is posted publicly). Saving your own Leave quickly site checks that site once. Clearing your browser data erases it, so save a backup in Settings (the gear button at the top).",
   'app.skip': "Skip to content",
   'plan.week': "This week",
   'plan.later': "Later",

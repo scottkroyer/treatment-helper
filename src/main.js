@@ -1280,7 +1280,7 @@ async function submitReport() {
 // Its own page, reached from the padlock link at the top. Settings keeps only the choices.
 function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
-  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(REPORT.enabled ? 'app.privacyWithReport' : 'app.privacy')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(!REPORT.enabled ? 'app.privacy' : REPORT.public ? 'app.privacyWithReportPublic' : 'app.privacyWithReport')) + '</p>';
   h += '<div class="card"><ul class="privlist">' +
     ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear'].concat(REPORT.enabled ? ['set.privHostWithReport', REPORT.public ? 'set.privReportPublic' : 'set.privReport'] : ['set.privHost']).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
