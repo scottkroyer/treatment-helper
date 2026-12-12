@@ -31,7 +31,7 @@
 <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-<a class="skip" href="#app" data-i18n="nav.today">Today</a>
+<a class="skip" href="#app" data-i18n="app.skip">Skip to content</a>
 <header class="wrap top">
   <div class="utilrow">
     <a href="#privacy" class="privlink" id="privline" data-v="privacy"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="app.private">Private</span></a>
@@ -50,11 +50,10 @@
     <button type="button" class="home-btn exit-btn" id="exit" data-i18n-aria="exit.button" aria-label="Leave quickly" data-i18n-title="exit.button" title="Leave quickly"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <nav aria-label="Sections"><div class="wrap" id="nav">
-    <a href="#today" data-v="today" data-home><span data-i18n="nav.today">Today</span><span class="badge" id="badge-today" hidden></span></a>
+    <a href="#today" data-v="today" data-home><span data-i18n="nav.today">Plan</span><span class="badge" id="badge-today" hidden></span></a>
     <a href="#crisis" data-v="crisis" id="crisisbtn" data-i18n="nav.crisisTab">Crisis</a>
     <a href="#find" data-v="find" data-i18n="nav.findTab">Programs</a>
     <a href="#mylist" data-v="mylist"><span data-i18n="nav.mylist">My list</span><span class="badge" id="badge-mylist" hidden></span></a>
-    <a href="#steps" data-v="steps" data-i18n="nav.steps">Steps</a>
   </div></nav>
 </div>
 <div class="wrap"><div class="sum" id="sum"></div></div>
@@ -65,7 +64,6 @@
   <section id="v-today" hidden></section>
   <section id="v-find" hidden></section>
   <section id="v-mylist" hidden></section>
-  <section id="v-steps" hidden></section>
   <section id="v-crisis" hidden></section>
   <section id="v-settings" hidden></section>
   <section id="v-privacy" hidden></section>

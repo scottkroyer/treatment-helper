@@ -8,7 +8,7 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
-import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
+import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp, planStages } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 import { makeTools, registerTools } from './agent/tools.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
@@ -23,7 +23,9 @@ function quickExit() {
 }
 
 let renderedDay = '';
-const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings', 'privacy', 'about'];
+const VIEWS = ['today', 'find', 'mylist', 'crisis', 'settings', 'privacy', 'about'];
+// Old addresses: Steps is now part of Plan (the today view), shown at its steps section.
+const ALIASES = { steps: 'today' };
 const REPO_URL = 'https://github.com/scottkroyer/treatment-helper';
 const TOAST_MS = 4000; // long enough to read under stress
 const UNDO_MS = 10000;
@@ -357,41 +359,66 @@ function renderCallAsk() { const host = $('callask-host'); const html = callAskH
 function renderToday() {
   const day = today();
   const pl = plan(app.state, day);
-  let h = '';
+  // Folded groups the person opened stay open when the plan re-renders (ticking a step, a toast's Undo).
+  const opened = new Set([...document.querySelectorAll('#v-today details[data-grp][open]')].map((d) => d.getAttribute('data-grp')));
+  let h = '<h2 class="viewtitle">' + esc(t('nav.today')) + '</h2><div class="plan-grid"><div class="plan-now">';
   const n = pl.next;
   if (!n) h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.nothing')) + '</p></div>';
   else if (n.type === 'task') h += taskCard(n.task, day, true);
   else if (n.type === 'start') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.start')) + '</p><div class="row"><a class="btn big" href="#find">' + esc(t('today.startBtn')) + '</a></div></div>';
-  }
-  // Nothing due today: what is coming up comes first, then the next step for the stage the person is in.
-  const coming = comingUp(app.state, day);
-  const shown = coming.slice(0, 3), rest = coming.slice(3);
-  const comingHtml = coming.length
-    ? '<h2 class="grp">' + esc(t('today.comingUp')) + '</h2><div class="list">' + shown.map((tk) => taskCard(tk, day)).join('') + '</div>' +
-      (rest.length ? '<details><summary>' + esc(t('today.moreComing')) + ' <span class="muted">(' + rest.length + ')</span></summary><div class="list">' + rest.map((tk) => taskCard(tk, day)).join('') + '</div></details>' : '')
-    : '';
-  const stepHtml = n && n.type === 'step'
-    ? '<div class="card' + (coming.length ? ' step-card' : ' next') + '"><h2>' + esc(t(coming.length ? 'today.alsoStep' : 'today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
+  } else if (n.type === 'step') {
+    h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>'
-    : '';
-  if (n && n.type === 'step' && coming.length) h += comingHtml + stepHtml;
-  else h += stepHtml;
-  if (pl.also.length) {
-    h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
+      '<a class="btn ghost plan-jump" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>';
   }
+  if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
-  if (missed.length) {
-    h += '<h2 class="grp">' + esc(t('appt.missedTitle')) + '</h2><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
-  }
-  if (!(n && n.type === 'step' && coming.length)) h += comingHtml;
+  if (missed.length) h += '<h3 class="grp">' + esc(t('appt.missedTitle')) + '</h3><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  // This week: everything due in the next 7 days. Later: appointments further out, folded.
+  const coming = comingUp(app.state, day);
+  const week = addDays(day, 7);
+  const soon = coming.filter((tk) => tk.due <= week), later = coming.filter((tk) => tk.due > week);
+  if (soon.length) h += '<h3 class="grp">' + esc(t('plan.week')) + '</h3><div class="list">' + soon.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  if (later.length) h += '<details class="later" data-grp="later"' + (opened.has('later') ? ' open' : '') + '><summary>' + esc(t('plan.later')) + ' <span class="muted">(' + later.length + ')</span></summary><div class="list">' + later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
   // Chrome etc. on iPhone can't add to Apple Calendar, so there is no bulk file option there.
   if (anyOpen && !isIosOtherBrowser()) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
-  // Shown until the person first opens a calendar choice; it is also in Settings.
+  // Shown until the person first opens a calendar choice; it is also on the Privacy page.
   if (anyOpen && !app.state.profile.calTipSeen) h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
+  h += '</div>' + stepsHtml(opened) + '</div>';
   $('v-today').innerHTML = h;
+}
+
+/** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
+function stageChecks(st) {
+  let h = '<ul class="checks">';
+  st.steps.forEach((s) => {
+    const v = app.state.steps[s];
+    const checked = stepDone(app.state, s) && v !== 'skipped';
+    // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
+    h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
+      (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
+  });
+  return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
+}
+
+/** The steps half of Plan: a progress bar, the current stage open, the rest folded. */
+function stepsHtml(opened) {
+  const g = planStages(app.state, STAGES);
+  const num = (st) => STAGES.indexOf(st) + 1;
+  const fold = (key, summary, body) => '<details class="stage-more" data-grp="' + key + '"' + (opened.has(key) ? ' open' : '') + '><summary>' + summary + '</summary>' + body + '</details>';
+  const block = (st, withNum) => '<h4 class="stage-h">' + (withNum ? num(st) + '. ' : '') + esc(t('stage.' + st.id)) + '</h4>' + stageChecks(st);
+  let h = '<div class="plan-steps" id="plan-steps" tabindex="-1"><h3 class="grp">' + esc(t('plan.steps')) + '</h3>';
+  if (g.current) {
+    h += '<div class="stagebar" aria-hidden="true">' + STAGES.map((st) => '<span class="seg' + (st === g.current ? ' cur' : g.done.includes(st) ? ' done' : '') + '"></span>').join('') + '</div>' +
+      '<p class="meta">' + esc(t('plan.stageOf', { n: num(g.current), total: STAGES.length })) + '</p>' +
+      '<div class="card stage-cur"><h4 class="stage-h">' + num(g.current) + '. ' + esc(t('stage.' + g.current.id)) + '</h4>' + stageChecks(g.current) + '</div>';
+  }
+  if (g.next) h += fold('next', esc(t('plan.comingNext', { stage: num(g.next) + '. ' + t('stage.' + g.next.id) })), stageChecks(g.next));
+  if (g.other.length) h += fold('other', esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
+  if (g.done.length) h += fold('done', esc(t('plan.alreadyDone')), g.done.map((st) => block(st, false)).join(''));
+  return h + '<p class="note muted small">' + esc(t('steps.lead')) + '</p></div>';
 }
 
 /* ---------- Find ---------- */
@@ -677,22 +704,6 @@ function renderMine() {
 function cssId(id) { return id.replace(/[^a-zA-Z0-9_-]/g, '_'); }
 
 /* ---------- Steps ---------- */
-function renderSteps() {
-  let h = '<p class="lead">' + esc(t('steps.lead')) + '</p>';
-  STAGES.forEach((st, i) => {
-    h += '<h2 class="grp">' + (i + 1) + '. ' + esc(t('stage.' + st.id)) + '</h2><div class="card"><ul class="checks">';
-    st.steps.forEach((s) => {
-      const v = app.state.steps[s];
-      const checked = stepDone(app.state, s) && v !== 'skipped';
-      // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
-      h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-        (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
-    });
-    h += '</ul></div>';
-    if (st.id === 'ready') h += papersHtml();
-  });
-  $('v-steps').innerHTML = h;
-}
 
 function papersHtml() {
   const ps = app.state.papers || [];
@@ -779,7 +790,7 @@ function renderAbout() {
   h += '<div class="card">' + ['footer.organizer', 'footer.confirm', 'footer.translation'].map((k) => t(k)).filter(Boolean).map((x) => '<p class="note">' + esc(x) + '</p>').join('') + '</div>';
   h += '<div class="card"><div class="row first"><a class="btn" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t('about.report')) + '</a></div>' +
     '<p class="hint">' + esc(t('about.reportNote')) + '</p>' +
-    '<p class="note"><a href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></p></div>';
+    '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
   $('v-about').innerHTML = h;
 }
 
@@ -855,7 +866,7 @@ function render() {
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
   document.querySelectorAll('nav a, #settingsbtn, #aboutbtn, #privline').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy, about: renderAbout })[v]();
+  ({ today: renderToday, find: rerenderFind, mylist: renderMine, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy, about: renderAbout })[v]();
   placeFooter();
   renderSum();
   renderCallAsk();
@@ -865,7 +876,9 @@ function render() {
   if (bar && !cur) bar.scrollLeft = 0; // Settings, Privacy and About are not section tabs
   if (cur) {
     const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
-    if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;
+    // The Crisis tab stays pinned at the left edge while the bar scrolls: keep the current tab clear of it.
+    const pin = $('crisisbtn'), lpad = pad + (pin && pin !== cur && left > pin.offsetLeft - bar.offsetLeft ? pin.offsetWidth + 6 : 0);
+    if (left - lpad < bar.scrollLeft) bar.scrollLeft = Math.max(0, left - lpad);
     else if (right + pad > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right + pad - bar.clientWidth;
   }
 }
@@ -873,8 +886,16 @@ function render() {
 function route() {
   app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
-  app.view = VIEWS.includes(h) ? h : 'today';
+  app.view = VIEWS.includes(h) ? h : ALIASES[h] || 'today';
   render();
+}
+
+/** After moving to a screen: start at its top, or at the steps for an old "#steps" link. */
+function landOn(h) {
+  const target = h === 'steps' ? $('plan-steps') : null;
+  if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); return; }
+  window.scrollTo(0, 0);
+  const m = $('app'); if (m) m.focus({ preventScroll: true });
 }
 
 /* ---------- actions ---------- */
@@ -1049,7 +1070,7 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'addpaper') {
     const el = $('paper-new');
     if (!el.value.trim()) { el.focus(); return; }
-    S.addPaper(st, el.value.trim()); save(); renderSteps();
+    S.addPaper(st, el.value.trim()); save(); renderToday();
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
@@ -1059,7 +1080,7 @@ document.addEventListener('click', async (ev) => {
     // Un-skipping leaves the step open, even when the app would tick it from the person's data.
     if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
     else st.steps[id] = 'skipped';
-    save(); renderSteps();
+    save(); renderToday();
   }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
@@ -1094,10 +1115,10 @@ document.addEventListener('click', async (ev) => {
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
-      const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
+      const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
-      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
-      if (lang || exitUrl) save(); // keep them after the app is reopened, too
+      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
+      if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
@@ -1179,7 +1200,7 @@ document.addEventListener('change', async (ev) => {
     if (el.checked) app.state.steps[s] = 'done';
     else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
     else delete app.state.steps[s];
-    save(); keepTyped(renderSteps);
+    save(); keepTyped(renderToday);
     const again = document.querySelector('[data-step="' + CSS.escape(s) + '"]'); if (again) again.focus({ preventScroll: true });
     return;
   }
@@ -1269,7 +1290,7 @@ document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
-window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { app.mineFilter = null; route(); landOn(location.hash.slice(1)); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -1291,13 +1312,14 @@ document.addEventListener('click', (ev) => {
   const a = ev.target.closest('a[href^="#"]');
   if (!a) return;
   const v = a.getAttribute('href').slice(1);
-  if (!VIEWS.includes(v)) return;
+  // The skip link moves focus to the content without changing the screen.
+  if (v === 'app') { ev.preventDefault(); const m = $('app'); if (m) { m.focus(); m.scrollIntoView(); } return; }
+  if (!VIEWS.includes(v) && !ALIASES[v]) return;
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
   app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
   if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // The Today tab also closes any call panel left open on My list
-  route(); window.scrollTo(0, 0);
-  const m = $('app'); if (m) m.focus({ preventScroll: true });
+  route(); landOn(v);
 }, true);
 
 $('exit').addEventListener('click', quickExit);
@@ -1399,6 +1421,7 @@ async function start() {
   setCountry(pr.country);
   applyStatic();
   route();
+  if (location.hash === '#steps') landOn('steps'); // an old Steps bookmark opens Plan at the steps
   updateBadge();
   ensureData();
   registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));

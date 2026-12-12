@@ -138,9 +138,9 @@ footer p:empty{display:none}
 /* Keep the top short on working screens: counts show on Today and My list only. */
 body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Steps: put "Does not apply" under the step text so the text keeps the full width on phones. */
-#v-steps .checks li{flex-wrap:wrap;gap:0}
-#v-steps .checks label{flex:1 1 100%;padding-bottom:0}
-#v-steps .checks .linkbtn{margin-left:28px;min-height:36px;padding:0 4px 8px}
+.plan-steps .checks li{flex-wrap:wrap;gap:0}
+.plan-steps .checks label{flex:1 1 100%;padding-bottom:0}
+.plan-steps .checks .linkbtn{margin-left:28px;min-height:36px;padding:0 4px 8px}
 
 .papers li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .papers li:last-child{border-bottom:0}
@@ -225,3 +225,23 @@ main [id],main [tabindex]{scroll-margin-top:130px}
 .calmore summary{font-weight:400;font-size:.85rem;color:var(--muted);min-height:36px}
 #v-find input.findq{margin-top:10px}
 .row.first{margin-top:0}
+/* Plan: what's due on the left, the steps on the right on wide screens */
+body[data-view="about"] footer{display:none} /* About shows the same text */
+.stagebar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0 2px}
+.stagebar .seg{height:8px;border-radius:4px;background:var(--line)}
+.stagebar .seg.done{background:var(--accent);opacity:.55}
+.stagebar .seg.cur{background:var(--accent)}
+.stage-cur{border:2px solid var(--accent);margin-top:8px}
+.stage-h{font-family:var(--display);font-size:1.05rem;margin-top:10px}
+:lang(zh-Hans) .stage-h{font-family:var(--body)}
+.stage-cur .stage-h{margin-top:0}
+.stage-more>summary{font-weight:600}
+.later{margin-top:12px}
+.plan-steps:focus{outline:none}
+#v-today .viewtitle{margin-bottom:12px}
+@media (min-width:1024px){
+  body[data-view="today"] .wrap{max-width:1120px}
+  .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .plan-steps>.grp:first-child{margin-top:0}
+  .plan-now>.card:first-child{margin-top:0}
+}

@@ -111,3 +111,31 @@ test('old saved profiles get the swipe on and lose the first-run flag', async ()
   assert.equal('introSeen' in st.profile, false);
   assert.equal(S.normalize({ profile: { swipeExit: false, calV: 2 } }).profile.swipeExit, false);
 });
+
+test('plan: current stage, coming next, other and already-done groups', async () => {
+  const { planStages } = await import('../src/today.js');
+  const { STAGES } = await import('../src/content/guide.js');
+  const st = S.emptyState();
+  let g = planStages(st, STAGES);
+  assert.equal(g.current.id, 'where');
+  assert.equal(g.next.id, 'assess');
+  assert.equal(g.done.length, 0);
+  assert.equal(g.otherEarlier, false);
+  // Everything in the first two stages done: they move to Already done, Choose programs is current.
+  for (const s of ['region', 'county', 'cover', 'assess', 'multi']) st.steps[s] = 'done';
+  g = planStages(st, STAGES);
+  assert.deepEqual(g.done.map((x) => x.id), ['where', 'assess']);
+  assert.equal(g.current.id, 'choose');
+  // A waitlisted program puts the person at "While you wait"; open earlier stages count as other, earlier ones.
+  S.addProgram(st, 'a'); st.myPrograms.a.status = 'wait';
+  g = planStages(st, STAGES);
+  assert.equal(g.current.id, 'wait');
+  assert.equal(g.next.id, 'ready');
+  assert.ok(g.otherEarlier);
+  assert.ok(g.other.some((x) => x.id === 'choose'));
+  // All done: nothing current.
+  STAGES.forEach((x) => x.steps.forEach((s) => { st.steps[s] = 'done'; }));
+  g = planStages(st, STAGES);
+  assert.equal(g.current, null);
+  assert.equal(g.done.length, STAGES.length);
+});
