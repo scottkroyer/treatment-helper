@@ -383,7 +383,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      stepButtons(n.step, true) + (n.step === 'county' && app.state.profile.region ? '<button class="btn ghost small-btn" data-act="officejump">' + esc(t('office.find.' + (app.state.profile.country || 'US'))) + '</button>' : '') + (STEP_TOOL[n.step] ? '<button class="btn ghost small-btn" data-act="tooljump" data-id="' + n.step + '">' + esc(t('tool.' + STEP_TOOL[n.step])) + '</button>' : '') + (n.step === 'cover' ? '<button class="btn ghost small-btn" data-act="payjump">' + esc(t('act.cover')) + '</button>' : '') + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
+      stepButtons(n.step, true) + (n.step === 'county' && app.state.profile.region ? '<button class="btn ghost small-btn" data-act="officejump">' + esc(t('office.find.' + (app.state.profile.region.slice(0, 2) === 'CA' ? 'CA' : 'US'))) + '</button>' : '') + (STEP_TOOL[n.step] ? '<button class="btn ghost small-btn" data-act="tooljump" data-id="' + n.step + '">' + esc(t('tool.' + STEP_TOOL[n.step])) + '</button>' : '') + (n.step === 'cover' ? '<button class="btn ghost small-btn" data-act="payjump">' + esc(t('act.cover')) + '</button>' : '') + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -596,13 +596,16 @@ function remindBeforeIntake(kind) {
 /** Under "Find which local office…": the official lookup page, health authority or intake line for the saved region. */
 function officesHtml() {
   const pr = app.state.profile;
-  if (!pr.region || !app.index.bundle) return '';
-  const list = officesFor(app.index.bundle, pr.region);
-  let h = '<div class="say offices" id="offices" tabindex="-1"><h4 class="stage-h">' + esc(t('office.title.' + (pr.country || 'US'))) + '</h4>';
-  if (!list.length) {
-    // No verified record for this place yet: 211 answers in every US state and Canadian province.
-    return h + '<p class="small">' + esc(t('office.none', { region: regionName(pr.region) })) + '</p><div class="row"><a class="btn ghost small-btn" href="tel:211">' + esc(t('office.call211')) + '</a></div></div>';
-  }
+  if (!pr.region) return '';
+  const cc = pr.region.slice(0, 2);
+  const call211 = '<div class="row"><a class="btn ghost small-btn" href="tel:211">' + esc(t('office.call211')) + '</a></div>';
+  let h = '<div class="say offices" id="offices" tabindex="-1"><h4 class="stage-h">' + esc(t('office.title.' + (cc === 'CA' ? 'CA' : 'US'))) + '</h4>';
+  // Data still loading, from another country, or cached from before offices were added: just point to 211
+  // (it answers nearly everywhere in the US and Canada), without saying none is listed.
+  const b = app.index.bundle;
+  if (!b || app.dataCountry !== cc || !Array.isArray(b.localOffices)) return h + '<p class="small">' + esc(t('office.ask211')) + '</p>' + call211 + '</div>';
+  const list = officesFor(b, pr.region);
+  if (!list.length) return h + '<p class="small">' + esc(t('office.none', { region: regionName(pr.region) })) + '</p>' + call211 + '</div>';
   list.forEach((o) => {
     const site = safeUrl(o.url);
     h += '<div class="office"><p><b>' + esc(pick(o.name)) + '</b>' + (o.area && !pick(o.name).includes(o.area) ? ' <span class="muted">· ' + esc(o.area) + '</span>' : '') + '</p>' +
@@ -610,7 +613,8 @@ function officesHtml() {
       (o.phone ? '<a class="btn ghost small-btn" href="tel:' + esc(telHref(o.phone)) + '">' + esc(t('office.call', { phone: phoneDisplay(o.phone) })) + '</a>' : '') +
       (site ? '<a class="btn ghost small-btn" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">' + esc(t('office.open')) + '</a>' : '') + '</div></div>';
   });
-  return h + '<p class="small tip">' + esc(t('office.foot')) + '</p></div>';
+  // A record may serve only part of the region (an area): 211 for everyone else.
+  return h + '<p class="small">' + esc(t('office.other')) + '</p>' + call211 + '<p class="small tip">' + esc(t('office.foot')) + '</p></div>';
 }
 
 /** Answers to "How will you pay?" for the country picked (both countries' until one is). */

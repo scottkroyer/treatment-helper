@@ -431,6 +431,8 @@ export default {
   'office.find.US': "查找我所在县的办公室",
   'office.find.CA': "查找我所在地区的卫生局",
   'office.none': "我们还没有{region}的办公室信息。拨打 211 可以询问该联系哪个当地办公室。",
+  'office.ask211': "拨打 211 可以询问该联系哪个当地办公室。",
+  'office.other': "不确定选哪个，或者都不覆盖您住的地方？拨打 211 可以询问该联系哪个当地办公室。",
   'office.call211': "拨打 211",
   'office.call': "拨打 {phone}",
   'office.open': "打开官方网页",

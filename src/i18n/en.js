@@ -438,6 +438,8 @@ export default {
   'office.find.US': "Find my county office",
   'office.find.CA': "Find my health authority",
   'office.none': "We don’t have an office listed for {region} yet. 211 can tell you which local office to call.",
+  'office.ask211': "211 can tell you which local office to call.",
+  'office.other': "Not sure which one, or none covers where you live? 211 can tell you which local office to call.",
   'office.call211': "Call 211",
   'office.call': "Call {phone}",
   'office.open': "Open the official page",

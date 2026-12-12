@@ -283,4 +283,7 @@ test('local offices: by region, https only, and nothing when the data has none',
   assert.deepEqual(officesFor({}, 'CA-BC'), []);
   assert.deepEqual(officesFor(null, 'CA-BC'), []);
   assert.deepEqual(officesFor(b, ''), []);
+  const langs = ['en', 'fr', 'es', 'zh-Hans'];
+  const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
+  for (const k of ['office.title.US', 'office.title.CA', 'office.find.US', 'office.find.CA', 'office.none', 'office.ask211', 'office.other', 'office.call211', 'office.call', 'office.open', 'office.foot']) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
 });
