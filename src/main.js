@@ -62,7 +62,7 @@ const app = {
   pendingCall: null, // {id, at} after tapping a program's phone number
   pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
-  svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess'); '' = no service filter
+  svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess', 'after'); '' = no service filter
   sayOpen: '', // the Plan step whose "What to say" script is open
   sayBig: false, // that script shown in large text
   packClosed: false, // the person closed the packing list that opens by itself on intake day
@@ -643,7 +643,8 @@ function stageChecks(st) {
     // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
     const live = !checked && v !== 'skipped';
     const say = live && SCRIPT_STEPS.includes(s);
-    const tool = live && STEP_TOOL[s];
+    // The Before you leave answers matter most after the step is ticked, so that tool stays.
+    const tool = (live || s === 'after') && STEP_TOOL[s];
     // On the day of an intake, the packing list is open without a tap.
     const toolShown = tool && (app.toolOpen === s || (s === 'intakeday' && intakeToday() && !app.packClosed));
     const acts = (live ? stepButtons(s) : '') + (tool ? '<button class="linkbtn" data-act="tool" data-id="' + s + '" aria-expanded="' + !!toolShown + '"' + (toolShown ? ' aria-controls="tool-' + s + '"' : '') + '>' + esc(t('tool.' + tool)) + '</button>' : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
@@ -1442,7 +1443,7 @@ document.addEventListener('input', (ev) => {
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
     return;
   }
-  // Medication list and While I'm away notes save as typed, so Leave quickly loses nothing.
+  // Medication list, While I'm away notes and Before you leave answers save as typed, so Leave quickly loses nothing.
   if (el.getAttribute && el.getAttribute('data-med')) {
     const m = app.state.meds.find((x) => x.id === el.getAttribute('data-id'));
     if (m) { m[el.getAttribute('data-med')] = el.value.slice(0, 300); save(); }

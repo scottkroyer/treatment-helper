@@ -437,7 +437,7 @@ export default {
   'leave.q.crisis': "Quel est mon plan si ça devient difficile ou si je recommence à consommer : signes d’alerte, qui appeler, lignes de crise?",
   'leave.q.home': "Un endroit sûr où vivre est-il prêt pour mon départ?",
   'leave.q.support': "Quels groupes de soutien ou quel soutien par les pairs puis-je rejoindre près de chez moi?",
-  'leave.q.copy': "Puis-je avoir une copie de mon plan de congé?",
+  'leave.q.copy': "Puis-je avoir une copie de mon plan de sortie?",
   'act.refill': "Créer un rappel de renouvellement",
   'tool.medlist': "Ma liste de médicaments",
   'tool.away': "Liste « pendant mon absence »",
