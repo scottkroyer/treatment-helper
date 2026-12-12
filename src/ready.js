@@ -5,7 +5,14 @@
 import { addDays } from './util.js';
 
 /** Which tool opens under which step. */
-export const STEP_TOOL = { docs: 'medlist', life: 'away', ride: 'ride', intakeday: 'pack' };
+export const STEP_TOOL = { docs: 'medlist', life: 'away', ride: 'ride', intakeday: 'pack', after: 'leave' };
+
+/**
+ * "Before you leave" questions for the end of a program (i18n leave.q.<id>). Drawn from NAMI's
+ * discharge guidance (follow-up within about a week, medications, crisis plan, housing, community
+ * supports) and Partnership to End Addiction's discharge plan (relapse plan, safe living, ongoing support).
+ */
+export const LEAVE_QS = ['followup', 'meds', 'both', 'crisis', 'home', 'support', 'copy'];
 
 /** While I'm away: groups and their items (i18n away.<group> and away.<group>.<item>). */
 export const AWAY = {
@@ -22,7 +29,7 @@ export const PACK_FIXED = ['charger', 'clothes', 'numbers', 'toiletries'];
 export const MED_FIELDS = ['name', 'dose', 'prescriber', 'pharmacy'];
 
 /** Empty tool state; normalize() fills a saved one from this. */
-export function emptyReady() { return { away: {}, awayNotes: {}, pack: {}, rideAsked: false }; }
+export function emptyReady() { return { away: {}, awayNotes: {}, pack: {}, rideAsked: false, leave: {}, leaveNotes: {} }; }
 
 /** Keep only well-formed tool data (a restored backup could hold anything). */
 export function cleanReady(r) {
@@ -32,6 +39,10 @@ export function cleanReady(r) {
   for (const g of Object.keys(AWAY)) if (r.awayNotes && typeof r.awayNotes[g] === 'string') out.awayNotes[g] = r.awayNotes[g].slice(0, 2000);
   if (r.pack && typeof r.pack === 'object') for (const [k, v] of Object.entries(r.pack)) if (v === true && typeof k === 'string' && k.length < 80) out.pack[k] = true;
   out.rideAsked = r.rideAsked === true;
+  for (const q of LEAVE_QS) {
+    if (r.leave && r.leave[q] === true) out.leave[q] = true;
+    if (r.leaveNotes && typeof r.leaveNotes[q] === 'string') out.leaveNotes[q] = r.leaveNotes[q].slice(0, 2000);
+  }
   return out;
 }
 

@@ -9,6 +9,8 @@ export const SERVICE_SETS = {
   assess: ['assessment', 'outpatient', 'intensive_outpatient'],
   cm: ['case_management', 'peer_support'],
   bed: ['withdrawal_management', 'crisis_residence', 'residential_short', 'mh_residential'],
+  // Aftercare: a step down after a program ends.
+  after: ['outpatient', 'intensive_outpatient', 'peer_support'],
 };
 
 const live = (state) => Object.keys(state.myPrograms || {}).filter((id) => state.myPrograms[id].status !== 'no');
@@ -62,6 +64,7 @@ export function stepActions(state, stepId, day) {
       const any = ids.some((id) => state.myPrograms[id].status === 'intake');
       return any ? { buttons: [b('mine:intake', 'act.intake', true)], meta: null } : { buttons: [], meta: null };
     }
+    case 'after': return { buttons: [b('svc:after', 'act.after')], meta: null };
     default: return { buttons: [], meta: null };
   }
 }

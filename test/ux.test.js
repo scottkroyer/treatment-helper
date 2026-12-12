@@ -260,10 +260,14 @@ test('get ready tools: packing list, reminders before intake, maps links and cle
   assert.deepEqual(n.ready.away, { 'kids.care': true });
   assert.equal(n.ready.awayNotes.pets, 'Sam');
   assert.equal(n.ready.rideAsked, false);
+  const n3 = S.normalize({ ready: { leave: { followup: true, nope: true }, leaveNotes: { meds: 'Dr. Lee', x: 'y' } } });
+  assert.deepEqual(n3.ready.leave, { followup: true });
+  assert.deepEqual(n3.ready.leaveNotes, { meds: 'Dr. Lee' });
+  assert.equal(stepActions(st, 'after', '2026-12-12').buttons[0].go, 'svc:after');
   const langs = ['en', 'fr', 'es', 'zh-Hans'];
   const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
   const keys = Object.values(R.STEP_TOOL).map((x) => 'tool.' + x)
     .concat(Object.entries(R.AWAY).flatMap(([g, items]) => ['away.' + g, ...items.map((i) => 'away.' + g + '.' + i)]))
-    .concat(R.PACK_FIXED.map((k) => 'pack.' + k), R.MED_FIELDS.map((f) => 'med.' + f), ['task.ride', 'task.refill', 'act.refill', 'ride.mapsNote.apple', 'ride.mapsNote.google']);
+    .concat(R.PACK_FIXED.map((k) => 'pack.' + k), R.MED_FIELDS.map((f) => 'med.' + f), ['task.ride', 'task.refill', 'act.refill', 'ride.mapsNote.apple', 'ride.mapsNote.google', 'act.after', 'find.svc.after', 'leave.lead', 'leave.answer', ...R.LEAVE_QS.map((q) => 'leave.q.' + q)]);
   for (const k of keys) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
 });

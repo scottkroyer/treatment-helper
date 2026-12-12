@@ -14,7 +14,7 @@ import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
-import { STEP_TOOL, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
+import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -62,7 +62,7 @@ const app = {
   pendingCall: null, // {id, at} after tapping a program's phone number
   pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
-  svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess'); '' = no service filter
+  svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess', 'after'); '' = no service filter
   sayOpen: '', // the Plan step whose "What to say" script is open
   sayBig: false, // that script shown in large text
   packClosed: false, // the person closed the packing list that opens by itself on intake day
@@ -486,7 +486,7 @@ function sayHtml(s) {
 function intakeToday() { const n = nextIntake(app.state, today()); return !!n && n.due === today(); }
 
 function toolHtml(s, tool) {
-  const body = tool === 'medlist' ? medlistHtml() : tool === 'away' ? awayHtml() : tool === 'ride' ? rideHtml() : packHtml();
+  const body = tool === 'medlist' ? medlistHtml() : tool === 'away' ? awayHtml() : tool === 'ride' ? rideHtml() : tool === 'leave' ? leaveHtml() : packHtml();
   return '<div class="say tool" id="tool-' + s + '" tabindex="-1">' + body + '</div>';
 }
 
@@ -534,6 +534,15 @@ function rideHtml() {
   h += set ? '<p class="small">' + esc(t('tool.reminded', { date: niceDate(set.due, getLang()) })) + '</p>'
     : '<div class="row"><button class="btn ghost small-btn" data-act="rideremind">' + esc(t('ride.remind')) + '</button></div>';
   return h;
+}
+
+function leaveProgress() { return t('tool.progress', { n: LEAVE_QS.filter((q) => app.state.ready.leave[q]).length, total: LEAVE_QS.length }); }
+/** Questions to ask before a program ends, each with a place for the answer. */
+function leaveHtml() {
+  const r = app.state.ready;
+  return '<p class="small tip">' + esc(t('leave.lead')) + '</p><p class="meta" id="leave-prog">' + esc(leaveProgress()) + '</p><ul class="checks leaveqs">' +
+    LEAVE_QS.map((q) => '<li><label><input type="checkbox" data-leave="' + q + '"' + (r.leave[q] ? ' checked' : '') + '><span>' + esc(t('leave.q.' + q)) + '</span></label>' +
+      '<label class="f">' + esc(t('leave.answer')) + '<textarea data-leavenote="' + q + '" rows="2" maxlength="2000" aria-label="' + esc(t('leave.answer') + ': ' + t('leave.q.' + q)) + '">' + esc(r.leaveNotes[q] || '') + '</textarea></label></li>').join('') + '</ul>';
 }
 
 function packProgress(rows) { return t('tool.progress', { n: rows.filter((r) => app.state.ready.pack[r.key]).length, total: rows.length }); }
@@ -634,7 +643,8 @@ function stageChecks(st) {
     // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
     const live = !checked && v !== 'skipped';
     const say = live && SCRIPT_STEPS.includes(s);
-    const tool = live && STEP_TOOL[s];
+    // The Before you leave answers matter most after the step is ticked, so that tool stays.
+    const tool = (live || s === 'after') && STEP_TOOL[s];
     // On the day of an intake, the packing list is open without a tap.
     const toolShown = tool && (app.toolOpen === s || (s === 'intakeday' && intakeToday() && !app.packClosed));
     const acts = (live ? stepButtons(s) : '') + (tool ? '<button class="linkbtn" data-act="tool" data-id="' + s + '" aria-expanded="' + !!toolShown + '"' + (toolShown ? ' aria-controls="tool-' + s + '"' : '') + '>' + esc(t('tool.' + tool)) + '</button>' : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
@@ -1433,12 +1443,13 @@ document.addEventListener('input', (ev) => {
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
     return;
   }
-  // Medication list and While I'm away notes save as typed, so Leave quickly loses nothing.
+  // Medication list, While I'm away notes and Before you leave answers save as typed, so Leave quickly loses nothing.
   if (el.getAttribute && el.getAttribute('data-med')) {
     const m = app.state.meds.find((x) => x.id === el.getAttribute('data-id'));
     if (m) { m[el.getAttribute('data-med')] = el.value.slice(0, 300); save(); }
     return;
   }
+  if (el.getAttribute && el.getAttribute('data-leavenote')) { app.state.ready.leaveNotes[el.getAttribute('data-leavenote')] = el.value.slice(0, 2000); save(); return; }
   if (el.getAttribute && el.getAttribute('data-awaynote')) { app.state.ready.awayNotes[el.getAttribute('data-awaynote')] = el.value.slice(0, 2000); save(); return; }
   if (el.getAttribute && el.getAttribute('data-paper') === 'where') {
     const pp = app.state.papers.find((x) => x.id === el.getAttribute('data-id')); if (pp) { pp.where = el.value; save(); }
@@ -1453,7 +1464,7 @@ document.addEventListener('change', async (ev) => {
   const pr = app.state.profile;
   if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly' || el.name === 'paystep') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
-  if (el.hasAttribute && (el.hasAttribute('data-med') || el.hasAttribute('data-awaynote'))) return; // saved as typed (input)
+  if (el.hasAttribute && (el.hasAttribute('data-med') || el.hasAttribute('data-awaynote') || el.hasAttribute('data-leavenote'))) return; // saved as typed (input)
   if (el.hasAttribute && el.hasAttribute('data-away')) {
     const k = el.getAttribute('data-away'); if (el.checked) app.state.ready.away[k] = true; else delete app.state.ready.away[k];
     save(); const pg = $('away-prog'); if (pg) pg.textContent = awayProgress(); return;
@@ -1461,6 +1472,10 @@ document.addEventListener('change', async (ev) => {
   if (el.hasAttribute && el.hasAttribute('data-pack')) {
     const k = el.getAttribute('data-pack'); if (el.checked) app.state.ready.pack[k] = true; else delete app.state.ready.pack[k];
     save(); const pg = $('pack-prog'); if (pg) pg.textContent = packProgress(packItems(app.state)); return;
+  }
+  if (el.hasAttribute && el.hasAttribute('data-leave')) {
+    const k = el.getAttribute('data-leave'); if (el.checked) app.state.ready.leave[k] = true; else delete app.state.ready.leave[k];
+    save(); const pg = $('leave-prog'); if (pg) pg.textContent = leaveProgress(); return;
   }
   if (el.hasAttribute && el.hasAttribute('data-ride')) { app.state.ready.rideAsked = el.checked; save(); return; }
   if (el.name === 'paystep') {
