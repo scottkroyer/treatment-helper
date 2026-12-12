@@ -1206,7 +1206,7 @@ function renderAbout() {
       '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what rp-msg"' + (r.sending ? ' readonly' : '') + (['short', 'long', 'links'].includes(r.err) ? ' aria-invalid="true"' : '') + '>' + esc(r.text) + '</textarea>' +
       // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
       '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
-      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
+      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + '<p class="note small"><b>' + esc(t(REPORT.public ? 'about.sendPublic' : 'about.sendPrivate')) + '</b></p>' +
       '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
       '<div class="row"><button class="btn" data-act="reportsend" aria-disabled="' + r.sending + '">' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
       '<p class="note" id="rp-msg" role="status" aria-live="polite">' + reportMsg() + '</p></div>';
@@ -1280,9 +1280,9 @@ async function submitReport() {
 // Its own page, reached from the padlock link at the top. Settings keeps only the choices.
 function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
-  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(REPORT.enabled ? 'app.privacyWithReport' : 'app.privacy')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(!REPORT.enabled ? 'app.privacy' : REPORT.public ? 'app.privacyWithReportPublic' : 'app.privacyWithReport')) + '</p>';
   h += '<div class="card"><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear'].concat(REPORT.enabled ? ['set.privHostWithReport', 'set.privReport'] : ['set.privHost']).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear'].concat(REPORT.enabled ? ['set.privHostWithReport', REPORT.public ? 'set.privReportPublic' : 'set.privReport'] : ['set.privHost']).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
     '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +

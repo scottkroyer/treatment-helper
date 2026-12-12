@@ -207,8 +207,9 @@ test('worker daily cap counts per date only and stops at DAILY_MAX', async () =>
     for (let i = 0; i < 3; i++) assert.equal((await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '2' })).status, i < 2 ? 200 : 429);
     assert.equal((await (await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '2' })).json()).code, 'daily');
     assert.equal(calls.length, 2);
-    assert.deepEqual([...store.keys()], ['day:' + new Date().toISOString().slice(0, 10)]);
-    assert.equal(store.values().next().value, '2');
+    const keys = [...store.keys()];
+    assert.ok(keys.every((k) => /^(day:\d{4}-\d\d-\d\d|min:\d{4}-\d\d-\d\dT\d\d:\d\d)$/.test(k)), keys.join());
+    assert.equal(store.get('day:' + new Date().toISOString().slice(0, 10)), '2');
   }, async () => new Response('{}', { status: 201 }));
 });
 
@@ -237,7 +238,7 @@ test('worker: DAILY_MAX "0" pauses reports; a GitHub timeout says it may have be
     const res = await worker.fetch(req(good), { ...ENV, COUNTS });
     assert.equal(res.status, 504);
     assert.equal((await res.json()).code, 'maybe');
-    assert.equal([...store.values()][0], '1');
+    assert.equal(store.get('day:' + new Date().toISOString().slice(0, 10)), '1');
   }, async () => { throw new DOMException('timed out', 'TimeoutError'); });
   assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"maybe"}', { status: 504 }))).code, 'maybe');
 });
@@ -248,5 +249,28 @@ test('link cap counts comma-joined links; DAILY_MAX typo falls back to 50', asyn
   const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
   await withFetch(async () => {
     assert.equal((await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: 'fifty' })).status, 200);
+  }, async () => new Response('{}', { status: 201 }));
+});
+
+test('worker minute cap (KV) answers busy', async () => {
+  const store = new Map();
+  const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  await withFetch(async (calls) => {
+    const env = { ...ENV, COUNTS, MINUTE_MAX: '1' };
+    assert.equal((await worker.fetch(req(good), env)).status, 200);
+    const res = await worker.fetch(req(good), env);
+    // Two calls can straddle a minute boundary; then both pass.
+    if (res.status !== 200) { assert.equal(res.status, 429); assert.equal((await res.json()).code, 'busy'); assert.equal(calls.length, 1); }
+  }, async () => new Response('{}', { status: 201 }));
+});
+
+test('worker refuses (unavailable) when KV can\'t be read, instead of dropping the caps', async () => {
+  const COUNTS = { get: async () => { throw new Error('quota'); }, put: async () => {} };
+  await withFetch(async (calls) => {
+    const res = await worker.fetch(req(good), { ...ENV, COUNTS });
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).code, 'unavailable');
+    assert.equal(calls.length, 0);
+    assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"unavailable"}', { status: 503 }))).code, 'fail', 'app shows "use GitHub below"');
   }, async () => new Response('{}', { status: 201 }));
 });
