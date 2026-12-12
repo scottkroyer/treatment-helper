@@ -406,7 +406,7 @@ function focusPlanStage() {
   if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest' }); }
   // Clear first, so a screen reader announces the same word again.
   const live = $('sumlive'); live.textContent = '';
-  requestAnimationFrame(() => { live.textContent = t('common.saved'); });
+  setTimeout(() => { if (!live.textContent) live.textContent = t('common.saved'); }, 50); // don't overwrite a newer announcement
 }
 
 /** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
@@ -435,7 +435,7 @@ function stepsHtml(opened) {
       '<div class="card stage-cur"><h4 class="stage-h" id="stage-cur-h" tabindex="-1">' + num(g.current) + '. ' + esc(t('stage.' + g.current.id)) + '</h4>' + stageChecks(g.current) + '</div>';
   }
   if (g.next) h += fold('next:' + g.next.id, esc(t('plan.comingNext', { stage: num(g.next) + '. ' + t('stage.' + g.next.id) })), stageChecks(g.next));
-  if (g.other.length) h += fold('other:' + g.other.map((x) => x.id).join(','), esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
+  if (g.other.length) h += fold('other', esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
   if (g.done.length) h += fold('done', esc(t('plan.alreadyDone')), g.done.map((st) => block(st, false)).join(''));
   return h + '<p class="note muted small">' + esc(t('steps.lead')) + '</p></div>';
 }
@@ -1094,6 +1094,7 @@ document.addEventListener('click', async (ev) => {
     const el = $('paper-new');
     if (!el.value.trim()) { el.focus(); return; }
     S.addPaper(st, el.value.trim()); save(); renderToday();
+    const again = $('paper-new'); if (again) again.focus({ preventScroll: true }); // ready for the next one
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
