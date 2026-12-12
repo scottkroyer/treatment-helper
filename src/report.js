@@ -51,7 +51,9 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
     if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
     if (res.status === 429) return { ok: false, code: data && data.code === 'daily' ? 'daily' : 'busy' };
     if (data && ['short', 'long', 'links', 'maybe'].includes(data.code)) return { ok: false, code: data.code };
-    return { ok: false, code: 'fail' };
+    // A short reason for the person to pass on (e.g. 'upstream', 'config', 'HTTP 404'); never shown as the main message.
+    const detail = data && typeof data.code === 'string' && /^[a-z]{2,20}$/.test(data.code) ? data.code : 'HTTP ' + res.status;
+    return { ok: false, code: 'fail', detail };
   } catch {
     // Offline: it never left. Otherwise (timeout, dropped connection) the Worker may already have made the issue.
     return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'maybe' };
