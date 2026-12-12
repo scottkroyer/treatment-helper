@@ -97,7 +97,7 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
   if (hit) {
     // A save that failed once (storage full) is not tried again on this page.
     if (persist && hit.saved === false && canStore(key)) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok || 'failed'; }
-    if (persist) lastRead.set(key, hit.data);
+    if (persist && gen === generation) lastRead.set(key, hit.data);
     return { data: hit.data, stale: false, saved: hit.saved === true };
   }
   const last = persist || readSaved ? await db.get(key) : null;
