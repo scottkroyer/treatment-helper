@@ -78,6 +78,7 @@ main:focus{outline:none}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.82rem;background:var(--soft)}
 .tag.strong{background:var(--okbg);color:var(--ok);font-weight:700}
+.tag.ok{background:var(--okbg);color:var(--ok)}
 .flag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:1px 8px;font-size:.82rem;font-weight:700;margin-top:8px}
 .phones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .phones a{display:inline-flex;flex-direction:column;text-decoration:none;background:var(--soft);color:var(--ink);border-radius:8px;padding:6px 12px;min-width:132px;min-height:44px}

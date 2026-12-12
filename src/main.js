@@ -13,6 +13,7 @@ import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIo
 import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { SCRIPT_STEPS, scriptParts } from './scripts.js';
+import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -240,6 +241,8 @@ function careTags(p) {
   if (a.youth === 'youth_only' || a.youth === 'youth_and_adults') tags.push('<span class="tag">' + esc(t('audtag.' + a.youth)) + '</span>');
   if (a.ageMin != null && a.ageMax != null) tags.push('<span class="tag">' + esc(t('audtag.ages', { min: a.ageMin, max: a.ageMax })) + '</span>');
   (p.services || []).slice(0, 4).forEach((s) => tags.push('<span class="tag">' + esc(t('svc.' + s)) + '</span>'));
+  const pay = app.state.profile.pay;
+  if (takesPay(p, pay)) tags.push('<span class="tag ok">' + esc(t('pay.takes.' + pay)) + '</span>');
   return tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '';
 }
 
@@ -375,7 +378,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      stepButtons(n.step, true) + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
+      stepButtons(n.step, true) + (n.step === 'cover' ? '<button class="btn ghost small-btn" data-act="payjump">' + esc(t('act.cover')) + '</button>' : '') + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -474,6 +477,30 @@ function sayHtml(s) {
     '<button class="btn ghost small-btn" data-act="saybig" data-id="' + s + '" aria-pressed="' + app.sayBig + '">' + esc(t('say.large')) + '</button></div></div>';
 }
 
+/** Answers to "How will you pay?" for the country picked (both countries' until one is). */
+function payOptions() { return payOptionsFor(app.state.profile.country); }
+
+/** "How will you pay?" under the coverage step: one tap saves it (and ticks the step). */
+function payPicker() {
+  const pay = app.state.profile.pay;
+  return '<div class="say paybox" id="paybox"><fieldset class="say-who choices"><legend>' + esc(t('pay.title')) + '</legend>' +
+    payOptions().map((v) => '<label><input type="radio" name="paystep" value="' + v + '"' + (pay === v ? ' checked' : '') + '> ' + esc(t('pay.' + v)) + '</label>').join('') +
+    '</fieldset><p class="small tip">' + esc(t('pay.lead')) + '</p></div>';
+}
+
+/** Save the answer. An answer Programs can use turns that filter on (it shows, and can be turned off, in Programs). */
+function setPay(v, fromStep) {
+  const pr = app.state.profile;
+  const u = snapshot();
+  pr.pay = v;
+  pr.payOnly = fromStep ? payFilters(v) : pr.payOnly && payFilters(v);
+  // A step the person had reopened by hand follows the new answer.
+  if (app.state.steps.cover === 'open') delete app.state.steps.cover;
+  app.limit = 25;
+  save();
+  return u;
+}
+
 /** Open a step's script and bring it into view (from the Up next card, it may sit in a fold). */
 function openSay(s) {
   app.sayOpen = s; render();
@@ -503,7 +530,7 @@ function stageChecks(st) {
     const say = live && SCRIPT_STEPS.includes(s);
     const acts = (live ? stepButtons(s) : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-      (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') +
+      (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') + (live && s === 'cover' ? payPicker() : '') +
       (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
   });
   return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
@@ -553,10 +580,14 @@ function renderFind() {
   f += '<fieldset><legend>' + esc(t('aud.title')) + '</legend><div class="choices">' +
     ['any', 'women', 'men', 'lgbtq'].map((v) => radio('audience', v, pr.audience, t('aud.' + v))).join('') +
     '<label><input type="checkbox" id="youth"' + (pr.youth ? ' checked' : '') + '> ' + esc(t('aud.youth')) + '</label></div>' +
-    '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset></div>';
+    '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset>';
+  f += '<fieldset><legend><label for="pay">' + esc(t('pay.title')) + '</label></legend><select id="pay"><option value="">' + esc(t('pay.choose')) + '</option>' +
+    payOptions().map((v) => '<option value="' + v + '"' + (pr.pay === v ? ' selected' : '') + '>' + esc(t('pay.' + v)) + '</option>').join('') + '</select>' +
+    (payFilters(pr.pay) ? '<div class="choices"><label><input type="checkbox" id="payonly"' + (pr.payOnly ? ' checked' : '') + '> ' + esc(t('pay.only.' + pr.pay)) + '</label></div><p class="hint">' + esc(t('pay.onlyHint')) + '</p>' : '') +
+    '</fieldset></div>';
   let h = '<h2 class="viewtitle">' + esc(t('nav.find')) + '</h2><div class="find-grid"><div class="find-side">';
   if (folded) {
-    const parts = [regionName(pr.region), t('need.short.' + pr.need), t('aud.' + pr.audience)].concat(pr.youth ? [t('aud.youth')] : []);
+    const parts = [regionName(pr.region), t('need.short.' + pr.need), t('aud.' + pr.audience)].concat(pr.youth ? [t('aud.youth')] : []).concat(pr.payOnly && payFilters(pr.pay) ? [t('pay.takes.' + pr.pay)] : []);
     h += '<div class="filters-sum"><span>' + esc(parts.join(' · ')) + '</span><button class="btn ghost small-btn" data-act="filtersopen" aria-expanded="false">' + esc(t('find.change')) + '</button></div>';
   } else {
     h += f;
@@ -646,7 +677,7 @@ function renderResults() {
     return;
   }
   const services = app.svc && SERVICE_SETS[app.svc];
-  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q, services });
+  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q, services, pay: pr.payOnly ? pr.pay : '' });
   const count = rows.length;
   // A program an assistant asked to show comes first and says so, even if the filters would hide it.
   const pinned = app.pin && app.index.byId.get(app.pin);
@@ -794,10 +825,13 @@ function renderMine() {
       '<div class="row"><button class="btn ghost" data-act="addtask" data-id="' + esc(id) + '">' + esc(t('mine.addTask')) + '</button></div></details>';
     // Questions
     // An unconfirmed address puts its question first (a stable order, ticked or not).
-    const core = ASK.filter((a) => a !== 'address');
-    const asks = addressUnconfirmed(id) ? ['address'].concat(core) : ASK;
+    // Once the person has said how they will pay, the coverage question comes next, in those words.
+    const pay = app.state.profile.pay && app.state.profile.pay !== 'unsure' ? app.state.profile.pay : '';
+    let asks = ASK.filter((a) => a !== 'address' && !(pay && a === 'cover'));
+    if (pay) asks = ['cover'].concat(asks);
+    if (addressUnconfirmed(id)) asks = ['address'].concat(asks);
     h += '<h3 class="grp">' + esc(t('mine.questions')) + '</h3><ul class="checks">' +
-      asks.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t('ask.' + a)) + '</span></label></li>').join('') + '</ul>';
+      asks.map((a) => '<li><label><input type="checkbox" data-ck="' + a + '" data-id="' + esc(id) + '"' + (mp.questions && mp.questions[a] ? ' checked' : '') + '><span>' + esc(t(a === 'cover' && pay ? 'ask.cover.' + pay : 'ask.' + a)) + '</span></label></li>').join('') + '</ul>';
     // Fields
     h += '<div class="two">';
     h += '<label class="f">' + esc(t('mine.changeStatus')) + '<select data-f="status" data-id="' + esc(id) + '">' +
@@ -1082,6 +1116,13 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'say') { app.sayOpen = app.sayOpen === id ? '' : id; renderToday(); const nb = document.querySelector('[data-act="say"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
   if (act === 'sayjump') { openSay(id); return; }
+  if (act === 'payjump') {
+    const box = $('paybox'); if (!box) return;
+    const d = box.closest('details'); if (d) d.open = true;
+    box.scrollIntoView({ block: 'start' });
+    const r = box.querySelector('input:checked') || box.querySelector('input'); if (r) r.focus({ preventScroll: true });
+    return;
+  }
   if (act === 'saycopy') { copySay(id); return; }
   if (act === 'saybig') { app.sayBig = !app.sayBig; renderToday(); const nb = document.querySelector('[data-act="saybig"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
@@ -1097,7 +1138,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'clearfilters') {
-    app.state.profile.need = 'any'; app.q = ''; app.svc = ''; app.limit = 25;
+    app.state.profile.need = 'any'; app.state.profile.payOnly = false; app.q = ''; app.svc = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
@@ -1272,8 +1313,18 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
-  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
+  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly' || el.name === 'paystep') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
+  if (el.name === 'paystep') {
+    const u = setPay(el.value, true); renderToday();
+    // An answer ticks the step and folds the picker away; "Not sure yet" keeps it open.
+    const again = document.querySelector('input[name="paystep"][value="' + CSS.escape(el.value) + '"]');
+    if (again) again.focus(); else focusPlanStage();
+    toast(t('common.saved'), u);
+    return;
+  }
+  if (el.id === 'pay') { setPay(el.value, false); rerenderFind(); const s2 = $('pay'); if (s2) s2.focus(); return; }
+  if (el.id === 'payonly') { pr.payOnly = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.name && el.name.startsWith('saywho-')) {
     pr.sayWho = el.value === 'helper' ? 'helper' : 'me'; save(); renderToday();
     const r = document.querySelector('input[name="' + CSS.escape(el.name) + '"][value="' + pr.sayWho + '"]'); if (r) r.focus();
@@ -1282,6 +1333,8 @@ document.addEventListener('change', async (ev) => {
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
+    // A US answer means nothing in Canada (and the other way round).
+    pr.pay = cleanPay(pr.pay, pr.country); if (!pr.pay) pr.payOnly = false;
     app.index = indexBundle(null); app.dataCountry = '';
     save(); rerenderFind();
     // Once the states or provinces are filled in, move focus to that select, unless the person
@@ -1556,7 +1609,7 @@ async function start() {
   // The region is checked against the dataset once it loads (see loadData), so an unknown code changes nothing.
   if (want && /^(US|CA)-[A-Z]{2}$/.test(want)) {
     app.wantRegion = want;
-    if (pr.country !== want.slice(0, 2)) { pr.country = want.slice(0, 2); pr.region = ''; save(); }
+    if (pr.country !== want.slice(0, 2)) { pr.country = want.slice(0, 2); pr.region = ''; pr.pay = cleanPay(pr.pay, pr.country); if (!pr.pay) pr.payOnly = false; save(); }
   }
   if (want != null) history.replaceState(null, '', location.pathname + location.hash);
   setLang(pr.lang || detectLang(navigator.languages || [navigator.language]));
