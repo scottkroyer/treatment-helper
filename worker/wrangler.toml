@@ -16,6 +16,8 @@ ALLOWED_ORIGIN = "https://treatmenthelp.org"
 LABELS = ""
 # "true" only while REPO is public: the app then shows a link to the new issue.
 SHOW_LINK = "true"
+# Daily cap on issues when the COUNTS namespace below is set up.
+DAILY_MAX = "50"
 
 # At most 5 reports a minute for the whole site (per Cloudflare location; approximate).
 # Not per person, so no IP address is used. Remove this block if your plan doesn't offer it.
@@ -26,6 +28,13 @@ namespace_id = "4101"
   [ratelimits.simple]
   limit = 5
   period = 60
+
+# Daily cap on issues (DAILY_MAX above). Create the namespace once with
+#   npx wrangler kv namespace create COUNTS
+# and paste the id it prints below, then remove the # signs. Only a per-day count is stored.
+# [[kv_namespaces]]
+# binding = "COUNTS"
+# id = "paste-the-id-here"
 
 # The GitHub token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
 

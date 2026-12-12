@@ -10,7 +10,9 @@ A small Cloudflare Worker that turns the app's **Report a problem or make a sugg
 
 ## Spam guard (no extra script on the page)
 
-Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 16 KB body limit, 10 to 4,000 characters, at most 3 links, the hidden honeypot field, at least 3 seconds between opening the app and sending, and one **site-wide** rate limit of 5 reports a minute (per Cloudflare location, approximate). The rate limit is not per person, so no IP address is used. A filled honeypot or a send sooner than 3 seconds gets a quiet "ok" and is dropped (the app itself waits out the 3 seconds, so people never hit this). Too many links gets a visible error.
+Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, the hidden honeypot field, at least 3 seconds between opening the app and sending, and one **site-wide** rate limit of 5 reports a minute (per Cloudflare location, approximate). The rate limit is not per person, so no IP address is used. A filled honeypot or a send sooner than 3 seconds gets a quiet "ok" and is dropped (the app itself waits out the 3 seconds, so people never hit this). Too many links gets a visible error. Optionally, a **daily cap** (default 50 issues a day) through a Cloudflare KV namespace that stores only a count per date.
+
+What this can't stop: someone who writes a script against `/api/report` can fake the Origin, the honeypot and the timing, so they could open up to 5 issues a minute (or the daily cap, if set up), and while they do, real reports get "try again in a minute". If that happens: revoke the token or remove the route to stop it at once, bulk-close the issues, and then consider Turnstile.
 
 If spam gets through anyway, the next step would be Cloudflare Turnstile on the About page only. That adds a Cloudflare script and a check that runs in the browser, so the privacy text would need to say so; it is not used now.
 
@@ -28,6 +30,7 @@ If spam gets through anyway, the next step would be Cloudflare Turnstile on the 
    npx wrangler deploy           # creates the Worker and the route treatmenthelp.org/api/report
    npx wrangler secret put GITHUB_TOKEN   # paste the token when asked
    ```
+   Recommended: set up the daily cap before or after deploying: `npx wrangler kv namespace create COUNTS`, paste the id into the commented `[[kv_namespaces]]` block in `wrangler.toml`, remove its `#` signs, and `npx wrangler deploy` again.
    If `deploy` says the rate limit isn't available on your plan, delete the `[[ratelimits]]` block and deploy again; the Worker runs without it.
 4. **Check it** (this opens a real issue; close it afterwards):
    ```sh

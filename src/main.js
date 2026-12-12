@@ -1094,7 +1094,7 @@ function renderAbout() {
       '<label class="rp-l" for="rp-text">' + esc(t('about.text')) + '</label><p class="hint" id="rp-hint">' + esc(t('about.textHint')) + '</p>' +
       '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what rp-msg"' + (r.sending ? ' readonly' : '') + (['short', 'long', 'links'].includes(r.err) ? ' aria-invalid="true"' : '') + '>' + esc(r.text) + '</textarea>' +
       // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
-      '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
       '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
       '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
       '<div class="row"><button class="btn" data-act="reportsend"' + (r.sending ? ' disabled' : '') + '>' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
@@ -1159,6 +1159,7 @@ async function submitReport() {
   if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
   const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: performance.now() - r.openedAt }));
   r.sending = false;
+  if (r !== app.report) return; // erased while sending: the form on screen is a new one
   if (res.ok) {
     r.done = true; r.url = res.url || ''; r.text = ''; r.kind = '';
     const ta = $('rp-text'); if (ta) ta.value = '';
@@ -1172,7 +1173,7 @@ async function submitReport() {
 // Its own page, reached from the padlock link at the top. Settings keeps only the choices.
 function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
-  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + (REPORT.enabled ? ' ' + esc(t('app.privacyReport')) : '') + '</p>';
   h += '<div class="card"><ul class="privlist">' +
     ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].concat(REPORT.enabled ? ['set.privReport'] : []).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';

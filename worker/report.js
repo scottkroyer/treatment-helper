@@ -14,9 +14,11 @@
 //   LABELS         optional, comma-separated labels added to every report, e.g. "from-app".
 //   SHOW_LINK      "true" to send back the issue's address (only for a public repository).
 //   LIMITER        optional rate limit binding ([[ratelimits]] in wrangler.toml).
+//   COUNTS         optional KV namespace for a daily cap on issues (one counter per day, no visitor data).
+//   DAILY_MAX      the daily cap when COUNTS is bound (default 50).
 
 export const KINDS = { problem: 'Problem', suggestion: 'Suggestion' };
-export const LIMITS = { minText: 10, maxText: 4000, maxBody: 16384, maxLinks: 3, minMs: 3000, maxVersion: 40 };
+export const LIMITS = { minText: 10, maxText: 4000, maxBody: 32768, maxLinks: 3, minMs: 3000, maxVersion: 40 };
 const LANGS = ['en', 'fr', 'es', 'zh-Hans'];
 
 /** Checks the parsed body. Returns { ok: true, report } or { ok: false, code }. Pure, so it can be tested. */
@@ -120,23 +122,37 @@ export default {
 
     // One limit for the whole site, not per person, so no IP address is used.
     if (env.LIMITER) {
-      const { success } = await env.LIMITER.limit({ key: 'all-reports' });
+      let success = true;
+      try { ({ success } = await env.LIMITER.limit({ key: 'all-reports' })); } catch { /* limiter down: let it through */ }
       if (!success) return json(429, { ok: false, code: 'busy' });
     }
 
+    // A daily cap, so a script that gets past the checks above can open at most DAILY_MAX issues a day.
+    // KV is eventually consistent, so the cap is approximate. Only a date-keyed count is stored.
+    let dayKey = '', used = 0;
+    if (env.COUNTS) {
+      dayKey = 'day:' + new Date().toISOString().slice(0, 10);
+      try { used = Number(await env.COUNTS.get(dayKey)) || 0; } catch { /* KV down: no cap */ }
+      if (used >= (Number(env.DAILY_MAX) || 50)) return json(429, { ok: false, code: 'busy' });
+    }
+
     const issue = buildIssue(r.report, list(env.LABELS));
-    const gh = await fetch('https://api.github.com/repos/' + env.REPO + '/issues', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + env.GITHUB_TOKEN,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'treatment-help-report-worker',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(issue),
-    });
+    let gh;
+    try {
+      gh = await fetch('https://api.github.com/repos/' + env.REPO + '/issues', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + env.GITHUB_TOKEN,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': 'treatment-help-report-worker',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(issue),
+      });
+    } catch { return json(502, { ok: false, code: 'upstream' }); }
     if (!gh.ok) return json(502, { ok: false, code: 'upstream' });
+    if (dayKey) { try { await env.COUNTS.put(dayKey, String(used + 1), { expirationTtl: 172800 }); } catch { /* ignore */ } }
     const made = await gh.json().catch(() => ({}));
     return json(200, env.SHOW_LINK === 'true' && typeof made.html_url === 'string' ? { ok: true, url: made.html_url } : { ok: true });
   },

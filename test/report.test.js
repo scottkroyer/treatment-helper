@@ -116,10 +116,10 @@ test('worker refuses other sites, other methods, non-JSON, missing config and bi
     assert.equal((await worker.fetch(req(good), { ...ENV, GITHUB_TOKEN: '' })).status, 503);
     assert.equal((await worker.fetch(req(good), { ...ENV, REPO: 'o/r/../x' })).status, 503);
     assert.equal((await worker.fetch(req('x'.repeat(LIMITS.maxBody + 1)), ENV)).status, 413);
-    assert.equal((await worker.fetch(req(JSON.stringify({ ...good, text: '中'.repeat(6000) })), ENV)).status, 413, 'limit is in bytes');
+    assert.equal((await worker.fetch(req(JSON.stringify({ ...good, text: '中'.repeat(12000) })), ENV)).status, 413, 'limit is in bytes');
     assert.equal((await worker.fetch(req('{not json'), ENV)).status, 400);
     const noLen = req(good); const h = new Headers(noLen.headers); h.delete('Content-Length');
-    assert.equal((await worker.fetch(new Request(noLen.url, { method: 'POST', headers: h, body: JSON.stringify({ ...good, text: '中'.repeat(6000) }) }), ENV)).status, 413, 'no Content-Length: stops reading at the cap');
+    assert.equal((await worker.fetch(new Request(noLen.url, { method: 'POST', headers: h, body: JSON.stringify({ ...good, text: '中'.repeat(12000) }) }), ENV)).status, 413, 'no Content-Length: stops reading at the cap');
     assert.equal((await worker.fetch(req({ ...good, text: 'hi' }), ENV)).status, 400);
     assert.equal(calls.length, 0);
   }, async () => { throw new Error('should not call GitHub'); });
@@ -185,4 +185,27 @@ test('report form text exists in all four languages', async () => {
   assert.ok(en.includes('about.kind.suggestion'));
   for (const [lang, tb] of Object.entries(_tables)) for (const k of en) assert.ok(tb[k], lang + ' ' + k);
   assert.equal(_tables.en['about.kind.suggestion'], 'A suggestion', 'Scott: enhancement requests are called suggestions');
+});
+
+test('worker answers a network failure to GitHub or the limiter with JSON, not a crash', async () => {
+  await withFetch(async () => {
+    const res = await worker.fetch(req(good), ENV);
+    assert.equal(res.status, 502);
+    assert.deepEqual(await res.json(), { ok: false, code: 'upstream' });
+  }, async () => { throw new TypeError('network'); });
+  await withFetch(async () => {
+    const LIMITER = { limit: async () => { throw new Error('down'); } };
+    assert.equal((await worker.fetch(req(good), { ...ENV, LIMITER })).status, 200);
+  }, async () => new Response('{}', { status: 201 }));
+});
+
+test('worker daily cap counts per date only and stops at DAILY_MAX', async () => {
+  const store = new Map();
+  const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  await withFetch(async (calls) => {
+    for (let i = 0; i < 3; i++) assert.equal((await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '2' })).status, i < 2 ? 200 : 429);
+    assert.equal(calls.length, 2);
+    assert.deepEqual([...store.keys()], ['day:' + new Date().toISOString().slice(0, 10)]);
+    assert.equal(store.values().next().value, '2');
+  }, async () => new Response('{}', { status: 201 }));
 });
