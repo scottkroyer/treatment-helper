@@ -81,8 +81,9 @@ test('a tampered region file is refused; offline uses the copies on the device',
   const files = { ...parts, 'index.json': Buffer.from(JSON.stringify(idx)) };
   const mn = idx.countries.US.regions['US-MN'].file;
   files[mn] = Buffer.from(parts[mn].toString().replace(/"name":"/, '"name":"Evil '));
+  await loadCountry('US', server().f, { regions: ['US-MN', 'US-WI'] }); // a good load first, saved on the device
   const r = await loadCountry('US', server(files).f, { regions: ['US-MN'] });
-  // The device copy from the first test is used instead, marked stale (its version differs from the index).
+  // The device copy from that good load is used instead, marked stale.
   assert.equal(r.stale, true);
   assert.match(r.error, /hash/);
   assert.ok(r.bundle.programs.length > 0 && !r.bundle.programs.some((p) => p.name.startsWith('Evil')));
@@ -94,4 +95,12 @@ test('a tampered region file is refused; offline uses the copies on the device',
   // Nothing saved for an assistant's lookups: offline with persist false has nothing.
   const none = await loadCountry('CA', async () => { throw new Error('offline'); }, { persist: false, regions: ['CA-ON'] });
   assert.equal(none.bundle, null);
+});
+
+test('a region an assistant looked up first is still saved on the device when the app loads it', async () => {
+  await loadCountry('CA', server().f, { persist: false, regions: ['CA-ON'] });
+  await loadCountry('CA', server().f, { regions: ['CA-ON'] });
+  const off = await loadCountry('CA', async () => { throw new Error('offline'); }, { regions: ['CA-ON'] });
+  assert.deepEqual(off.regions, ['CA-ON']);
+  assert.equal(off.bundle.programs.length, CA.programs.filter((p) => p.region === 'CA-ON').length);
 });

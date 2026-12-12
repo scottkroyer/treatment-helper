@@ -170,7 +170,8 @@ async function loadData(c, regions) {
   // Only a place was added on Find: redraw just the results, so focus stays in the filters.
   if (added && app.view === 'find') renderResults(); else render();
   // The person picked another place while this load ran: load that one too.
-  await ensureData();
+  // Not after a failed load: that would retry forever. Picking a place or Try again loads again.
+  if (r.bundle) await ensureData();
 }
 
 function renderDataWarn() {
@@ -1816,10 +1817,12 @@ async function agentBundle(c, region) {
  * show_program: put the program at the top of Find's results until the person changes a filter or the search.
  * Saves nothing and changes no filter (the region and audience also pick the crisis lines shown).
  */
-function showFromAgent(p) {
+async function showFromAgent(p) {
   const pr = app.state.profile;
   if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
   if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
+  // The app's own load of the picked place may still be running, or may have failed: wait for it, or try once more.
+  if (!regionLoaded(p.region)) { app.dataFailed.delete(p.region); try { await ensureData(); } catch { /* checked below */ } }
   if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
   // Never moves the person off the screen they are on (a crisis screen, a half-filled form).

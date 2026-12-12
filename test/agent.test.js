@@ -107,7 +107,9 @@ test('show_program looks in the app country first and rejects unknown ids', asyn
   assert.deepEqual(loads, ['CA:CA-AB'], 'loads only the app region, not the US data, to find a Canadian program');
   assert.ok((await run('show_program', { programId: 'nope' })).error);
   const onId = BUNDLES.CA.programs.find((p) => p.status === 'active' && p.region === 'CA-ON').id;
-  assert.ok((await run('show_program', { programId: onId })).error, 'a program outside the app region is refused');
+  assert.match((await run('show_program', { programId: onId })).error, /CA-AB, the state or province picked in the app/, 'a program outside the app region: says which region is picked');
+  const noRegion = makeTools({ getBundle: async (c, r) => sliced(c, r), lang: () => 'en', country: () => 'CA', region: () => '', showProgram: () => ({}) });
+  assert.match((await noRegion.find((x) => x.name === 'show_program').execute({ programId: onId })).error, /not picked a state or province/);
   assert.ok((await run('show_program', {})).error);
   const usId = BUNDLES.US.programs.find((p) => p.status === 'active').id;
   loads.length = 0;

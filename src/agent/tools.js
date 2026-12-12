@@ -238,11 +238,17 @@ export function makeTools(ctx) {
         // Only the app's own country: the program must be in the person's picked region anyway.
         const c = first();
         if (!COUNTRIES.includes(c)) return err('The person has not picked a country and region in the app yet.');
-        const b = await ctx.getBundle(c, ctx.region ? ctx.region() : undefined);
+        // Only the picked region's programs are looked in, so say which one when the id isn't there.
+        const region = ctx.region ? ctx.region() : '';
+        if (ctx.region && !region) return err('The person has not picked a state or province in the app yet. They can pick one in Find themselves.');
+        const b = await ctx.getBundle(c, region || undefined);
         if (!b) return err('The directory could not be loaded (the device may be offline). Try again later.');
         const p = b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));
-        if (!p || p.status !== 'active') return err('No program with id "' + id + '" in the app\'s current country. Use an id from find_programs.');
-        const r = ctx.showProgram(p, c) || {};
+        if (!p || p.status !== 'active') {
+          return err(region ? 'No program with id "' + id + '" in ' + region + ', the state or province picked in the app. Use an id from find_programs for ' + region + '; for another place, the person can switch the state or province in Find themselves.'
+            : 'No program with id "' + id + '" in the app\'s current country. Use an id from find_programs.');
+        }
+        const r = (await ctx.showProgram(p, c)) || {};
         return r.error ? err(r.error) : drop({ shown: p.id, name: p.name, note: r.note });
       },
     });

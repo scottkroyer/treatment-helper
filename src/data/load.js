@@ -75,6 +75,7 @@ export function checkRegionPart(part, country, region, version) {
 }
 
 // Parts already read on this page, by sha256, so loading one more region does not re-read the others.
+// sha256 -> {data, saved}: saved = also on the device (an assistant's lookups are not saved).
 const seen = new Map();
 let seenVersion = '';
 
@@ -84,9 +85,13 @@ let seenVersion = '';
  * is used and marked stale. Throws when there is nothing to show.
  */
 async function getPart(fetchImpl, key, info, check, persist) {
-  if (seen.has(info.sha256)) return { data: seen.get(info.sha256), stale: false };
+  const hit = seen.get(info.sha256);
+  if (hit) {
+    if (persist && !hit.saved) { await db.set(key, { sha256: info.sha256, data: hit.data }); hit.saved = true; }
+    return { data: hit.data, stale: false };
+  }
   const last = persist ? await db.get(key) : null;
-  if (last && last.sha256 === info.sha256 && last.data) { seen.set(info.sha256, last.data); return { data: last.data, stale: false }; }
+  if (last && last.sha256 === info.sha256 && last.data) { seen.set(info.sha256, { data: last.data, saved: true }); return { data: last.data, stale: false }; }
   try {
     const res = await fetchImpl(BASE + 'parts/' + info.file);
     if (!res.ok) throw new Error(key + ' ' + res.status);
@@ -97,13 +102,16 @@ async function getPart(fetchImpl, key, info, check, persist) {
     const bad = check(data);
     if (bad) throw new Error(bad);
     if (persist) await db.set(key, { sha256: info.sha256, data });
-    seen.set(info.sha256, data);
+    seen.set(info.sha256, { data, saved: persist });
     return { data, stale: false };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
     throw e;
   }
 }
+
+/** A whole-country bundle holds every region's programs: one it doesn't list has none. */
+function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map((r) => r.code), ...want])]; }
 
 /** The device copies only (no network, or the list of parts could not be read). */
 async function loadSaved(country, regions, persist, error) {
@@ -113,7 +121,7 @@ async function loadSaved(country, regions, persist, error) {
   if (!core || !core.data) {
     // Saved by an earlier version of the app: the whole country in one copy.
     const whole = await db.get('bundle:' + country);
-    if (whole && whole.bundle) return { bundle: whole.bundle, stale: true, error, regions: whole.bundle.regions.map((r) => r.code), failed };
+    if (whole && whole.bundle) return { bundle: whole.bundle, stale: true, error, regions: wholeRegions(whole.bundle, regions), failed };
     return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
   }
   const programs = [];
@@ -141,7 +149,7 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
     const res = await fetchImpl(BASE + 'parts/index.json', { cache: 'no-cache' });
     if (res.status === 404) {
       const r = await loadWhole(country, fetchImpl, { persist });
-      return { ...r, regions: r.bundle ? r.bundle.regions.map((x) => x.code) : [], failed: r.bundle ? [] : want };
+      return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
     }
     if (!res.ok) throw new Error('index ' + res.status);
     index = await res.json();
@@ -174,7 +182,8 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
     else { failed.push(g.code); error = error || g.error; }
   });
   // The whole-country copy an earlier version of the app kept (17 MB for the US) is no longer needed.
-  if (persist) db.del('bundle:' + country).catch(() => {});
+  // Kept until every needed region has its own copy, so a flaky first load after the upgrade loses nothing.
+  if (persist && !failed.length) db.del('bundle:' + country).catch(() => {});
   return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed };
 }
 
