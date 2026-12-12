@@ -43,7 +43,7 @@ Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the
 2. Copy its **ID** (a long hex string; it isn't secret) and send it to Claude, who adds it to `wrangler.toml`. The next build connects it.
 
 **4. Check the route**
-- Open https://www.treatmenthelp.org/api/report in a browser. You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
+- Open https://www.treatmenthelp.org/api/report and https://treatmenthelp.org/api/report in a browser (the second may redirect to the first). You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
 
 **5. Turn the form on.** `REPORT.enabled` in `src/report.js` (on since 2026-12-12). Send a test report from About and check it shows up in treatment-helper-maint's Issues.
 
