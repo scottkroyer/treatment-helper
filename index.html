@@ -38,22 +38,17 @@
     <label for="lang" class="sr" data-i18n="app.language">Language</label>
     <select id="lang" class="lang"></select>
   </div>
-  <div id="intro" class="intro">
-    <p class="tagline" data-i18n="app.tagline"></p>
-    <p class="priv"><span class="privlead" data-i18n="app.privLead"></span> <span id="privtext" class="privtext" data-i18n="app.privMore"></span><button type="button" class="linkbtn privmore" id="privmore" hidden aria-expanded="false" aria-controls="privtext" data-act="privmore" data-i18n="app.more">More</button></p>
-    <div class="row"><button type="button" class="btn ghost" data-act="introok" data-i18n="app.introOk">Got it</button></div>
-  </div>
-  <a href="#settings" class="privline" id="privline" hidden data-i18n="app.privacyShort">Private: your notes stay on this device</a>
+  <a href="#privacy" class="privlink" id="privline" data-v="privacy"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="app.private">Private</span></a>
   <div id="warn" class="warn" role="status" hidden data-i18n="app.storageWarn"></div>
   <div id="datawarn" class="warn" role="status" hidden></div>
 </header>
 
 <div class="stickytop">
   <div class="wrap safety">
-    <a class="btn danger small-btn" href="#crisis" id="crisisbtn" data-v="crisis" data-i18n="app.crisisButton">Crisis help</a>
-    <button type="button" class="btn ghost small-btn exit-btn" id="exit" data-i18n="exit.button">Leave quickly</button>
+    <a class="btn small-btn crisis-btn" href="#crisis" id="crisisbtn" data-v="crisis" data-i18n="app.crisisButton">Crisis help</a>
     <a href="#settings" class="home-btn settings-btn" id="settingsbtn" data-v="settings" data-i18n-aria="nav.settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <a href="#today" class="home-btn" id="home" data-home data-i18n-aria="nav.home" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+    <button type="button" class="home-btn exit-btn" id="exit" data-i18n-aria="exit.button" aria-label="Leave quickly" data-i18n-title="exit.button" title="Leave quickly"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <nav aria-label="Sections"><div class="wrap" id="nav">
     <a href="#today" data-v="today"><span data-i18n="nav.today">Today</span><span class="badge" id="badge-today" hidden></span></a>
@@ -73,9 +68,11 @@
   <section id="v-steps" hidden></section>
   <section id="v-crisis" hidden></section>
   <section id="v-settings" hidden></section>
+  <section id="v-privacy" hidden></section>
 </main>
 
 <footer class="wrap">
+  <p data-i18n="app.tagline"></p>
   <p data-i18n="footer.organizer"></p>
   <p data-i18n="footer.confirm"></p>
   <p data-i18n="footer.translation"></p>

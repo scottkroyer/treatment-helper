@@ -11,7 +11,7 @@ import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 import { makeTools, registerTools } from './agent/tools.js';
-import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
+import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
 // Read before anything else so nothing can slow it down.
@@ -23,7 +23,7 @@ function quickExit() {
 }
 
 let renderedDay = '';
-const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
+const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings', 'privacy'];
 const TOAST_MS = 4000; // long enough to read under stress
 const UNDO_MS = 10000;
 const PROTO_KEY = 'mn-wtt-v1';
@@ -37,7 +37,6 @@ const FALLBACK_LINES = [
 const app = {
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
-  privOpen: false, // first-run privacy note unfolded by More
   state: S.emptyState(),
   reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
@@ -421,7 +420,7 @@ function renderFind() {
     ['any', 'women', 'men', 'lgbtq'].map((v) => radio('audience', v, pr.audience, t('aud.' + v))).join('') +
     '<label><input type="checkbox" id="youth"' + (pr.youth ? ' checked' : '') + '> ' + esc(t('aud.youth')) + '</label></div>' +
     '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset></div>';
-  let h = '<div class="find-grid"><div class="find-side">';
+  let h = '<h2 class="viewtitle">' + esc(t('nav.find')) + '</h2><div class="find-grid"><div class="find-side">';
   if (folded) {
     const parts = [regionName(pr.region), t('need.short.' + pr.need), t('aud.' + pr.audience)].concat(pr.youth ? [t('aud.youth')] : []);
     h += '<div class="filters-sum"><span>' + esc(parts.join(' · ')) + '</span><button class="btn ghost small-btn" data-act="filtersopen" aria-expanded="false">' + esc(t('find.change')) + '</button></div>';
@@ -732,7 +731,7 @@ function langsHtml(l) {
 }
 function renderCrisis() {
   const pr = app.state.profile;
-  let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('app.crisisButton')) + '</h2><p class="lead">' + esc(t('crisis.lead')) + '</p>';
   // The two numbers that work everywhere in the US and Canada, as big buttons first.
   // Each with a short line on when to use it (wording from SAMHSA's 988 FAQ and 988.ca).
   const quick = (cls, href, label, hint) => '<div class="cq"><a class="btn big' + cls + '" href="' + href + '" aria-describedby="' + hint + '">' + esc(t(label)) + '</a><p class="cq-hint" id="' + hint + '">' + esc(t('crisis.' + hint.replace('h-', 'hint'))) + '</p></div>';
@@ -756,11 +755,7 @@ function renderCrisis() {
 /* ---------- Settings ---------- */
 function renderSettings() {
   const pr = app.state.profile;
-  let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
-  // Plain-language privacy: what stays here, what happens once you leave the app, and what loses local data.
-  h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
-    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  let h = '<h2 class="viewtitle">' + esc(t('nav.settings')) + '</h2><p class="lead">' + esc(t('set.lead')) + ' <a href="#privacy">' + esc(t('set.privacyLink')) + '</a></p>';
   h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
@@ -775,6 +770,23 @@ function renderSettings() {
   $('v-settings').innerHTML = h;
 }
 
+/* ---------- Privacy ---------- */
+// Its own page, reached from the padlock link at the top. Settings keeps only the choices.
+function renderPrivacy() {
+  const site = exitHost(exitUrlFor(app.state.profile, location.origin));
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + '</p>';
+  h += '<div class="card"><ul class="privlist">' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
+    '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +
+    '<li>' + esc(t('priv.leaveSwipe')) + (app.state.profile.swipeExit ? '' : ' <b>' + esc(t('priv.swipeOff')) + '</b>') + '</li>' +
+    '<li>' + esc(t('priv.leaveEsc')) + '</li>' +
+    '<li>' + esc(t('set.exitWhat')) + '</li></ul>' +
+    '<div class="row"><a class="btn ghost" href="#settings">' + esc(t('priv.toSettings')) + '</a></div></div>';
+  $('v-privacy').innerHTML = h;
+}
+
 function exitHost(url) { try { const u = new URL(url); return u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch { return url; } }
 function exitCard() {
   const pr = app.state.profile;
@@ -784,11 +796,12 @@ function exitCard() {
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
     '<p class="note">' + esc(t('set.exitWhat')) + '</p>' +
-    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(exitHost(DEFAULT_EXIT_URL)) + '" value=""' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
     '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
-    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p></div>';
+    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p>' +
+    '<ul class="checks"><li><label><input type="checkbox" id="swipeexit"' + (pr.swipeExit ? ' checked' : '') + '><span>' + esc(t('set.swipe')) + '</span></label></li></ul><p class="hint">' + esc(t('set.swipeHint')) + '</p></div>';
 }
 async function saveExitSite() {
   const inp = $('exit-url'), btn = $('exit-save'), msg = $('exit-msg');
@@ -818,29 +831,9 @@ function applyStatic() {
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const l = t(el.getAttribute('data-i18n-aria')); el.setAttribute('aria-label', l); });
-  applyIntro();
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.getAttribute('data-i18n-title')); });
   $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
   renderDataWarn();
-}
-
-/** The full intro and privacy note show until the person taps "Got it"; then a one-line link to Settings. */
-function applyIntro() {
-  const seen = !!app.state.profile.introSeen;
-  $('intro').hidden = seen;
-  $('privline').hidden = !seen;
-  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts with details closed
-  syncPrivMore();
-}
-
-/** First-run note: the lead always shows; the details open with More and close with Less. */
-function syncPrivMore() {
-  const d = $('privtext'); const b = $('privmore');
-  if (!d || !b) return;
-  const open = !!app.privOpen;
-  d.hidden = !open;
-  b.hidden = false;
-  b.setAttribute('aria-expanded', open ? 'true' : 'false');
-  b.textContent = t(open ? 'app.less' : 'app.more');
 }
 
 function render() {
@@ -848,9 +841,8 @@ function render() {
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-  applyIntro();
-  document.querySelectorAll('nav a, #crisisbtn, #settingsbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  document.querySelectorAll('nav a, #crisisbtn, #settingsbtn, #privline').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy })[v]();
   placeFooter();
   renderSum();
   renderCallAsk();
@@ -950,8 +942,6 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
-  if (act === 'privmore') { app.privOpen = !app.privOpen; syncPrivMore(); return; }
-  if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
   if (act === 'callasknot') { app.callAsk = null; renderCallAsk(); return; }
@@ -1162,6 +1152,7 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
+  if (el.id === 'swipeexit') { pr.swipeExit = el.checked; save(false); return; }
   if (el.getAttribute('data-appt') === 'date') {
     const m = document.querySelector('[data-appt-msg="' + CSS.escape(el.getAttribute('data-id')) + '"]'); if (m) m.textContent = '';
   }
@@ -1307,6 +1298,36 @@ document.addEventListener('keydown', (ev) => {
   if (now - lastEsc < 800) quickExit();
   lastEsc = now;
 });
+
+// Phones and tablets: a fast, long sideways swipe (left or right, starting anywhere) also leaves.
+// Not when the swipe starts on something that scrolls sideways or takes typing, when the page is zoomed in,
+// or when it selected text. A slow drag never counts (see isExitFling). Can be turned off in Settings.
+let swipe = null;
+function scrollsSideways(el) {
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    if (n.scrollWidth > n.clientWidth + 1) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+  }
+  return false;
+}
+document.addEventListener('touchstart', (ev) => {
+  swipe = null;
+  if (!app.state.profile.swipeExit || ev.touches.length !== 1) return;
+  const el = ev.target instanceof Element ? ev.target : null;
+  if (!el || el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || scrollsSideways(el)) return;
+  if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+  const p = ev.touches[0];
+  swipe = { x: p.clientX, y: p.clientY, at: ev.timeStamp };
+}, { passive: true });
+document.addEventListener('touchmove', (ev) => { if (swipe && ev.touches.length !== 1) swipe = null; }, { passive: true });
+document.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const s0 = swipe; swipe = null;
+  if (!s0 || ev.touches.length || !ev.changedTouches.length) return;
+  const p = ev.changedTouches[0];
+  const sel = window.getSelection && window.getSelection();
+  if (sel && !sel.isCollapsed && String(sel).trim()) return;
+  if (isExitFling({ dx: p.clientX - s0.x, dy: p.clientY - s0.y, ms: ev.timeStamp - s0.at, width: window.innerWidth })) quickExit();
+}, { passive: true });
 
 /* ---------- AI assistants in the browser (WebMCP) ---------- */
 // Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.

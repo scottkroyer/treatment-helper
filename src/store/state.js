@@ -10,7 +10,7 @@ export function emptyState() {
   return {
     v: SCHEMA,
     // need defaults to 'any': programs that treat both together sort first (Scott, 2026-12-07).
-    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, introSeen: false, calTipSeen: false, exitUrl: '' },
+    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, calTipSeen: false, exitUrl: '', swipeExit: true },
     myPrograms: {},
     calls: [],
     tasks: [],
@@ -34,6 +34,8 @@ export function normalize(p, { restore = false } = {}) {
   // Leave quickly site: only a plain web address is kept (a restored backup could hold anything).
   // Same check as typing it in Settings, so Leave quickly never quietly falls back to the default.
   if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !(/^https?:\/\//i.test(s.profile.exitUrl) && parseExitInput(s.profile.exitUrl)))) s.profile.exitUrl = '';
+  if (typeof s.profile.swipeExit !== 'boolean') s.profile.swipeExit = true;
+  delete s.profile.introSeen; // the first-run privacy note is gone (the padlock link opens the Privacy page)
   s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};
   s.calls = Array.isArray(p.calls) ? p.calls : [];
   s.tasks = Array.isArray(p.tasks) ? p.tasks : [];

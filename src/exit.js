@@ -87,3 +87,20 @@ export function probeViaWorker(httpsUrl, timeoutMs = PROBE_MS) {
     try { sw.postMessage({ type: 'exit-probe', url: httpsUrl, timeoutMs }, [ch.port2]); } catch { clearTimeout(t); resolve('unknown'); }
   });
 }
+
+/**
+ * A swipe that means "leave": fast, long and mostly sideways, in either direction (for left or right hands).
+ * Slow drags, short flicks, scrolling (mostly up or down) and diagonal swipes don't count.
+ * @param {{dx: number, dy: number, ms: number, width: number}} g  movement in CSS px, time in ms, viewport width
+ */
+export function isExitFling({ dx, dy, ms, width }) {
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (!(ms > 0) || ms > FLING_MAX_MS) return false;
+  const need = Math.min(FLING_MAX_PX, Math.max(FLING_MIN_PX, (width || 0) * FLING_SHARE));
+  return ax >= need && ay <= ax * 0.5 && ax / ms >= FLING_SPEED;
+}
+const FLING_SHARE = 0.4; // of the screen width
+const FLING_MIN_PX = 120;
+const FLING_MAX_PX = 280; // tablets: no need to cross half a wide screen
+const FLING_MAX_MS = 450;
+const FLING_SPEED = 0.5; // px per ms

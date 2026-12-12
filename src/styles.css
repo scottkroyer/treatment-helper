@@ -35,17 +35,11 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 .home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .home-btn:hover{border-color:var(--accent)}
 .home-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tagline{margin:6px 0 0;color:var(--muted);max-width:62ch}
-.intro .row{margin-top:8px}
-.privline{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;color:var(--muted)}
-.privline::before{content:'\1F512';margin-right:6px;text-decoration:none}
-.priv{margin:10px 0 0;color:var(--ink);background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
-/* First-run note: a short lead (privacy + Leave quickly) always shows; main.js hides the details behind More, so nothing is hidden without JS. */
-.privlead,.privtext{display:block}
-.privtext{margin-top:6px}
-.privtext[hidden]{display:none}
-.privmore{display:block;padding:0 4px;margin-left:-4px;min-height:44px;font-size:inherit}
-.privmore[hidden]{display:none}
+/* Padlock + "Private": opens the Privacy page. Quiet, but a full 44px target. */
+.privlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;margin-left:-6px;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.privlink svg{flex:none}
+.privlink[aria-current="page"]{color:var(--ink);font-weight:700}
+.viewtitle{font-size:1.4rem;margin:0 0 10px}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sum:empty{display:none}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}
@@ -57,13 +51,14 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 .stickytop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .safety{display:flex;gap:8px;align-items:center;padding-top:6px;padding-bottom:2px}
 .safety .settings-btn{margin-left:auto}
+.safety .exit-btn{margin-left:6px;cursor:pointer;padding:0}
 .safety a[aria-current="page"]{outline:3px solid var(--ink);outline-offset:2px}
 @media (max-width:400px){.safety{gap:6px}.safety .small-btn{padding:6px 10px}} /* room for Settings + Home on 375px phones */
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 
-main{padding:16px 16px 40px}
+main.wrap{padding-top:16px;padding-bottom:48px}
 main:focus{outline:none}
 .lead{margin:0 0 14px;color:var(--muted);max-width:65ch}
 .grp{font-size:1.15rem;margin:22px 0 10px}
@@ -76,6 +71,7 @@ main:focus{outline:none}
 .card.next h2{font-size:1.25rem;margin-bottom:6px}
 .meta{color:var(--muted);font-size:.92rem;margin-top:2px}
 .note{margin:8px 0 0;font-size:.95rem}
+.card>.privlist:first-child{margin-top:0}
 .privlist{margin:8px 0 0;padding-left:1.25em;font-size:.95rem;max-width:65ch}.privlist li+li{margin-top:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.82rem;background:var(--soft)}
@@ -132,11 +128,12 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding
 #toast{position:fixed;left:50%;width:max-content;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:12px;align-items:center}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font-weight:700;cursor:pointer;min-height:44px;padding:0 8px;font-size:1rem}
-footer{color:var(--muted);font-size:.86rem;padding:0 16px 32px}
+footer{color:var(--muted);font-size:.86rem;padding:20px 16px 32px}
+footer.wrap{border-top:1px solid var(--line)}
 footer p{max-width:70ch;margin:0 0 8px}
 footer p:empty{display:none}
-/* Keep the top short on working screens: intro, privacy note and counts show on Today (counts also on My list). */
-body:not([data-view="today"]) .intro,body:not([data-view="today"]) .privline{display:none!important}
+/* Keep the top short on working screens: the padlock link shows on Today (and Privacy), counts on Today and My list. */
+body:not([data-view="today"]):not([data-view="privacy"]) .privlink{display:none}
 body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Steps: put "Does not apply" under the step text so the text keeps the full width on phones. */
 #v-steps .checks li{flex-wrap:wrap;gap:0}
@@ -153,8 +150,7 @@ body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Header row, prototype-style buttons */
 .toprow{margin-top:10px}
 .small-btn{padding:6px 12px;font-size:.95rem}
-.btn.exit-btn{border:2px solid var(--ink);color:var(--ink);background:var(--card)}
-.btn.danger.small-btn{background:#a8322d;border-color:#a8322d;color:#fff} /* same dark red in light and dark mode: white text stays readable */
+.btn.crisis-btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} /* calm: the app's own teal, not alarm red */
 .lang{width:auto!important;min-height:44px;padding:6px 8px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 /* Filters: compact, like the prototype's filter row */
