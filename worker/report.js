@@ -9,7 +9,7 @@
 // Config (wrangler.toml [vars] and secrets):
 //   GITHUB_TOKEN   secret. Fine-grained token: this one repository, Issues read and write, nothing else.
 //   REPO           "owner/name" the issues go to.
-//   ALLOWED_ORIGIN "https://treatmenthelp.org" (comma-separated for more than one).
+//   ALLOWED_ORIGIN "https://treatmenthelp.org,https://www.treatmenthelp.org" (comma-separated).
 //   LABELS         optional, comma-separated labels added to every report, e.g. "from-app".
 //   SHOW_LINK      "true" to send back the issue's address (only for a public repository).
 //   LIMITER        optional rate limit binding ([[ratelimits]] in wrangler.toml).
