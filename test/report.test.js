@@ -276,3 +276,11 @@ test('worker refuses (unavailable) when KV can\'t be read, instead of dropping t
     assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"unavailable"}', { status: 503 }))).code, 'fail', 'app shows "use GitHub below"');
   }, async () => new Response('{}', { status: 201 }));
 });
+
+test('worker accepts the www origin when ALLOWED_ORIGIN lists both', async () => {
+  await withFetch(async () => {
+    const env = { ...ENV, ALLOWED_ORIGIN: 'https://treatmenthelp.org, https://www.treatmenthelp.org' };
+    assert.equal((await worker.fetch(req(good, { Origin: 'https://www.treatmenthelp.org' }), env)).status, 200);
+    assert.equal((await worker.fetch(req(good, { Origin: 'https://evil.treatmenthelp.org' }), env)).status, 403);
+  }, async () => new Response('{}', { status: 201 }));
+});
