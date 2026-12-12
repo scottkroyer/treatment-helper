@@ -10,38 +10,47 @@ A small Cloudflare Worker that turns the app's **Report a problem or make a sugg
 
 ## Spam guard (no extra script on the page)
 
-Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, the hidden honeypot field, and one **site-wide** rate limit of 5 reports a minute (per Cloudflare location, approximate). The rate limit is not per person, so no IP address is used. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error. Optionally, a **daily cap** (default 50 issues a day) through a Cloudflare KV namespace that stores only a count per date.
+Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, and a hidden honeypot field. With the `COUNTS` KV namespace set up, two **site-wide** caps: `MINUTE_MAX` (5) reports a minute and `DAILY_MAX` (50) a day. They count per minute and per date only, not per person, so no IP address is used. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error.
 
-What this can't stop: someone who writes a script against `/api/report` can fake the Origin and the honeypot, so they could open up to 5 issues a minute (or the daily cap, if set up), and while they do, real reports get "try again in a minute" (or "try tomorrow" once the daily cap is reached). If that happens: revoke the token or remove the route to stop it at once, bulk-close the issues, and then consider Turnstile.
+What this can't stop: someone who writes a script against `/api/report` can fake the Origin and the honeypot, so they could open up to the caps, and while they do, real reports get "try again in a minute" (or "try tomorrow" once the daily cap is reached). If that happens: set `DAILY_MAX = "0"` (pauses reports), or delete the token in GitHub, or remove the route in Cloudflare; then close the issues and consider Turnstile.
 
-If spam gets through anyway, the next step would be Cloudflare Turnstile on the About page only. That adds a Cloudflare script and a check that runs in the browser, so the privacy text would need to say so; it is not used now.
+Turnstile (Cloudflare's browser check) would add a Cloudflare script to the About page, so the privacy text would need to say so; it is not used now.
 
-## Setup checklist (Scott)
+## Setup checklist (Scott, in the browser, no command line)
 
-1. **Pick where reports go.** `REPO` in `wrangler.toml` is `scottkroyer/treatment-helper` (public issues). For a private repository instead, create it, set `REPO` to it, set `SHOW_LINK = "false"`, and tell Claude so the app's text stops saying reports are public.
-2. **Make a GitHub token.** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-   - Resource owner: you. Repository access: **Only select repositories** → the `REPO` above.
-   - Permissions → Repository permissions → **Issues: Read and write**. Leave everything else at No access (Metadata: Read-only is added by itself).
-   - Pick an expiry (up to a year) and put a reminder in your calendar to renew it. When it expires, reports fail and the app offers the GitHub link instead.
-3. **Deploy the Worker** (from a computer with Node.js):
-   ```sh
-   cd worker
-   npx wrangler login            # opens Cloudflare in the browser
-   npx wrangler deploy           # creates the Worker and the route treatmenthelp.org/api/report
-   npx wrangler secret put GITHUB_TOKEN   # paste the token when asked
-   ```
-   Recommended: set up the daily cap before or after deploying: `npx wrangler kv namespace create COUNTS`, paste the id into the commented `[[kv_namespaces]]` block in `wrangler.toml`, remove its `#` signs, and `npx wrangler deploy` again.
-   If `deploy` says the rate limit isn't available on your plan, delete the `[[ratelimits]]` block and deploy again; the Worker runs without it.
-4. **Check it** (this opens a real issue; close it afterwards):
-   ```sh
-   curl -i -X POST https://treatmenthelp.org/api/report \
-     -H 'Origin: https://treatmenthelp.org' -H 'Content-Type: application/json' \
-     -d '{"kind":"problem","text":"Test report from setup, please close.","version":"test","lang":"en","website":""}'
-   ```
-   Expect `200` with `{"ok":true,...}`. `503` means the token secret or `REPO` is missing; `502` means GitHub refused the token; `504` means GitHub was slow (the issue may still have been made).
-5. **Tell Claude it works.** The form is off in the app (`REPORT.enabled = false` in `src/report.js`) until the Worker answers, so the live site never shows a form that can't send. Turning it on is a one-line change.
+Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the Worker's route needs the site's zone.
+
+**1. Make a GitHub token** (lets the Worker create issues in the private repo, nothing else)
+1. On github.com, click your picture (top right) → **Settings** → **Developer settings** (bottom of the left menu) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Token name: `treatment-help reports`. Expiration: pick a date up to a year out, and put a reminder in your calendar to renew it.
+3. Resource owner: you. Repository access: **Only select repositories** → `scottkroyer/treatment-helper-maint`.
+4. Permissions → **Repository permissions** → **Issues** → **Read and write**. Leave everything else at No access (Metadata: Read-only is added by itself).
+5. **Generate token**, then copy it (it starts with `github_pat_`). Keep the tab open until step 2.4; GitHub shows it only once.
+
+**2. Create the Worker from this repository** (Cloudflare then redeploys it by itself when `worker/` changes on main)
+1. In the Cloudflare dashboard: **Workers & Pages** → **Create application** → choose to import or connect a **GitHub** repository. If asked, let Cloudflare's GitHub app see `scottkroyer/treatment-helper`.
+2. Pick `scottkroyer/treatment-helper`. Set:
+   - Project / Worker name: `treatment-help-report` (must match exactly, or the build fails).
+   - Production branch: `main`.
+   - **Root directory** (under advanced or build settings): `worker`.
+   - Build command: leave empty. Deploy command: leave the default (`npx wrangler deploy`).
+3. **Save and Deploy**. The first build takes a minute or two. It also creates the route `treatmenthelp.org/api/report`.
+4. Open the Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Name `GITHUB_TOKEN`, Value: paste the token → **Deploy** (or Save).
+5. Optional tidy-up: Settings → Builds → turn off builds for non-production branches.
+
+**3. Set up the caps** (recommended)
+1. **Storage & Databases** → **Workers KV** → **Create** (namespace / instance). Name: `treatment-help-report-counts`.
+2. Copy its **ID** (a long hex string; it isn't secret) and send it to Claude, who adds it to `wrangler.toml`. The next build connects it.
+
+**4. Check the route**
+- Open https://treatmenthelp.org/api/report in a browser. You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
+
+**5. Tell Claude.** The form is off in the app (`REPORT.enabled = false` in `src/report.js`) so the live site never shows a form that can't send. Claude turns it on; then send a test report from About and check it shows up in treatment-helper-maint's Issues.
+
+If a report fails: `503` = the `GITHUB_TOKEN` secret is missing; `502` = GitHub refused the token (expired, or wrong repo or permission); `504` = GitHub was slow (the issue may still have been made). Workers logging is off on purpose, so these codes are the main clue.
 
 ## Changing it later
 
-- Move reports to another repository: change `REPO` (and `SHOW_LINK`), make a token for that repository, `npx wrangler deploy`, `npx wrangler secret put GITHUB_TOKEN`.
-- Turn reports off: set `REPORT.enabled = false` in the app, or remove the route in the Cloudflare dashboard (the app then shows "It couldn't be sent" and the GitHub link).
+- Another repository: change `REPO` (and `SHOW_LINK`, `true` only for a public repo) in `wrangler.toml`, make a token for that repository, and replace the `GITHUB_TOKEN` secret. If the new repo is public, also set `REPORT.public = true` in `src/report.js` so the form warns that reports are public.
+- Pause reports: set `DAILY_MAX = "0"` in `wrangler.toml`, or set `REPORT.enabled = false` in the app, or remove the route in the Cloudflare dashboard.
+- For someone with Node.js: `cd worker && npx wrangler deploy` and `npx wrangler secret put GITHUB_TOKEN` do the same as the dashboard steps.

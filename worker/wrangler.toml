@@ -1,4 +1,6 @@
 # Cloudflare Worker for the in-app report form. See worker/README.md for setup.
+# Deployed by Cloudflare Workers Builds from this folder (root directory "worker") on each push to main.
+# The Worker's name in the Cloudflare dashboard must match `name` below.
 name = "treatment-help-report"
 main = "report.js"
 compatibility_date = "2026-12-01"
@@ -10,33 +12,23 @@ routes = [
 ]
 
 [vars]
-# Where reports become issues. Change to a private repository here if you prefer.
-REPO = "scottkroyer/treatment-helper"
+# Where reports become issues: a private repository, so only its owner can read them.
+REPO = "scottkroyer/treatment-helper-maint"
 ALLOWED_ORIGIN = "https://treatmenthelp.org"
 LABELS = ""
-# "true" only while REPO is public: the app then shows a link to the new issue.
-SHOW_LINK = "true"
-# Daily cap on issues when the COUNTS namespace below is set up.
+# "true" only for a public REPO: the app then shows a link to the new issue.
+SHOW_LINK = "false"
+# Site-wide caps, used once the COUNTS namespace below is set up. "0" pauses reports.
 DAILY_MAX = "50"
+MINUTE_MAX = "5"
 
-# At most 5 reports a minute for the whole site (per Cloudflare location; approximate).
-# Not per person, so no IP address is used. Remove this block if your plan doesn't offer it.
-[[ratelimits]]
-name = "LIMITER"
-namespace_id = "4101"
-
-  [ratelimits.simple]
-  limit = 5
-  period = 60
-
-# Daily cap on issues (DAILY_MAX above). Create the namespace once with
-#   npx wrangler kv namespace create COUNTS
-# and paste the id it prints below, then remove the # signs. Only a per-day count is stored.
+# Counts per day and per minute for the caps above. Nothing about visitors is stored.
+# Create a KV namespace in the dashboard (see worker/README.md), put its ID here and remove the # signs.
 # [[kv_namespaces]]
 # binding = "COUNTS"
 # id = "paste-the-id-here"
 
-# The GitHub token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
+# The GitHub token is a secret set in the dashboard (Settings > Variables and Secrets), never in this file.
 
 # No request logs kept by Cloudflare for this Worker (they would include visitors' IP addresses).
 [observability]

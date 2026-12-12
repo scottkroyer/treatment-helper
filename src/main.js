@@ -1206,7 +1206,7 @@ function renderAbout() {
       '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what rp-msg"' + (r.sending ? ' readonly' : '') + (['short', 'long', 'links'].includes(r.err) ? ' aria-invalid="true"' : '') + '>' + esc(r.text) + '</textarea>' +
       // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
       '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
-      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
+      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + '<p class="note small"><b>' + esc(t(REPORT.public ? 'about.sendPublic' : 'about.sendPrivate')) + '</b></p>' +
       '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
       '<div class="row"><button class="btn" data-act="reportsend" aria-disabled="' + r.sending + '">' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
       '<p class="note" id="rp-msg" role="status" aria-live="polite">' + reportMsg() + '</p></div>';
