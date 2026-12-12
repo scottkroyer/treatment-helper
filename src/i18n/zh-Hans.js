@@ -480,6 +480,8 @@ export default {
   'pack.clothes': "几天的换洗衣物",
   'pack.numbers': "写在纸上的重要电话号码",
   'pack.toiletries': "项目允许的洗漱用品",
+  'task.rideAny': "确认去入院的交通安排",
+  'task.refillAny': "确认药物够用到入院",
   'task.ride': "确认去{name}的交通安排",
   'task.refill': "确认药物够用到在{name}入院",
   'act.cover': "选择付费方式",

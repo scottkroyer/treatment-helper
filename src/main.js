@@ -14,7 +14,7 @@ import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
-import { STEP_TOOL, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, reminderDue, packItems, mapsUrl } from './ready.js';
+import { STEP_TOOL, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -65,6 +65,7 @@ const app = {
   svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess'); '' = no service filter
   sayOpen: '', // the Plan step whose "What to say" script is open
   sayBig: false, // that script shown in large text
+  packClosed: false, // the person closed the packing list that opens by itself on intake day
   toolOpen: '', // the Plan step whose tool (medication list, While I'm away, ride, packing) is open
   storageOK: true,
 };
@@ -266,6 +267,7 @@ function radio(name, value, current, label) {
 
 function taskTitle(tk) {
   const name = tk.myProgramId ? programName(tk.myProgramId) : '';
+  if ((tk.kind === 'ride' || tk.kind === 'refill') && !name) return t('task.' + tk.kind + 'Any');
   if (['callback', 'checkin', 'refcheck', 'ride', 'refill'].includes(tk.kind)) return t('task.' + tk.kind, { name });
   if (tk.kind === 'appt') return t('appt.title.' + (tk.apptKind || 'other'), { name });
   return tk.title || name || t('ics.reminder');
@@ -439,7 +441,7 @@ function goStep(go) {
   const st = app.state;
   const to = (view, after) => { history.replaceState(null, '', '#' + view); route(); if (after) after(); else landOn(view); };
   if (go === 'region') { app.filtersOpen = true; to('find', () => { landOn('find'); const r = $('region'); if (r) { r.scrollIntoView({ block: 'center' }); r.focus(); try { if (r.showPicker) r.showPicker(); } catch { /* focus is enough */ } } }); return; }
-  if (go === 'refill') { remindBeforeIntake('refill', 7); return; }
+  if (go === 'refill') { remindBeforeIntake('refill'); return; }
   if (go === 'find') { app.svc = ''; to('find'); return; }
   if (go.startsWith('svc:')) { app.svc = go.slice(4); app.limit = 25; to('find', () => { landOn('find'); const h = $('results-h'); if (h) { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }); return; }
   if (go === 'haveassess') {
@@ -494,7 +496,7 @@ function medlistHtml() {
   if (!meds.length) h += '<p class="small">' + esc(t('med.empty')) + '</p>';
   meds.forEach((m, i) => {
     h += '<fieldset class="medrow"><legend>' + esc(t('med.n', { n: i + 1 })) + '</legend><div class="two">' +
-      MED_FIELDS.map((f) => '<label class="f">' + esc(t('med.' + f)) + '<input type="text" data-med="' + f + '" data-id="' + esc(m.id) + '" value="' + esc(m[f] || '') + '" autocomplete="off"></label>').join('') +
+      MED_FIELDS.map((f) => '<label class="f">' + esc(t('med.' + f)) + '<input type="text" data-med="' + f + '" data-id="' + esc(m.id) + '" value="' + esc(m[f] || '') + '" maxlength="300" autocomplete="off"></label>').join('') +
       '</div><button class="linkbtn" data-act="medrm" data-id="' + esc(m.id) + '">' + esc(t('med.remove')) + '</button></fieldset>';
   });
   return h + '<div class="row"><button class="btn ghost small-btn" data-act="medadd">' + esc(t('med.add')) + '</button>' +
@@ -510,7 +512,7 @@ function awayHtml() {
   Object.entries(AWAY).forEach(([g, items]) => {
     h += '<fieldset class="awaygrp"><legend>' + esc(t('away.' + g)) + '</legend><ul class="checks">' +
       items.map((i) => '<li><label><input type="checkbox" data-away="' + g + '.' + i + '"' + (r.away[g + '.' + i] ? ' checked' : '') + '><span>' + esc(t('away.' + g + '.' + i)) + '</span></label></li>').join('') + '</ul>' +
-      '<label class="f">' + esc(t('away.note')) + '<textarea data-awaynote="' + g + '" rows="2" placeholder="' + esc(t('away.notePh')) + '">' + esc(r.awayNotes[g] || '') + '</textarea></label></fieldset>';
+      '<label class="f">' + esc(t('away.note')) + '<textarea data-awaynote="' + g + '" rows="2" maxlength="2000" placeholder="' + esc(t('away.notePh')) + '">' + esc(r.awayNotes[g] || '') + '</textarea></label></fieldset>';
   });
   return h;
 }
@@ -522,13 +524,13 @@ function rideHtml() {
   const name = tk.myProgramId ? programName(tk.myProgramId) : '';
   const place = (tk.place || '').trim() || (tk.myProgramId ? programAddress(tk.myProgramId) : '');
   const apple = isAppleDevice();
-  let h = '<p><b>' + esc(name) + '</b><br>' + esc(niceDate(tk.due, getLang())) + (tk.time ? ', ' + esc(timeLabel(tk.time)) : '') + '</p>';
+  let h = '<p>' + (name ? '<b>' + esc(name) + '</b><br>' : '') + esc(niceDate(tk.due, getLang())) + (tk.time ? ', ' + esc(timeLabel(tk.time)) : '') + '</p>';
   if (place) {
     h += '<p class="small">' + esc(place) + '</p><div class="row"><a class="btn ghost small-btn" href="' + esc(mapsUrl(place, apple)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('ride.maps')) + '</a></div>' +
       '<details class="calmore"><summary>' + esc(t('ride.mapsShort')) + '</summary><p class="hint">' + esc(t(apple ? 'ride.mapsNote.apple' : 'ride.mapsNote.google')) + '</p></details>';
   } else h += '<p class="small">' + esc(t('ride.noAddress')) + '</p>';
   h += '<ul class="checks"><li><label><input type="checkbox" data-ride="asked"' + (app.state.ready.rideAsked ? ' checked' : '') + '><span>' + esc(t('ride.asked')) + '</span></label></li></ul>';
-  const set = app.state.tasks.find((x) => x.kind === 'ride' && !x.done && x.myProgramId === tk.myProgramId);
+  const set = app.state.tasks.find((x) => x.kind === 'ride' && !x.done && x.intakeId === tk.id);
   h += set ? '<p class="small">' + esc(t('tool.reminded', { date: niceDate(set.due, getLang()) })) + '</p>'
     : '<div class="row"><button class="btn ghost small-btn" data-act="rideremind">' + esc(t('ride.remind')) + '</button></div>';
   return h;
@@ -549,10 +551,16 @@ function printMeds() {
   area.innerHTML = '<h1>' + esc(t('med.printTitle')) + '</h1><table><thead><tr>' + MED_FIELDS.map((f) => '<th>' + esc(t('med.' + f)) + '</th>').join('') + '</tr></thead><tbody>' +
     meds.map((m) => '<tr>' + MED_FIELDS.map((f) => '<td>' + esc(m[f] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table><p>' + esc(t('med.printDate', { date: niceDate(today(), getLang()) })) + '</p>';
   document.body.classList.add('printing');
-  const done = () => { document.body.classList.remove('printing'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+  // afterprint is late or missing in some mobile browsers: also end when print media stops matching.
+  const mq = window.matchMedia ? matchMedia('print') : null;
+  const onMq = (e) => { if (!e.matches) done(); };
+  const done = () => { clearPrint(); window.removeEventListener('afterprint', done); if (mq) mq.removeEventListener('change', onMq); };
   window.addEventListener('afterprint', done);
+  if (mq) mq.addEventListener('change', onMq);
   window.print();
 }
+/** Take the print-only copy of the medication list out of the page. */
+function clearPrint() { document.body.classList.remove('printing'); const a = $('printarea'); if (a) a.innerHTML = ''; }
 
 /** Open a step's tool and bring it into view (from the Up next card it may sit in a fold). */
 function openTool(s) {
@@ -565,12 +573,12 @@ function openTool(s) {
 }
 
 /** A reminder before intake (ride: the day before; refill: a week before), as a task with Add to calendar. */
-function remindBeforeIntake(kind, daysBefore) {
+function remindBeforeIntake(kind) {
   const day = today();
   const tk = nextIntake(app.state, day);
   if (!tk) return;
   const u = snapshot();
-  const r = S.setFollowUp(app.state, tk.myProgramId, { kind, due: reminderDue(tk.due, daysBefore, day) });
+  const r = setIntakeReminder(app.state, kind, tk, day, () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   save(); render();
   toast(t('tool.reminded', { date: niceDate(r.due, getLang()) }), u);
 }
@@ -628,7 +636,7 @@ function stageChecks(st) {
     const say = live && SCRIPT_STEPS.includes(s);
     const tool = live && STEP_TOOL[s];
     // On the day of an intake, the packing list is open without a tap.
-    const toolShown = tool && (app.toolOpen === s || (s === 'intakeday' && intakeToday()));
+    const toolShown = tool && (app.toolOpen === s || (s === 'intakeday' && intakeToday() && !app.packClosed));
     const acts = (live ? stepButtons(s) : '') + (tool ? '<button class="linkbtn" data-act="tool" data-id="' + s + '" aria-expanded="' + !!toolShown + '"' + (toolShown ? ' aria-controls="tool-' + s + '"' : '') + '>' + esc(t('tool.' + tool)) + '</button>' : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
       (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') + (live && s === 'cover' ? payPicker() : '') + (toolShown ? toolHtml(s, tool) : '') +
@@ -1112,6 +1120,8 @@ function applyStatic() {
 
 function render() {
   renderedDay = today();
+  // Ride and refill reminders follow their intake (moved, missed or deleted).
+  if (syncIntakeReminders(app.state, renderedDay)) saveInBackground();
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
@@ -1217,7 +1227,10 @@ document.addEventListener('click', async (ev) => {
   const st = app.state;
   if (act === 'say') { app.sayOpen = app.sayOpen === id ? '' : id; renderToday(); const nb = document.querySelector('[data-act="say"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
   if (act === 'sayjump') { openSay(id); return; }
-  if (act === 'tool') { app.toolOpen = app.toolOpen === id ? '' : id; keepTyped(renderToday); const nb = document.querySelector('[data-act="tool"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
+  if (act === 'tool') {
+    const shown = b.getAttribute('aria-expanded') === 'true';
+    if (id === 'intakeday') app.packClosed = shown; // closing the intake-day list keeps it closed
+    app.toolOpen = shown ? '' : id; keepTyped(renderToday); const nb = document.querySelector('[data-act="tool"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
   if (act === 'tooljump') { openTool(id); return; }
   if (act === 'medadd') {
     const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
@@ -1232,7 +1245,7 @@ document.addEventListener('click', async (ev) => {
     toast(t('med.removed'), u); return;
   }
   if (act === 'medprint') { if (namedMeds(st).length) printMeds(); else toast(t('med.printEmpty')); return; }
-  if (act === 'rideremind') { remindBeforeIntake('ride', 1); const b2 = document.querySelector('#tool-ride'); if (b2) b2.focus(); return; }
+  if (act === 'rideremind') { remindBeforeIntake('ride'); const b2 = document.querySelector('#tool-ride'); if (b2) b2.focus(); return; }
   if (act === 'payjump') {
     const box = $('paybox'); if (!box) return;
     const d = box.closest('details'); if (d) d.open = true;
@@ -1404,7 +1417,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; agentBundles.clear();
+      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();

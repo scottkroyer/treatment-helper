@@ -65,11 +65,46 @@ export function reminderDue(intakeDue, daysBefore, day) {
   return d < day ? day : d;
 }
 
+const REMIND_DAYS = { ride: 1, refill: 7 };
+
+/**
+ * Make (or move) a reminder before an intake. Tied to that intake (intakeId), so it follows it.
+ * Returns the task.
+ */
+export function setIntakeReminder(state, kind, intake, day, makeId) {
+  const due = reminderDue(intake.due, REMIND_DAYS[kind], day);
+  const open = (state.tasks || []).find((x) => x.kind === kind && !x.done && x.intakeId === intake.id);
+  if (open) { open.due = due; return open; }
+  const tk = { id: makeId(), kind, myProgramId: intake.myProgramId, intakeId: intake.id, due };
+  state.tasks.push(tk);
+  return tk;
+}
+
+/**
+ * Keep ride and refill reminders with their intake: moved with it when it is rescheduled, and
+ * removed when it is missed, done or deleted. Returns true when anything changed.
+ */
+export function syncIntakeReminders(state, day) {
+  let changed = false;
+  const tasks = state.tasks || [];
+  for (let i = tasks.length - 1; i >= 0; i--) {
+    const r = tasks[i];
+    if (!REMIND_DAYS[r.kind] || r.done || !r.intakeId) continue;
+    const it = tasks.find((x) => x.id === r.intakeId);
+    if (!it || it.done || it.kind !== 'appt') { tasks.splice(i, 1); changed = true; continue; }
+    const want = reminderDue(it.due, REMIND_DAYS[r.kind], day);
+    // Only move it when the intake moved (a reminder already due today stays due).
+    if (r.due !== want && !(r.due <= day && want <= day)) { r.due = want; changed = true; }
+  }
+  return changed;
+}
+
 /** Packing list rows: {key, label?, labelKey?}. Paperwork marked "I have it" first, then medications, then fixed items. */
 export function packItems(state) {
   const rows = [];
   for (const p of state.papers || []) {
     if (p.have !== 'yes' || p.id === 'prescriptions') continue; // prescriptions are covered by "your medications"
+    if (p.id === 'meds' && namedMeds(state).length) continue; // the printed list below is the same thing
     rows.push(p.label ? { key: 'paper:' + p.id, label: p.label } : { key: 'paper:' + p.id, labelKey: 'paper.' + p.id });
   }
   rows.push({ key: 'meds', labelKey: 'pack.meds' });

@@ -487,6 +487,8 @@ export default {
   'pack.clothes': "Clothes for a few days",
   'pack.numbers': "Important phone numbers on paper",
   'pack.toiletries': "Toiletries the program allows",
+  'task.rideAny': "Confirm your ride to intake",
+  'task.refillAny': "Check your medication lasts until intake",
   'task.ride': "Confirm your ride to {name}",
   'task.refill': "Check your medication lasts until intake at {name}",
   'act.cover': "Choose how you will pay",
