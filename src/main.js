@@ -16,6 +16,7 @@ import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { officesFor } from './offices.js';
 import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
+import { REPORT, MAX_TEXT, reportPayload, reportProblem, sendReport } from './report.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -43,6 +44,7 @@ const FALLBACK_LINES = [
 ];
 
 const app = {
+  report: emptyReport(), // About form, memory only
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
   state: S.emptyState(),
@@ -1076,24 +1078,100 @@ function renderSettings() {
 
 /* ---------- About ---------- */
 // What the app is, the same disclaimer as the page footer, and where to report a problem.
-// Plain links: nothing leaves the device until the person taps one.
+// The report form (when REPORT.enabled) sends only what the person types, the kind, the app version
+// and the language to this site's /api/report. Nothing else leaves the device; links leave only when tapped.
 function renderAbout() {
   let h = '<h2 class="viewtitle">' + esc(t('about.title')) + '</h2>';
   h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note">' + esc(t('app.tagline')) + '</p></div></div>';
   h += '<div class="card">' + ['footer.organizer', 'footer.confirm', 'footer.translation'].map((k) => t(k)).filter(Boolean).map((x) => '<p class="note">' + esc(x) + '</p>').join('') + '</div>';
-  h += '<div class="card"><div class="row first"><a class="btn" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t('about.report')) + '</a></div>' +
-    '<p class="hint">' + esc(t('about.reportNote')) + '</p>' +
-    '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
+  const gh = '<a class="btn' + (REPORT.enabled ? ' ghost' : '') + '" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t(REPORT.enabled ? 'about.github' : 'about.report')) + '</a>';
+  if (REPORT.enabled) {
+    const r = app.report;
+    const radio = (k) => '<label><input type="radio" name="rp-kind" value="' + k + '"' + (r.kind === k ? ' checked' : '') + (r.sending ? ' disabled' : '') + '> ' + esc(t('about.kind.' + k)) + '</label>';
+    h += '<div class="card report" id="report"><h3>' + esc(t('about.formTitle')) + '</h3>' +
+      '<p class="note"><b>' + esc(t('about.notCrisis')) + '</b></p>' +
+      '<fieldset class="choices" id="rp-kindset" aria-describedby="rp-msg"' + (r.err === 'kind' ? ' aria-invalid="true"' : '') + '><legend>' + esc(t('about.kind')) + '</legend>' + radio('problem') + radio('suggestion') + '</fieldset>' +
+      '<label class="rp-l" for="rp-text">' + esc(t('about.text')) + '</label><p class="hint" id="rp-hint">' + esc(t('about.textHint')) + '</p>' +
+      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what rp-msg"' + (r.sending ? ' readonly' : '') + (['short', 'long', 'links'].includes(r.err) ? ' aria-invalid="true"' : '') + '>' + esc(r.text) + '</textarea>' +
+      // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
+      '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
+      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
+      '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
+      '<div class="row"><button class="btn" data-act="reportsend" aria-disabled="' + r.sending + '">' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
+      '<p class="note" id="rp-msg" role="status" aria-live="polite">' + reportMsg() + '</p></div>';
+    h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.githubNote')) + '</p>';
+  } else {
+    h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.reportNote')) + '</p>';
+  }
+  h += '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
   $('v-about').innerHTML = h;
+}
+
+function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false }; }
+
+function reportMsg() {
+  const r = app.report;
+  if (r.sending) return esc(t('about.sending'));
+  if (r.done) return esc(t('about.sent')) + (r.url ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.sentLink')) + '</a>' : '');
+  return r.err ? esc(t('about.err.' + r.err)) : '';
+}
+
+// Keeps what the person typed in memory only (never saved), so a re-render or a failed send doesn't lose it.
+// Any edit clears the last result, so an old "sent" or error never stands beside a new report.
+function readReportForm() {
+  const r = app.report, ta = $('rp-text'), k = document.querySelector('input[name="rp-kind"]:checked');
+  const text = ta ? ta.value : r.text, kind = k ? k.value : r.kind;
+  if (text !== r.text || kind !== r.kind) { r.done = false; r.url = ''; r.err = ''; }
+  r.text = text; r.kind = kind;
+  if (!r.sending) showReportState();
+}
+
+// Updates the form in place (no re-render), so focus stays put and the status line is the same live region throughout.
+function showReportState() {
+  const r = app.report, m = $('rp-msg'), btn = document.querySelector('[data-act="reportsend"]'), ta = $('rp-text'), set = $('rp-kindset');
+  if (!m) return;
+  const html = reportMsg();
+  if (m.innerHTML !== html) m.innerHTML = html;
+  if (btn) { btn.setAttribute('aria-disabled', String(r.sending)); btn.textContent = t(r.sending ? 'about.sending' : 'about.send'); }
+  const invalid = (el, on) => { if (on) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
+  if (ta) { ta.readOnly = r.sending; invalid(ta, ['short', 'long', 'links'].includes(r.err)); }
+  if (set) invalid(set, r.err === 'kind');
+  document.querySelectorAll('input[name="rp-kind"]').forEach((x) => { x.disabled = r.sending; });
+}
+
+async function submitReport() {
+  const r = app.report;
+  if (r.sending) return;
+  readReportForm();
+  const web = $('rp-hp');
+  const err = reportProblem(r);
+  r.done = false; r.url = '';
+  if (err) {
+    r.err = err; showReportState();
+    const f = err === 'kind' ? document.querySelector('input[name="rp-kind"]') : $('rp-text');
+    if (f) f.focus();
+    return;
+  }
+  r.err = ''; r.sending = true; showReportState();
+  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '' }));
+  r.sending = false;
+  if (r !== app.report) return; // erased while sending: the form on screen is a new one
+  if (res.ok) {
+    r.done = true; r.url = res.url || ''; r.text = ''; r.kind = '';
+    const ta = $('rp-text'); if (ta) ta.value = '';
+    document.querySelectorAll('input[name="rp-kind"]').forEach((x) => { x.checked = false; });
+  } else r.err = res.code;
+  showReportState();
+  if (!res.ok && app.view === 'about') { const ta = $('rp-text'); if (ta && ['short', 'long', 'links'].includes(res.code)) ta.focus(); }
 }
 
 /* ---------- Privacy ---------- */
 // Its own page, reached from the padlock link at the top. Settings keeps only the choices.
 function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
-  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t(REPORT.enabled ? 'app.privacyWithReport' : 'app.privacy')) + '</p>';
   h += '<div class="card"><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear'].concat(REPORT.enabled ? ['set.privHostWithReport', 'set.privReport'] : ['set.privHost']).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
     '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +
@@ -1296,6 +1374,7 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'saycopy') { copySay(id); return; }
   if (act === 'saybig') { app.sayBig = !app.sayBig; renderToday(); const nb = document.querySelector('[data-act="saybig"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
+  if (act === 'reportsend') { submitReport(); return; }
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'exitsave') { saveExitSite(); return; }
@@ -1460,6 +1539,7 @@ document.addEventListener('click', async (ev) => {
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
+      app.report = emptyReport(); // a typed report and the last issue link are not kept either
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
       const w = $('wipe'); if (w) w.textContent = t('set.erased');
@@ -1469,6 +1549,7 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.id === 'rp-text' || el.name === 'rp-kind') { readReportForm(); return; }
   if (el.id === 'q') {
     app.q = el.value; app.limit = 25; app.pin = null;
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
@@ -1493,6 +1574,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
+  if (el.id === 'rp-text' || el.name === 'rp-kind') return; // the report form keeps its text in memory (input)
   if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly' || el.name === 'paystep') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
   if (el.hasAttribute && (el.hasAttribute('data-med') || el.hasAttribute('data-awaynote') || el.hasAttribute('data-leavenote'))) return; // saved as typed (input)

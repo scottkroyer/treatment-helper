@@ -1,0 +1,43 @@
+# Cloudflare Worker for the in-app report form. See worker/README.md for setup.
+name = "treatment-help-report"
+main = "report.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Only this one path on the site goes to the Worker. Everything else still goes to GitHub Pages.
+routes = [
+  { pattern = "treatmenthelp.org/api/report", zone_name = "treatmenthelp.org" },
+]
+
+[vars]
+# Where reports become issues. Change to a private repository here if you prefer.
+REPO = "scottkroyer/treatment-helper"
+ALLOWED_ORIGIN = "https://treatmenthelp.org"
+LABELS = ""
+# "true" only while REPO is public: the app then shows a link to the new issue.
+SHOW_LINK = "true"
+# Daily cap on issues when the COUNTS namespace below is set up.
+DAILY_MAX = "50"
+
+# At most 5 reports a minute for the whole site (per Cloudflare location; approximate).
+# Not per person, so no IP address is used. Remove this block if your plan doesn't offer it.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4101"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Daily cap on issues (DAILY_MAX above). Create the namespace once with
+#   npx wrangler kv namespace create COUNTS
+# and paste the id it prints below, then remove the # signs. Only a per-day count is stored.
+# [[kv_namespaces]]
+# binding = "COUNTS"
+# id = "paste-the-id-here"
+
+# The GitHub token is a secret, never in this file:  npx wrangler secret put GITHUB_TOKEN
+
+# No request logs kept by Cloudflare for this Worker (they would include visitors' IP addresses).
+[observability]
+enabled = false
