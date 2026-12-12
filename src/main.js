@@ -25,7 +25,7 @@ function quickExit() {
 let renderedDay = '';
 const VIEWS = ['today', 'find', 'mylist', 'crisis', 'settings', 'privacy', 'about'];
 // Old addresses: Steps is now part of Plan (the today view), shown at its steps section.
-const ALIASES = { steps: 'today' };
+const ALIASES = Object.assign(Object.create(null), { steps: 'today', papers: 'today' });
 const REPO_URL = 'https://github.com/scottkroyer/treatment-helper';
 const TOAST_MS = 4000; // long enough to read under stress
 const UNDO_MS = 10000;
@@ -340,7 +340,7 @@ function taskCard(tk, day, primary) {
 function papersLine() {
   const ps = app.state.papers || [];
   const ready = ps.filter((p) => p.have === 'yes').length;
-  return '<p class="note small papers-line"><a href="#steps">' + esc(t('paper.progress', { n: ready, total: ps.length })) + '</a></p>';
+  return '<p class="note small papers-line"><a href="#papers">' + esc(t('paper.progress', { n: ready, total: ps.length })) + '</a></p>';
 }
 
 /** After a program's number was tapped and the person came back: ask how the call went. */
@@ -390,6 +390,19 @@ function renderToday() {
   $('v-today').innerHTML = h;
 }
 
+/**
+ * After ticking or skipping a step: keep focus on it, or, when its stage just folded away (done, or reopened),
+ * on the current stage's heading, and say it was saved.
+ */
+function focusStepAfter(stepId, skipBtn = false) {
+  const el = document.querySelector((skipBtn ? '[data-act="stepskip"][data-id="' : '[data-step="') + CSS.escape(stepId) + '"]') ||
+    document.querySelector('[data-step="' + CSS.escape(stepId) + '"]');
+  if (el && !el.closest('details:not([open])')) { el.focus({ preventScroll: true }); return; }
+  const h = $('stage-cur-h') || $('plan-steps');
+  if (h) h.focus({ preventScroll: true });
+  $('sumlive').textContent = t('common.saved');
+}
+
 /** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
 function stageChecks(st) {
   let h = '<ul class="checks">';
@@ -413,10 +426,10 @@ function stepsHtml(opened) {
   if (g.current) {
     h += '<div class="stagebar" aria-hidden="true">' + STAGES.map((st) => '<span class="seg' + (st === g.current ? ' cur' : g.done.includes(st) ? ' done' : '') + '"></span>').join('') + '</div>' +
       '<p class="meta">' + esc(t('plan.stageOf', { n: num(g.current), total: STAGES.length })) + '</p>' +
-      '<div class="card stage-cur"><h4 class="stage-h">' + num(g.current) + '. ' + esc(t('stage.' + g.current.id)) + '</h4>' + stageChecks(g.current) + '</div>';
+      '<div class="card stage-cur"><h4 class="stage-h" id="stage-cur-h" tabindex="-1">' + num(g.current) + '. ' + esc(t('stage.' + g.current.id)) + '</h4>' + stageChecks(g.current) + '</div>';
   }
-  if (g.next) h += fold('next', esc(t('plan.comingNext', { stage: num(g.next) + '. ' + t('stage.' + g.next.id) })), stageChecks(g.next));
-  if (g.other.length) h += fold('other', esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
+  if (g.next) h += fold('next:' + g.next.id, esc(t('plan.comingNext', { stage: num(g.next) + '. ' + t('stage.' + g.next.id) })), stageChecks(g.next));
+  if (g.other.length) h += fold('other:' + g.other.map((x) => x.id).join(','), esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
   if (g.done.length) h += fold('done', esc(t('plan.alreadyDone')), g.done.map((st) => block(st, false)).join(''));
   return h + '<p class="note muted small">' + esc(t('steps.lead')) + '</p></div>';
 }
@@ -707,7 +720,7 @@ function cssId(id) { return id.replace(/[^a-zA-Z0-9_-]/g, '_'); }
 
 function papersHtml() {
   const ps = app.state.papers || [];
-  let h = '<div class="card" id="papers"><h3>' + esc(t('paper.title')) + '</h3><p class="note muted">' + esc(t('paper.lead')) + '</p><ul class="checks papers">';
+  let h = '<div class="card" id="papers" tabindex="-1"><h3>' + esc(t('paper.title')) + '</h3><p class="note muted">' + esc(t('paper.lead')) + '</p><ul class="checks papers">';
   ps.forEach((p) => {
     const label = p.label || t('paper.' + p.id);
     h += '<li><span>' + esc(label) + '</span><select data-paper="have" data-id="' + esc(p.id) + '" aria-label="' + esc(label) + '">' +
@@ -892,8 +905,11 @@ function route() {
 
 /** After moving to a screen: start at its top, or at the steps for an old "#steps" link. */
 function landOn(h) {
-  const target = h === 'steps' ? $('plan-steps') : null;
-  if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); return; }
+  const target = h === 'steps' ? $('plan-steps') : h === 'papers' ? $('papers') : null;
+  if (target) {
+    const fold = target.closest('details'); if (fold) fold.open = true; // the paperwork can sit in a folded stage
+    target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); return;
+  }
   window.scrollTo(0, 0);
   const m = $('app'); if (m) m.focus({ preventScroll: true });
 }
@@ -1080,7 +1096,7 @@ document.addEventListener('click', async (ev) => {
     // Un-skipping leaves the step open, even when the app would tick it from the person's data.
     if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
     else st.steps[id] = 'skipped';
-    save(); renderToday();
+    save(); renderToday(); focusStepAfter(id, true);
   }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
@@ -1192,6 +1208,12 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.getAttribute('data-paper') === 'have') {
     const pp = app.state.papers.find((x) => x.id === el.getAttribute('data-id')); if (pp) { pp.have = el.value; save(false); }
+    // Some steps tick themselves from the paperwork, so the plan and its progress bar update too.
+    if (app.view === 'today') {
+      const pid = el.getAttribute('data-id');
+      keepTyped(renderToday);
+      const again = document.querySelector('[data-paper="have"][data-id="' + CSS.escape(pid) + '"]'); if (again && !again.closest('details:not([open])')) again.focus({ preventScroll: true });
+    }
     return;
   }
   if (el.getAttribute('data-step')) {
@@ -1201,7 +1223,7 @@ document.addEventListener('change', async (ev) => {
     else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
     else delete app.state.steps[s];
     save(); keepTyped(renderToday);
-    const again = document.querySelector('[data-step="' + CSS.escape(s) + '"]'); if (again) again.focus({ preventScroll: true });
+    focusStepAfter(s);
     return;
   }
   const id = el.getAttribute('data-id');
@@ -1421,7 +1443,7 @@ async function start() {
   setCountry(pr.country);
   applyStatic();
   route();
-  if (location.hash === '#steps') landOn('steps'); // an old Steps bookmark opens Plan at the steps
+  if (location.hash === '#steps' || location.hash === '#papers') landOn(location.hash.slice(1)); // old Steps bookmarks and the papers link open Plan there
   updateBadge();
   ensureData();
   registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));

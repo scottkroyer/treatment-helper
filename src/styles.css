@@ -226,7 +226,7 @@ main [id],main [tabindex]{scroll-margin-top:130px}
 #v-find input.findq{margin-top:10px}
 .row.first{margin-top:0}
 /* Plan: what's due on the left, the steps on the right on wide screens */
-body[data-view="about"] footer{display:none} /* About shows the same text */
+body[data-view="about"] footer .dup{display:none} /* About shows the same text; the data date and regions link stay */
 .stagebar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0 2px}
 .stagebar .seg{height:8px;border-radius:4px;background:var(--line)}
 .stagebar .seg.done{background:var(--accent);opacity:.55}

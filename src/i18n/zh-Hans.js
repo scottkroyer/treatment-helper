@@ -196,7 +196,7 @@ export default {
 
   'today.next': "接下来",
   'today.alsoDue': '其他到期事项',
-  'today.nothing': "现在没有到期的事。可以完成一个步骤，或者休息一下。",
+  'today.nothing': "现在没有到期的事，所有步骤都已完成。",
   'today.done': '我做完了',
   'today.notToday': '今天不做',
   'today.movedTomorrow': '已移到明天',
