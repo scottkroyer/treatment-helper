@@ -428,8 +428,9 @@ export default {
   'prog.called': "{n} of {total} called",
   'prog.noRule': "{n} without a rule",
   'prog.nextCheckin': "Next check-in: {date}",
-  'find.svc.assess': "Showing programs that list assessments.",
+  'find.svc.assess': "Showing outpatient programs and programs that list assessments. Outpatient programs often do assessments; call and ask.",
   'find.svc.cm': "Showing programs with case management or peer support.",
   'find.svc.bed': "Showing places to stay: withdrawal management, crisis residences and short residential programs.",
+  'find.noneSvc': "No programs of this kind are listed in {region}. Show all programs, or ask a program you call where to get one.",
   'find.svcOff': "Show all programs",
 };

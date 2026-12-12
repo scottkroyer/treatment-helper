@@ -155,6 +155,10 @@ test('step actions: buttons and progress for steps that have a tool', async () =
   st.calls.push({ id: 'c1', myProgramId: 'a', at: '2026-12-10', outcome: 'wait' }); st.myPrograms.a.status = 'wait';
   assert.equal(nextToCall(st), 'b');
   assert.deepEqual(stepActions(st, 'call', '2026-12-12').meta.params, { n: 1, total: 3 });
+  st.myPrograms.b.status = 'intake'; // moved on by hand, no call logged: counts, as in autoDone('call')
+  assert.deepEqual(stepActions(st, 'call', '2026-12-12').meta.params, { n: 2, total: 3 });
+  assert.equal(nextToCall(st), 'c');
+  st.myPrograms.b.status = 'new';
   assert.deepEqual(waitNoRule(st), ['a']);
   st.myPrograms.a.checkInRule = 'Call every Monday';
   assert.deepEqual(stepActions(st, 'rules', '2026-12-12').buttons, [], 'rule written: nothing left to do');

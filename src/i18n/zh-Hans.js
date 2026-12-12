@@ -421,8 +421,9 @@ export default {
   'prog.called': "已联系 {n} 个，共 {total} 个",
   'prog.noRule': "{n} 个未填写规定",
   'prog.nextCheckin': "下次联系：{date}",
-  'find.svc.assess': "显示提供评估的项目。",
+  'find.svc.assess': "显示门诊项目和提供评估的项目。门诊项目通常可以做评估，请致电询问。",
   'find.svc.cm': "显示提供个案管理或同伴支持的项目。",
   'find.svc.bed': "显示可入住的地方：戒断管理、危机安置住所和短期住院项目。",
+  'find.noneSvc': "{region}没有列出这类项目。可以显示全部项目，或在致电时询问对方该去哪里。",
   'find.svcOff': "显示全部项目",
 };

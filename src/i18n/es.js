@@ -421,8 +421,9 @@ export default {
   'prog.called': "{n} de {total} llamados",
   'prog.noRule': "{n} sin regla",
   'prog.nextCheckin': "Próxima llamada: {date}",
-  'find.svc.assess': "Programas que hacen evaluaciones.",
+  'find.svc.assess': "Programas ambulatorios y programas que hacen evaluaciones. Los programas ambulatorios suelen hacerlas: llame y pregunte.",
   'find.svc.cm': "Programas con administración de casos o apoyo de pares.",
   'find.svc.bed': "Lugares donde quedarse: manejo de abstinencia, residencias para crisis y programas residenciales cortos.",
+  'find.noneSvc': "No hay programas de este tipo en {region}. Muestre todos los programas, o pregunte a un programa al que llame dónde acudir.",
   'find.svcOff': "Mostrar todos los programas",
 };

@@ -421,8 +421,9 @@ export default {
   'prog.called': "{n} sur {total} appelés",
   'prog.noRule': "{n} sans règle",
   'prog.nextCheckin': "Prochain suivi : {date}",
-  'find.svc.assess': "Programmes qui offrent des évaluations.",
+  'find.svc.assess': "Programmes externes et programmes qui offrent des évaluations. Les programmes externes en font souvent : appelez pour demander.",
   'find.svc.cm': "Programmes avec gestion de cas ou soutien par les pairs.",
   'find.svc.bed': "Endroits où rester : sevrage, hébergement de crise et courts séjours en résidence.",
+  'find.noneSvc': "Aucun programme de ce type n’est répertorié dans {region}. Affichez tous les programmes, ou demandez à un programme que vous appelez où vous adresser.",
   'find.svcOff': "Afficher tous les programmes",
 };

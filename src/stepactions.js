@@ -3,7 +3,8 @@
 
 /** Service tags behind the Programs filters that steps open. */
 export const SERVICE_SETS = {
-  assess: ['assessment'],
+  // Few programs tag 'assessment', but outpatient programs often do one at intake; the banner says to call and ask.
+  assess: ['assessment', 'outpatient', 'intensive_outpatient'],
   cm: ['case_management', 'peer_support'],
   bed: ['withdrawal_management', 'crisis_residence', 'residential_short', 'mh_residential'],
 };
@@ -38,7 +39,8 @@ export function stepActions(state, stepId, day) {
     case 'cm': return { buttons: [b('svc:cm', 'act.cm', true)], meta: null };
     case 'call': {
       if (!ids.length) return { buttons: [b('find', 'nav.find', true)], meta: null };
-      const done = ids.filter((id) => called(state, id)).length;
+      // Same rule as autoDone('call'): called, or moved past "new" another way.
+      const done = ids.filter((id) => called(state, id) || state.myPrograms[id].status !== 'new').length;
       return { buttons: nextToCall(state) ? [b('callnext', 'act.callNext', true)] : [], meta: { key: 'prog.called', params: { n: done, total: ids.length } } };
     }
     case 'rules': {

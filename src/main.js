@@ -372,7 +372,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      (stepButtons(n.step, true) || '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a>') + '</div></div>';
+      stepButtons(n.step, true) + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -421,7 +421,9 @@ function stepButtons(stepId, inCard = false) {
     ? '<a class="btn' + (x.primary && !inCard ? '' : ' ghost') + ' small-btn" href="' + x.href + '">' + esc(t(x.label)) + '</a>'
     : '<button class="btn' + (x.primary && !inCard ? '' : ' ghost') + ' small-btn" data-act="go" data-go="' + esc(x.go) + '">' + esc(t(x.label)) + '</button>';
   const meta = a.meta ? '<span class="meta">' + esc(t(a.meta.key, a.meta.key === 'prog.nextCheckin' ? { date: niceDate(a.meta.params.date) } : a.meta.params)) + '</span>' : '';
-  return a.buttons.map(btn).join('') + meta;
+  // On the Up next card a step with no button still gets a way to the full list of steps.
+  const none = !a.buttons.length && inCard ? '<a class="btn ghost small-btn" href="#steps">' + esc(t('today.openSteps')) + '</a>' : '';
+  return a.buttons.map(btn).join('') + none + meta;
 }
 
 /** Carry out a step's button: open the tool it names, already set up. */
@@ -611,6 +613,11 @@ function renderResults() {
   h += meet;
   // Opened from a Plan step: say what is narrowed, with a one-tap way back to everything.
   if (services) h += '<div class="filterbar" role="status"><span>' + esc(t('find.svc.' + app.svc)) + '</span><button class="btn ghost small-btn" data-act="svcoff">' + esc(t('find.svcOff')) + '</button></div>';
+  if (!rows.length && services) {
+    // The step's service filter emptied the list: offer only to drop it, and keep the person's own filters.
+    el.innerHTML = h + '<div class="empty">' + esc(t('find.noneSvc', { region: regionName(pr.region) })) + '</div>';
+    return;
+  }
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.
@@ -1191,7 +1198,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; agentBundles.clear();
+      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
@@ -1219,6 +1226,7 @@ document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
   if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
+  if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
@@ -1336,6 +1344,8 @@ document.addEventListener('toggle', (ev) => {
 
 // Tapping a saved or listed program's phone number: when the person comes back, ask how it went.
 document.addEventListener('click', (ev) => {
+  // The Programs tab opens the whole list; a Plan step's service filter ends there.
+  if (ev.target.closest && ev.target.closest('nav a[data-v="find"]')) app.svc = '';
   const a = ev.target.closest && ev.target.closest('a[href^="tel:"][data-pid]');
   if (a) {
     const pc = { id: a.getAttribute('data-pid'), at: Date.now(), hid: false };
