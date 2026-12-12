@@ -56,7 +56,7 @@ async function readCaps(env) {
   try {
     const [d, m] = await Promise.all([env.COUNTS.get(c.day), env.COUNTS.get(c.min)]);
     c.dayN = Number(d) || 0; c.minN = Number(m) || 0;
-  } catch { return c; } // KV down: no caps
+  } catch { c.code = 'busy'; return c; } // KV unreadable (down or out of quota): fail closed
   if (!(c.dayN < capFrom(env.DAILY_MAX, 50))) c.code = 'daily';
   else if (!(c.minN < capFrom(env.MINUTE_MAX, 5))) c.code = 'busy';
   return c;
@@ -100,9 +100,10 @@ export default {
       if (!success) return json(429, { ok: false, code: 'busy' });
     }
 
-    // Caps kept in KV (COUNTS), so a script that gets past the checks above is held to MINUTE_MAX a minute
-    // and DAILY_MAX a day for the whole site. Only date- and minute-keyed counts are stored, nothing about
-    // visitors. KV is eventually consistent, so the caps are approximate.
+    // Caps kept in KV (COUNTS): DAILY_MAX a day and MINUTE_MAX a minute for the whole site. Only date- and
+    // minute-keyed counts are stored, nothing about visitors. KV is eventually consistent and the count is
+    // written after GitHub answers, so a burst can overshoot: LIMITER is the firm per-minute limit,
+    // and the daily cap is a rough ceiling.
     const caps = await readCaps(env);
     if (caps && caps.code) return json(429, { ok: false, code: caps.code });
 

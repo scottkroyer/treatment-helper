@@ -263,3 +263,13 @@ test('worker minute cap (KV) answers busy', async () => {
     if (res.status !== 200) { assert.equal(res.status, 429); assert.equal((await res.json()).code, 'busy'); assert.equal(calls.length, 1); }
   }, async () => new Response('{}', { status: 201 }));
 });
+
+test('worker refuses (busy) when KV can\'t be read, instead of dropping the caps', async () => {
+  const COUNTS = { get: async () => { throw new Error('quota'); }, put: async () => {} };
+  await withFetch(async (calls) => {
+    const res = await worker.fetch(req(good), { ...ENV, COUNTS });
+    assert.equal(res.status, 429);
+    assert.equal((await res.json()).code, 'busy');
+    assert.equal(calls.length, 0);
+  }, async () => new Response('{}', { status: 201 }));
+});

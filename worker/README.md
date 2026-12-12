@@ -10,7 +10,7 @@ A small Cloudflare Worker that turns the app's **Report a problem or make a sugg
 
 ## Spam guard (no extra script on the page)
 
-Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, and a hidden honeypot field. With the `COUNTS` KV namespace set up, two **site-wide** caps: `MINUTE_MAX` (5) reports a minute and `DAILY_MAX` (50) a day. They count per minute and per date only, not per person, so no IP address is used. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error.
+Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 32 KB body limit, 10 to 4,000 characters, at most 3 links, and a hidden honeypot field. Two **site-wide** limits, not per person, so no IP address is used: Cloudflare's rate limiting binding (5 reports a minute, from the first deploy) and, in the `COUNTS` KV namespace, `DAILY_MAX` (50 a day) and a softer `MINUTE_MAX` (5). KV counts only per minute and per date. It is eventually consistent, so a burst can overshoot the daily cap a little. If KV can't be read, reports are refused ("try again") rather than let through. A filled honeypot gets a quiet "ok" and is dropped. Too many links gets a visible error.
 
 What this can't stop: someone who writes a script against `/api/report` can fake the Origin and the honeypot, so they could open up to the caps, and while they do, real reports get "try again in a minute" (or "try tomorrow" once the daily cap is reached). If that happens: set `DAILY_MAX = "0"` (pauses reports), or delete the token in GitHub, or remove the route in Cloudflare; then close the issues and consider Turnstile.
 
@@ -34,11 +34,11 @@ Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the
    - Production branch: `main`.
    - **Root directory** (under advanced or build settings): `worker`.
    - Build command: leave empty. Deploy command: leave the default (`npx wrangler deploy`).
-3. **Save and Deploy**. The first build takes a minute or two. It also creates the route `treatmenthelp.org/api/report`.
+3. **Save and Deploy**. The first build takes a minute or two. If it fails with a message about `ratelimits`, tell Claude (the rate limit may not be on your plan; it can be removed). It also creates the route `treatmenthelp.org/api/report`.
 4. Open the Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Name `GITHUB_TOKEN`, Value: paste the token → **Deploy** (or Save).
 5. Optional tidy-up: Settings → Builds → turn off builds for non-production branches.
 
-**3. Set up the caps** (recommended)
+**3. Set up the daily cap** (needed before the form is turned on)
 1. **Storage & Databases** → **Workers KV** → **Create** (namespace / instance). Name: `treatment-help-report-counts`.
 2. Copy its **ID** (a long hex string; it isn't secret) and send it to Claude, who adds it to `wrangler.toml`. The next build connects it.
 
