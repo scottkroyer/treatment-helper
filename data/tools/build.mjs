@@ -6,6 +6,7 @@
 // Inputs (all under src/):
 //   regions.json                     region codes + translated names
 //   crisis-lines/<COUNTRY>.json      hand-maintained crisis lines (small, curated)
+//   local-offices/<COUNTRY>.json     hand-maintained county / health authority coverage offices (optional)
 //   imports/<sourceId>/*.json        normalized bulk imports, written by tools/import-*.mjs
 //                                    shape: { source: {...}, programs: [program, ...] }
 //   overlays/programs/*.json         hand-curated layer, never touched by imports:
@@ -28,7 +29,7 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : d; };
 const outDir = opt('--out', join(root, 'dist'));
 const prevDir = opt('--previous', null);
-const SCHEMA_VERSION = '1.0.0';
+const SCHEMA_VERSION = '1.1.0';
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const jsonFiles = d => existsSync(d) ? readdirSync(d).filter(f => f.endsWith('.json')).map(f => join(d, f)) : [];
 const now = new Date();
@@ -106,12 +107,16 @@ function buildCountry(country) {
   // sourceRecordId only matters for matching on refresh; the device never shows it, so keep it out of dist.
   for (const [id, p] of programs) if ('sourceRecordId' in p) { const { sourceRecordId, ...rest } = p; programs.set(id, rest); }
   const list = [...programs.values()].sort((a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name));
-  log.push(`${country}: ${imported} imported, ${list.length} programs total, ${tombstoned} tombstoned, ${crisis.crisisLines.length} crisis lines`);
+  const loFile = join(root, `src/local-offices/${country}.json`);
+  const localOffices = existsSync(loFile) ? [...read(loFile).localOffices]
+    .sort((a, b) => a.region.localeCompare(b.region) || (a.area || '').localeCompare(b.area || '') || a.id.localeCompare(b.id)) : [];
+  log.push(`${country}: ${imported} imported, ${list.length} programs total, ${tombstoned} tombstoned, ${crisis.crisisLines.length} crisis lines, ${localOffices.length} local offices`);
   return {
     schemaVersion: SCHEMA_VERSION, datasetVersion, country, generatedAt: now.toISOString(),
     sources: [...sources.values()], regions: regions[country],
     crisisLines: [...crisis.crisisLines].sort((a, b) => (b.priority || 0) - (a.priority || 0)),
     programs: list,
+    localOffices,
   };
 }
 
@@ -123,7 +128,7 @@ for (const country of ['US', 'CA']) {
   const file = `${country}.json`;
   writeFileSync(join(outDir, file), text);
   bundles.push({ country, file, bytes: Buffer.byteLength(text), sha256: createHash('sha256').update(text).digest('hex'),
-    counts: { programs: b.programs.filter(p => p.status === 'active').length, crisisLines: b.crisisLines.length } });
+    counts: { programs: b.programs.filter(p => p.status === 'active').length, crisisLines: b.crisisLines.length, localOffices: b.localOffices.length } });
 }
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify({ schemaVersion: SCHEMA_VERSION, datasetVersion, generatedAt: now.toISOString(), bundles }, null, 1));
 log.forEach(l => console.log(l));

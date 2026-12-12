@@ -1,0 +1,1042 @@
+{
+ "country": "US",
+ "_note": "Official government sources only. Notes are machine-translated (fr/es/zh-Hans) and need native review.",
+ "localOffices": [
+  {
+   "id": "lo:us-al",
+   "region": "US-AL",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Alabama Medicaid district offices (by county)"
+   },
+   "url": "https://medicaid.alabama.gov/content/10.0_Contact/10.1_Medicaid_Contacts/10.1.1_Medicaid_Locations.aspx",
+   "phone": "+18003621504",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://medicaid.alabama.gov/content/10.0_Contact/10.1_Medicaid_Contacts/10.1.1_Medicaid_Locations.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ak",
+   "region": "US-AK",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Division of Public Assistance offices"
+   },
+   "url": "https://health.alaska.gov/en/resources/dpa-offices/",
+   "phone": "+18004787778",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://health.alaska.gov/en/resources/dpa-offices/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ar",
+   "region": "US-AR",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Arkansas DHS county offices"
+   },
+   "url": "https://humanservices.arkansas.gov/contact-us/county-offices-map/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://humanservices.arkansas.gov/contact-us/county-offices-map/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ca",
+   "region": "US-CA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Medi-Cal county offices (DHCS)"
+   },
+   "url": "https://www.dhcs.ca.gov/services/medi-cal-resources/county-offices/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.dhcs.ca.gov/services/medi-cal-resources/county-offices/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-co",
+   "region": "US-CO",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Colorado county human services departments"
+   },
+   "url": "https://cdhs.colorado.gov/contact-your-county",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://cdhs.colorado.gov/contact-your-county",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ct",
+   "region": "US-CT",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DSS Resource Centers"
+   },
+   "url": "https://portal.ct.gov/dss/about-the-department-of-social-services/contact",
+   "phone": "+18556266632",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://portal.ct.gov/dss/about-the-department-of-social-services/contact",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-de",
+   "region": "US-DE",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Division of Social Services State Service Centers"
+   },
+   "url": "https://dhss.delaware.gov/dss/locations/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhss.delaware.gov/dss/locations/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-dc",
+   "region": "US-DC",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DHS Service Centers"
+   },
+   "url": "https://dhs.dc.gov/service/find-service-center-near-you",
+   "phone": "+12027275355",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhs.dc.gov/service/find-service-center-near-you",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ga",
+   "region": "US-GA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DFCS county offices"
+   },
+   "url": "https://dfcs.georgia.gov/locations",
+   "phone": "+18774234746",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dfcs.georgia.gov/locations",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-az",
+   "region": "US-AZ",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DES office locator (not all offices offer medical assistance)"
+   },
+   "url": "https://des.az.gov/find-your-local-office",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://des.az.gov/find-your-local-office",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "The page links to the DES office locator; not every DES office offers medical assistance."
+   }
+  },
+  {
+   "id": "lo:us-hi",
+   "region": "US-HI",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Med-QUEST eligibility offices"
+   },
+   "url": "https://medquest.hawaii.gov/en/contact-us.html",
+   "phone": "+18003168005",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://medquest.hawaii.gov/en/contact-us.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Toll-free number is for neighbor islands; Oahu callers use 808-524-3370."
+   }
+  },
+  {
+   "id": "lo:us-id",
+   "region": "US-ID",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Health and Welfare offices"
+   },
+   "url": "https://healthandwelfare.idaho.gov/offices",
+   "phone": "+18774561233",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://healthandwelfare.idaho.gov/offices",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-il",
+   "region": "US-IL",
+   "kind": "county_lookup",
+   "name": {
+    "en": "IDHS Family Community Resource Centers"
+   },
+   "url": "https://www.dhs.state.il.us/PAGE.ASPX?MODULE=12",
+   "phone": "+18332346343",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.dhs.state.il.us/PAGE.ASPX?MODULE=12",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-in",
+   "region": "US-IN",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DFR local offices"
+   },
+   "url": "https://www.in.gov/fssa/dfr/ebt-hoosier-works-card/find-my-local-dfr-office/",
+   "phone": "+18004030864",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.in.gov/fssa/dfr/ebt-hoosier-works-card/find-my-local-dfr-office/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ia",
+   "region": "US-IA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Iowa HHS office locations"
+   },
+   "url": "https://hhs.iowa.gov/hhs-office-locations",
+   "phone": "+18009722017",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://hhs.iowa.gov/hhs-office-locations",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ks",
+   "region": "US-KS",
+   "kind": "intake_line",
+   "name": {
+    "en": "Apply for KanCare (KanCare applications are handled centrally, not by county)"
+   },
+   "url": "https://kancare.ks.gov/consumers/apply-for-kancare",
+   "phone": "+18007924884",
+   "note": {
+    "en": "Call to apply or to ask where to get help in person.",
+    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
+    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
+    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+   },
+   "sourceUrl": "https://kancare.ks.gov/consumers/apply-for-kancare",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "KanCare applications are handled centrally; DCF county service centers do not take them."
+   }
+  },
+  {
+   "id": "lo:us-ky",
+   "region": "US-KY",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DCBS local office search"
+   },
+   "url": "https://prd.webapps.chfs.ky.gov/Office_Phone/index.aspx",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://prd.webapps.chfs.ky.gov/Office_Phone/index.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-la",
+   "region": "US-LA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Medicaid regional offices"
+   },
+   "url": "https://www.ldh.la.gov/directory/category/medicaid-regional-offices",
+   "phone": "+18883426207",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.ldh.la.gov/directory/category/medicaid-regional-offices",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-me",
+   "region": "US-ME",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DHHS offices"
+   },
+   "url": "https://www.maine.gov/dhhs/dhhs-addresses.shtml",
+   "phone": "+18557974357",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.maine.gov/dhhs/dhhs-addresses.shtml",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-md",
+   "region": "US-MD",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Local Departments of Social Services"
+   },
+   "url": "https://mmcp.health.maryland.gov/Pages/Listing-of-Local-Departments-of-Social-Services.aspx",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://mmcp.health.maryland.gov/Pages/Listing-of-Local-Departments-of-Social-Services.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ma",
+   "region": "US-MA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "MassHealth Enrollment Centers"
+   },
+   "url": "https://www.mass.gov/info-details/masshealth-enrollment-centers",
+   "phone": "+18008412900",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.mass.gov/info-details/masshealth-enrollment-centers",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-mi",
+   "region": "US-MI",
+   "kind": "county_lookup",
+   "name": {
+    "en": "MDHHS county offices"
+   },
+   "url": "https://www.michigan.gov/mdhhs/inside-mdhhs/county-offices",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.michigan.gov/mdhhs/inside-mdhhs/county-offices",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ms",
+   "region": "US-MS",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Medicaid regional offices"
+   },
+   "url": "https://medicaid.ms.gov/about/office-locations/",
+   "phone": "+18004212408",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://medicaid.ms.gov/about/office-locations/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-mo",
+   "region": "US-MO",
+   "kind": "county_lookup",
+   "name": {
+    "en": "FSD resource centers"
+   },
+   "url": "https://dss.mo.gov/dss_map/",
+   "phone": "+18553734636",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dss.mo.gov/dss_map/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-mt",
+   "region": "US-MT",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Offices of Public Assistance"
+   },
+   "url": "https://dphhs.mt.gov/HCSD/OfficeofPublicAssistance",
+   "phone": "+18887061535",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dphhs.mt.gov/HCSD/OfficeofPublicAssistance",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ne",
+   "region": "US-NE",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Public assistance office lookup"
+   },
+   "url": "https://dhhs.ne.gov/Pages/Public-Assistance-Offices.aspx",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhhs.ne.gov/Pages/Public-Assistance-Offices.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Page links to the state office location lookup map."
+   }
+  },
+  {
+   "id": "lo:us-nv",
+   "region": "US-NV",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Social Services district offices (north/south)"
+   },
+   "url": "https://www.dss.nv.gov/contact/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.dss.nv.gov/contact/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-mn",
+   "region": "US-MN",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Directory of Minnesota counties and Tribal Nations"
+   },
+   "url": "https://dcyf.mn.gov/directory-minnesota-counties-and-tribal-nations",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dcyf.mn.gov/directory-minnesota-counties-and-tribal-nations",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-nh",
+   "region": "US-NH",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DHHS district offices"
+   },
+   "url": "https://dhhs.nh.gov/locations",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhhs.nh.gov/locations",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-nj",
+   "region": "US-NJ",
+   "kind": "county_lookup",
+   "name": {
+    "en": "County social service agencies"
+   },
+   "url": "https://nj.gov/humanservices/dfd/counties",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://nj.gov/humanservices/dfd/counties",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-nm",
+   "region": "US-NM",
+   "kind": "county_lookup",
+   "name": {
+    "en": "ISD field offices"
+   },
+   "url": "https://www.hca.nm.gov/lookingforassistance/field_offices_1/",
+   "phone": "+18002834465",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.hca.nm.gov/lookingforassistance/field_offices_1/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ny",
+   "region": "US-NY",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Local departments of social services"
+   },
+   "url": "https://otda.ny.gov/workingfamilies/dss.asp",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://otda.ny.gov/workingfamilies/dss.asp",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-nc",
+   "region": "US-NC",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Local DSS directory"
+   },
+   "url": "https://www.ncdhhs.gov/divisions/social-services/local-dss-directory",
+   "phone": "+18006627030",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.ncdhhs.gov/divisions/social-services/local-dss-directory",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-nd",
+   "region": "US-ND",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Human service zones"
+   },
+   "url": "https://www.hhs.nd.gov/service-locations/human-service-zones",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.hhs.nd.gov/service-locations/human-service-zones",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ok",
+   "region": "US-OK",
+   "kind": "county_lookup",
+   "name": {
+    "en": "OKDHS offices"
+   },
+   "url": "https://oklahoma.gov/okdhs/contact-us/dhsofficelocations.html",
+   "phone": "+14055225050",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://oklahoma.gov/okdhs/contact-us/dhsofficelocations.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-or",
+   "region": "US-OR",
+   "kind": "county_lookup",
+   "name": {
+    "en": "ODHS office finder"
+   },
+   "url": "https://www.oregon.gov/odhs/Pages/office-finder.aspx",
+   "phone": "+18006999075",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.oregon.gov/odhs/about/pages/contact.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-pa",
+   "region": "US-PA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "County Assistance Offices"
+   },
+   "url": "https://www.pa.gov/agencies/dhs/contact/cao-information.html",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.pa.gov/agencies/dhs/contact/cao-information.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-ri",
+   "region": "US-RI",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DHS offices"
+   },
+   "url": "https://dhs.ri.gov/about-us/dhs-offices",
+   "phone": "+18556974347",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhs.ri.gov/about-us/dhs-offices",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-sc",
+   "region": "US-SC",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Healthy Connections local eligibility offices"
+   },
+   "url": "https://scdhhs.gov/members/where-go-help",
+   "phone": "+18885490820",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://scdhhs.gov/members/where-go-help",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-sd",
+   "region": "US-SD",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DSS local offices"
+   },
+   "url": "https://dss.sd.gov/findyourlocaloffice/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dss.sd.gov/findyourlocaloffice/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-tn",
+   "region": "US-TN",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DHS Family Assistance offices"
+   },
+   "url": "https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/office-locator-family-assistance.html",
+   "phone": "+18337728347",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.tn.gov/humanservices/for-families/supplemental-nutrition-assistance-program-snap/office-locator-family-assistance.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-tx",
+   "region": "US-TX",
+   "kind": "intake_line",
+   "name": {
+    "en": "2-1-1 Texas (HHS directs Medicaid/SNAP help here)"
+   },
+   "url": "https://www.211texas.org/",
+   "phone": "211",
+   "note": {
+    "en": "Call to apply or to ask where to get help in person.",
+    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
+    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
+    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+   },
+   "sourceUrl": "https://resources.hhs.texas.gov/directories",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Texas HHS sends people to 2-1-1 Texas for Medicaid and SNAP office help."
+   }
+  },
+  {
+   "id": "lo:us-ut",
+   "region": "US-UT",
+   "kind": "intake_line",
+   "name": {
+    "en": "Apply for Utah Medicaid (any DWS office)"
+   },
+   "url": "https://medicaid.utah.gov/apply",
+   "phone": "+18664357414",
+   "note": {
+    "en": "Call to apply or to ask where to get help in person.",
+    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
+    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
+    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+   },
+   "sourceUrl": "https://medicaid.utah.gov/apply",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-vt",
+   "region": "US-VT",
+   "kind": "county_lookup",
+   "name": {
+    "en": "AHS district offices"
+   },
+   "url": "https://humanservices.vermont.gov/about-us/field-services",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://humanservices.vermont.gov/about-us/field-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-va",
+   "region": "US-VA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Local departments of social services"
+   },
+   "url": "https://www.dss.virginia.gov/localagency/",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.dss.virginia.gov/localagency/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-wa",
+   "region": "US-WA",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DSHS Community Services Offices"
+   },
+   "url": "https://www.dshs.wa.gov/esa/community-services-offices/community-services-office",
+   "phone": "+18775012233",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://www.dshs.wa.gov/esa/community-services-offices/community-services-office",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Apple Health (Medicaid) is run by the Health Care Authority; CSOs help with applications and other benefits."
+   }
+  },
+  {
+   "id": "lo:us-wv",
+   "region": "US-WV",
+   "kind": "county_lookup",
+   "name": {
+    "en": "DoHS county field offices"
+   },
+   "url": "https://bms.wv.gov/field-offices",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://bms.wv.gov/field-offices",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-wi",
+   "region": "US-WI",
+   "kind": "county_lookup",
+   "name": {
+    "en": "Income maintenance and Tribal agencies"
+   },
+   "url": "https://dhs.wisconsin.gov/forwardhealth/imagency/index.htm",
+   "note": {
+    "en": "Find your county or area on this page, then call or visit that office.",
+    "fr": "Trouvez votre comté ou votre région sur cette page, puis appelez ce bureau ou rendez-vous-y.",
+    "es": "Busque su condado o zona en esta página y luego llame o visite esa oficina.",
+    "zh-Hans": "在此页面找到您所在的县或地区，然后致电或前往该办公室。"
+   },
+   "sourceUrl": "https://dhs.wisconsin.gov/forwardhealth/imagency/index.htm",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-wy",
+   "region": "US-WY",
+   "kind": "intake_line",
+   "name": {
+    "en": "Apply for Wyoming Medicaid"
+   },
+   "url": "https://health.wyo.gov/healthcarefin/apply/",
+   "phone": "+18552942127",
+   "note": {
+    "en": "Call to apply or to ask where to get help in person.",
+    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
+    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
+    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+   },
+   "sourceUrl": "https://health.wyo.gov/healthcarefin/apply/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:us-fl",
+   "region": "US-FL",
+   "kind": "intake_line",
+   "name": {
+    "en": "ACCESS Florida customer call center (no official office locator found)"
+   },
+   "url": "https://prod.myflfamilies.com/services/public-assistance/economic-self-sufficiency-frequently-asked-questions",
+   "phone": "+18503004323",
+   "note": {
+    "en": "Call to apply or to ask where to get help in person.",
+    "fr": "Appelez pour faire une demande ou savoir où obtenir de l’aide en personne.",
+    "es": "Llame para solicitar o para preguntar dónde recibir ayuda en persona.",
+    "zh-Hans": "致电申请，或询问可以在哪里获得当面帮助。"
+   },
+   "sourceUrl": "https://prod.myflfamilies.com/services/public-assistance/economic-self-sufficiency-frequently-asked-questions",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "No official office locator page found; DCF lists the ACCESS call center and says to apply at a DCF service center or community partner."
+   }
+  }
+ ]
+}

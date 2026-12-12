@@ -112,6 +112,22 @@ function semantic(b, file) {
     }
   });
   for (const a of aliasOwner.keys()) if (ids.has(a)) err(file, `alias ${a} collides with a live id`);
+
+  const loIds = new Set();
+  (b.localOffices || []).forEach((o, i) => {
+    const p = `${file} localOffices[${i}] ${o.id}`;
+    if (loIds.has(o.id)) err(p, `duplicate id ${o.id}`); loIds.add(o.id);
+    if (!regionCodes.has(o.region)) err(p, `unknown region ${o.region}`);
+    if (o.phone !== undefined && !PHONE.test(o.phone)) err(p, `bad phone "${o.phone}" (E.164 +1XXXXXXXXXX or 3-7 digit short code)`);
+    if (o.kind === 'intake_line' && !o.phone) err(p, 'intake_line needs a phone');
+    const v = o.verification;
+    if (v.level === 'imported') err(p, 'local offices are hand-checked; use official_source or unconfirmed');
+    if (v.lastVerified > today) err(p, `lastVerified ${v.lastVerified} is in the future`);
+    else if (daysAgo(v.lastVerified) > STALE_DAYS) warn(p, `not verified in ${STALE_DAYS}+ days`);
+    if (v.level === 'unconfirmed') warn(p, `unconfirmed: ${v.note || 'no note'}`);
+  });
+  const missing = b.regions.map(r => r.code).filter(c => !(b.localOffices || []).some(o => o.region === c));
+  if (b.localOffices && missing.length) warn(file, `no local office for ${missing.join(', ')}`);
   return { ids, aliases: aliasOwner };
 }
 

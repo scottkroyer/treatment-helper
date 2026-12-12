@@ -1,0 +1,378 @@
+{
+ "country": "CA",
+ "_note": "Official government sources only. Notes are machine-translated (fr/es/zh-Hans) and need native review.",
+ "localOffices": [
+  {
+   "id": "lo:ca-ab",
+   "region": "CA-AB",
+   "kind": "health_authority",
+   "name": {
+    "en": "Addiction & Mental Health: find services by zone"
+   },
+   "url": "https://www.albertahealthservices.ca/amh/amh.aspx",
+   "phone": "+18663322322",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.albertahealthservices.ca/amh/amh.aspx",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Phone is the provincial Addiction Helpline. Same page lists the Mental Health Helpline 1-877-303-2642 and zone intake lines (Edmonton Access 24/7 780-424-2424, Calgary Access Mental Health 403-943-1500)."
+   }
+  },
+  {
+   "id": "lo:ca-bc-fraser",
+   "region": "CA-BC",
+   "kind": "intake_line",
+   "area": "Fraser Health",
+   "name": {
+    "en": "Fraser Health mental health and substance use line"
+   },
+   "url": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "phone": "+18003140999",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:ca-bc-interior",
+   "region": "CA-BC",
+   "kind": "intake_line",
+   "area": "Interior Health",
+   "name": {
+    "en": "Interior Health mental health and substance use line"
+   },
+   "url": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "phone": "3106478",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:ca-bc-island",
+   "region": "CA-BC",
+   "kind": "intake_line",
+   "area": "Island Health",
+   "name": {
+    "en": "Island Health mental health and substance use line"
+   },
+   "url": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "phone": "+18888858824",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:ca-bc-northern",
+   "region": "CA-BC",
+   "kind": "intake_line",
+   "area": "Northern Health",
+   "name": {
+    "en": "Northern Health mental health and substance use line"
+   },
+   "url": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "phone": "+18446457811",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:ca-bc-vch",
+   "region": "CA-BC",
+   "kind": "intake_line",
+   "area": "Vancouver Coastal Health",
+   "name": {
+    "en": "Vancouver Coastal Health mental health and substance use line"
+   },
+   "url": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "phone": "+18442904642",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www2.gov.bc.ca/gov/content/health/mental-health-and-addictions/find-mental-health-and-substance-use-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12"
+   }
+  },
+  {
+   "id": "lo:ca-sk",
+   "region": "CA-SK",
+   "kind": "health_authority",
+   "name": {
+    "en": "Saskatchewan Health Authority: mental health and addictions intake"
+   },
+   "url": "https://www.saskhealthauthority.ca/your-health/conditions-illnesses-services-wellness/mental-health-and-addictions/general-access-and-navigation-services/mental-health-and-addictions-intake-services",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.saskhealthauthority.ca/your-health/conditions-illnesses-services-wellness/mental-health-and-addictions/general-access-and-navigation-services/mental-health-and-addictions-intake-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Intake lines are listed by community; no single provincial intake number. Page also offers online self-referral."
+   }
+  },
+  {
+   "id": "lo:ca-mb",
+   "region": "CA-MB",
+   "kind": "intake_line",
+   "name": {
+    "en": "Manitoba Mental Health and Community Wellness: find services through 2-1-1"
+   },
+   "url": "https://www.gov.mb.ca/mhcw/index.html",
+   "phone": "211",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.gov.mb.ca/mhcw/index.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Manitoba lists no provincial intake line; it directs people to 2-1-1 to find mental health and addictions services."
+   }
+  },
+  {
+   "id": "lo:ca-on",
+   "region": "CA-ON",
+   "kind": "intake_line",
+   "name": {
+    "en": "ConnexOntario (Ontario mental health and addiction services directory)"
+   },
+   "url": "https://www.ontario.ca/page/mental-health-services",
+   "phone": "+18665312600",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.ontario.ca/page/mental-health-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "24/7 information and referral, not a crisis line."
+   }
+  },
+  {
+   "id": "lo:ca-qc",
+   "region": "CA-QC",
+   "kind": "health_authority",
+   "name": {
+    "en": "Find your CLSC (psychosocial intake)"
+   },
+   "url": "https://sante.gouv.qc.ca/en/repertoire-ressources/clsc/",
+   "phone": "811",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.quebec.ca/en/health/health-system-and-services/service-organization/clsc",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Walk in to the CLSC psychosocial reception desk, or call Info-Social 811, option 2."
+   }
+  },
+  {
+   "id": "lo:ca-nb",
+   "region": "CA-NB",
+   "kind": "health_authority",
+   "name": {
+    "en": "New Brunswick addiction services centres"
+   },
+   "url": "https://www.gnb.ca/en/topic/health-wellness/addictions-substance-abuse/addiction-services.html",
+   "phone": "+18663555550",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.gnb.ca/en/topic/health-wellness/addictions-substance-abuse/addiction-services.html",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Phone is the 24/7 addiction and mental health helpline listed on the page."
+   }
+  },
+  {
+   "id": "lo:ca-ns",
+   "region": "CA-NS",
+   "kind": "intake_line",
+   "name": {
+    "en": "Nova Scotia Health Mental Health and Addictions Provincial Intake"
+   },
+   "url": "https://mha.nshealth.ca/en/services/mental-health-and-addictions-provincial-intake",
+   "phone": "+18559221122",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://mha.nshealth.ca/en/services/mental-health-and-addictions-provincial-intake",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Weekdays 8:30 a.m. to 4:30 p.m., Tuesday and Thursday evenings until 8 p.m."
+   }
+  },
+  {
+   "id": "lo:ca-pe",
+   "region": "CA-PE",
+   "kind": "intake_line",
+   "name": {
+    "en": "Health PEI Mental Health and Addictions Phone Line"
+   },
+   "url": "https://princeedwardisland.ca/en/information/health-pei/mental-health-and-addictions-services",
+   "phone": "+18335536983",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://princeedwardisland.ca/en/information/health-pei/mental-health-and-addictions-services",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "24/7."
+   }
+  },
+  {
+   "id": "lo:ca-nl-eastern",
+   "region": "CA-NL",
+   "kind": "intake_line",
+   "area": "St. John’s area",
+   "name": {
+    "en": "Central Intake for Adult Mental Health and Addictions Services (St. John’s)"
+   },
+   "url": "https://www.gov.nl.ca/hcs/mentalhealth-committee/mentalhealth/help-now/",
+   "phone": "+17097528888",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.gov.nl.ca/hcs/mentalhealth-committee/mentalhealth/help-now/",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Child and adolescent central intake (St. John’s): 709-777-2200. No official intake line found for other NL regions."
+   }
+  },
+  {
+   "id": "lo:ca-yt",
+   "region": "CA-YT",
+   "kind": "intake_line",
+   "name": {
+    "en": "Mental Wellness and Substance Use Services counselling (Yukon communities)"
+   },
+   "url": "https://yukon.ca/en/health-and-wellness/mental-wellness/access-counselling-services-yukon",
+   "phone": "+18674563838",
+   "note": {
+    "en": "Call to be connected with mental health and addiction services near you.",
+    "fr": "Appelez pour être orienté vers des services de santé mentale et de dépendance près de chez vous.",
+    "es": "Llame para que lo conecten con servicios de salud mental y adicciones cerca de usted.",
+    "zh-Hans": "致电以联系您附近的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://yukon.ca/en/health-and-wellness/mental-wellness/access-counselling-services-yukon",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Free, Monday to Friday."
+   }
+  },
+  {
+   "id": "lo:ca-nt",
+   "region": "CA-NT",
+   "kind": "health_authority",
+   "name": {
+    "en": "Community Counselling Program: contact your community counsellor"
+   },
+   "url": "https://www.hss.gov.nt.ca/en/services/community-counselling-program-ccp",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://www.hss.gov.nt.ca/en/services/community-counselling-program-ccp",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "No territory-wide intake number; the page says to call your community counselling program."
+   }
+  },
+  {
+   "id": "lo:ca-nu",
+   "region": "CA-NU",
+   "kind": "health_authority",
+   "name": {
+    "en": "Nunavut mental wellness help and support"
+   },
+   "url": "https://livehealthy.gov.nu.ca/en/mental-wellness/help-and-support",
+   "note": {
+    "en": "Find the mental health and addiction services for your community on this page.",
+    "fr": "Trouvez sur cette page les services de santé mentale et de dépendance de votre communauté.",
+    "es": "Busque en esta página los servicios de salud mental y adicciones de su comunidad.",
+    "zh-Hans": "在此页面查找您所在社区的心理健康和成瘾服务。"
+   },
+   "sourceUrl": "https://livehealthy.gov.nu.ca/en/mental-wellness/help-and-support",
+   "verification": {
+    "level": "official_source",
+    "lastVerified": "2026-12-12",
+    "note": "Nunavut has no intake line; the page says to talk to a health care provider at the local health centre."
+   }
+  }
+ ]
+}
