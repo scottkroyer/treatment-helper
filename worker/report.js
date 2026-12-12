@@ -4,8 +4,7 @@
 // Privacy: the Worker reads only the JSON fields below. It does not read, log or store the
 // visitor's IP address, cookies or headers (apart from Origin, Content-Type and Content-Length
 // for the checks), and the issue holds only what the person typed plus the kind, app version
-// and language. Spam guard: same-origin check, size limits, a hidden honeypot field, a minimum
-// fill time (the app waits it out), a link cap and one site-wide rate limit (not per IP).
+// and language. Spam guard: same-origin check, size limits, a hidden honeypot field, a link cap and one site-wide rate limit (not per IP).
 //
 // Config (wrangler.toml [vars] and secrets):
 //   GITHUB_TOKEN   secret. Fine-grained token: this one repository, Issues read and write, nothing else.
@@ -18,7 +17,7 @@
 //   DAILY_MAX      the daily cap when COUNTS is bound (default 50).
 
 export const KINDS = { problem: 'Problem', suggestion: 'Suggestion' };
-export const LIMITS = { minText: 10, maxText: 4000, maxBody: 32768, maxLinks: 3, minMs: 3000, maxVersion: 40 };
+export const LIMITS = { minText: 10, maxText: 4000, maxBody: 32768, maxLinks: 3, maxVersion: 40, maxTitle: 200 };
 const LANGS = ['en', 'fr', 'es', 'zh-Hans'];
 
 /** Checks the parsed body. Returns { ok: true, report } or { ok: false, code }. Pure, so it can be tested. */
@@ -26,13 +25,13 @@ export function checkReport(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, code: 'bad' };
   // Honeypot: a field people never see. Anything in it means a bot filled the form.
   if (body.website) return { ok: false, code: 'spam' };
-  if (typeof body.ms !== 'number' || !(body.ms >= LIMITS.minMs)) return { ok: false, code: 'spam' };
   if (!Object.hasOwn(KINDS, body.kind)) return { ok: false, code: 'bad' };
   if (typeof body.text !== 'string') return { ok: false, code: 'bad' };
   // Drop control characters except tab and newline, and invisible direction and zero-width marks
-  // that could make the public issue read differently from what was sent. Normalize line endings.
+  // that could make the public issue read differently from what was sent.
+  // ZWJ and ZWNJ stay: joined emoji and some scripts (Persian, Hindi) need them. Normalize line endings.
   const text = body.text.replace(/\r\n?/g, '\n')
-    .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim();
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim();
   if (text.length < LIMITS.minText) return { ok: false, code: 'short' };
   if (text.length > LIMITS.maxText) return { ok: false, code: 'long' };
   // Each address counts once (https://www.x.org is one link). Too many is likely spam, but a person
@@ -56,7 +55,9 @@ export function buildIssue(report, labels = []) {
   const chars = typeof Intl !== 'undefined' && Intl.Segmenter
     ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(first), (x) => x.segment)
     : Array.from(first);
-  const short = chars.length > 60 ? chars.slice(0, 60).join('').trimEnd() + '…' : first;
+  let short = chars.length > 60 ? chars.slice(0, 60).join('').trimEnd() + '…' : first;
+  // GitHub refuses titles over 256: many combining marks can make 60 characters very long.
+  if (short.length > LIMITS.maxTitle) short = Array.from(short).slice(0, LIMITS.maxTitle / 2).join('') + '…';
   // Titles are plain text on GitHub, but @names there still notify: break them.
   const title = (KINDS[report.kind] + ' from the app: ' + short).replace(/@/g, '@​');
   const f = fence(report.text);
@@ -115,8 +116,7 @@ export default {
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { ok: false, code: 'bad' }); }
     const r = checkReport(body);
-    // Honeypot filled or sent too fast: pretend it went through, so a bot learns nothing.
-    // (The app itself waits out the minimum time, so a person never lands here.)
+    // Honeypot filled: pretend it went through, so a bot learns nothing.
     if (!r.ok && r.code === 'spam') return json(200, { ok: true });
     if (!r.ok) return json(400, r);
 
@@ -133,7 +133,7 @@ export default {
     if (env.COUNTS) {
       dayKey = 'day:' + new Date().toISOString().slice(0, 10);
       try { used = Number(await env.COUNTS.get(dayKey)) || 0; } catch { /* KV down: no cap */ }
-      if (used >= (Number(env.DAILY_MAX) || 50)) return json(429, { ok: false, code: 'busy' });
+      if (used >= (Number(env.DAILY_MAX) || 50)) return json(429, { ok: false, code: 'daily' });
     }
 
     const issue = buildIssue(r.report, list(env.LABELS));
@@ -149,6 +149,7 @@ export default {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(issue),
+        signal: AbortSignal.timeout(10000),
       });
     } catch { return json(502, { ok: false, code: 'upstream' }); }
     if (!gh.ok) return json(502, { ok: false, code: 'upstream' });

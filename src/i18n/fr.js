@@ -416,6 +416,7 @@ export default {
   'about.err.long': "C’est trop long. Restez sous 4 000 caractères.",
   'about.err.links': "Il y a trop de liens Web. Gardez-en 3 au maximum.",
   'about.err.busy': "Beaucoup de signalements viennent d’arriver. Réessayez dans une minute.",
+  'about.err.daily': "La limite quotidienne de signalements est atteinte. Réessayez demain, ou utilisez GitHub ci-dessous.",
   'about.err.offline': "Vous semblez hors ligne. Votre texte est toujours là : réessayez une fois connecté.",
   'about.err.fail': "L’envoi n’a pas fonctionné. Votre texte est toujours là : réessayez, ou utilisez GitHub ci-dessous.",
   'about.github': "Ou signalez-le plutôt sur GitHub",

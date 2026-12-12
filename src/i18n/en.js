@@ -423,6 +423,7 @@ export default {
   'about.err.long': "That’s too long. Please keep it under 4,000 characters.",
   'about.err.links': "That has too many web links. Please keep it to 3 or fewer.",
   'about.err.busy': "A lot of reports came in just now. Please try again in a minute.",
+  'about.err.daily': "The daily limit for reports has been reached. Please try again tomorrow, or use GitHub below.",
   'about.err.offline': "You seem to be offline. Your text is still here: try again when you’re connected.",
   'about.err.fail': "It couldn’t be sent. Your text is still here: try again, or use GitHub below.",
   'about.github': "Or report it on GitHub instead",

@@ -11,14 +11,13 @@ export const REPORT = {
 };
 export const MIN_TEXT = 10;
 export const MAX_TEXT = 4000;
-export const MIN_FILL_MS = 3000; // matches LIMITS.minMs in worker/report.js
 
 /* global __APP_VERSION__ */
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 
-/** What goes over the wire. website is the hidden honeypot field; ms is how long the form was open. */
-export function reportPayload({ kind, text, lang, website = '', ms = 0 }) {
-  return { kind, text: String(text || '').trim(), version: APP_VERSION, lang, website, ms: Math.round(ms) };
+/** What goes over the wire. website is the hidden honeypot field (empty unless a bot filled it). */
+export function reportPayload({ kind, text, lang, website = '' }) {
+  return { kind, text: String(text || '').trim(), version: APP_VERSION, lang, website };
 }
 
 /** Local check before sending. Returns '' when fine, else an i18n key suffix. */
@@ -31,7 +30,8 @@ export function reportProblem({ kind, text }) {
 }
 
 /** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'links', 'fail'). */
-export async function sendReport(payload, fetchFn = fetch, timeoutMs = 15000) {
+// Longer than the Worker's own 10-second limit on GitHub, so a slow GitHub ends in the Worker's answer, not here.
+export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
   try {
@@ -49,7 +49,7 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 15000) {
     let data = {};
     try { data = await res.json(); } catch { /* not JSON, e.g. a 404 page */ }
     if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
-    if (res.status === 429) return { ok: false, code: 'busy' };
+    if (res.status === 429) return { ok: false, code: data && data.code === 'daily' ? 'daily' : 'busy' };
     if (data && ['short', 'long', 'links'].includes(data.code)) return { ok: false, code: data.code };
     return { ok: false, code: 'fail' };
   } catch {

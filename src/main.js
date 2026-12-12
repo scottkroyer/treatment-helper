@@ -16,7 +16,7 @@ import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { officesFor } from './offices.js';
 import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
-import { REPORT, MAX_TEXT, MIN_FILL_MS, reportPayload, reportProblem, sendReport } from './report.js';
+import { REPORT, MAX_TEXT, reportPayload, reportProblem, sendReport } from './report.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -1097,7 +1097,7 @@ function renderAbout() {
       '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>' +
       '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
       '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
-      '<div class="row"><button class="btn" data-act="reportsend"' + (r.sending ? ' disabled' : '') + '>' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
+      '<div class="row"><button class="btn" data-act="reportsend" aria-disabled="' + r.sending + '">' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
       '<p class="note" id="rp-msg" role="status" aria-live="polite">' + reportMsg() + '</p></div>';
     h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.githubNote')) + '</p>';
   } else {
@@ -1107,8 +1107,7 @@ function renderAbout() {
   $('v-about').innerHTML = h;
 }
 
-// performance.now(), not Date.now(): a clock change on the device can't make a real report look like a bot's.
-function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: performance.now() }; }
+function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false }; }
 
 function reportMsg() {
   const r = app.report;
@@ -1133,7 +1132,7 @@ function showReportState() {
   if (!m) return;
   const html = reportMsg();
   if (m.innerHTML !== html) m.innerHTML = html;
-  if (btn) { btn.disabled = r.sending; btn.textContent = t(r.sending ? 'about.sending' : 'about.send'); }
+  if (btn) { btn.setAttribute('aria-disabled', String(r.sending)); btn.textContent = t(r.sending ? 'about.sending' : 'about.send'); }
   const invalid = (el, on) => { if (on) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
   if (ta) { ta.readOnly = r.sending; invalid(ta, ['short', 'long', 'links'].includes(r.err)); }
   if (set) invalid(set, r.err === 'kind');
@@ -1154,10 +1153,7 @@ async function submitReport() {
     return;
   }
   r.err = ''; r.sending = true; showReportState();
-  // The Worker drops anything sent sooner than this after opening, as bots do: wait out the rest.
-  const wait = MIN_FILL_MS + 200 - (performance.now() - r.openedAt);
-  if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
-  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: performance.now() - r.openedAt }));
+  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '' }));
   r.sending = false;
   if (r !== app.report) return; // erased while sending: the form on screen is a new one
   if (res.ok) {

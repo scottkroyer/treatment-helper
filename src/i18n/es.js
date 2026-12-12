@@ -416,6 +416,7 @@ export default {
   'about.err.long': "Es demasiado largo. Use menos de 4.000 caracteres.",
   'about.err.links': "Tiene demasiados enlaces web. Use 3 o menos.",
   'about.err.busy': "Acaban de llegar muchos informes. Inténtelo de nuevo en un minuto.",
+  'about.err.daily': "Se alcanzó el límite diario de informes. Inténtelo mañana o use GitHub abajo.",
   'about.err.offline': "Parece que no tiene conexión. Su texto sigue aquí: inténtelo de nuevo cuando tenga conexión.",
   'about.err.fail': "No se pudo enviar. Su texto sigue aquí: inténtelo de nuevo o use GitHub abajo.",
   'about.github': "O infórmelo en GitHub",

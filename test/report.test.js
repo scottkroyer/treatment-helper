@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { checkReport, buildIssue, LIMITS } from '../worker/report.js';
 import { REPORT, reportPayload, reportProblem, sendReport } from '../src/report.js';
 
-const good = { kind: 'problem', text: 'The Find page shows nothing for Yukon.', version: '0.1.0+abc1234', lang: 'en', website: '', ms: 9000 };
+const good = { kind: 'problem', text: 'The Find page shows nothing for Yukon.', version: '0.1.0+abc1234', lang: 'en', website: '' };
 
 test('checkReport accepts a normal report and keeps only the known fields', () => {
   const r = checkReport({ ...good, extra: 'x', ip: '1.2.3.4' });
@@ -14,8 +14,6 @@ test('checkReport accepts a normal report and keeps only the known fields', () =
 
 test('checkReport rejects bots, bad kinds and bad lengths', () => {
   assert.equal(checkReport({ ...good, website: 'http://spam' }).code, 'spam');
-  assert.equal(checkReport({ ...good, ms: 500 }).code, 'spam');
-  assert.equal(checkReport({ ...good, ms: undefined }).code, 'spam');
   assert.equal(checkReport({ ...good, text: 'see http://a http://b http://c www.d.com' }).code, 'links');
   assert.equal(checkReport({ ...good, text: 'two https://www.a.org and https://www.b.org links' }).ok, true, 'each address counts once');
   assert.equal(checkReport({ ...good, kind: 'enhancement' }).code, 'bad');
@@ -43,8 +41,10 @@ test('buildIssue fences the text so it cannot break out, ping people or run mark
   assert.ok(body.includes(text));
 });
 
-test('checkReport strips invisible direction and zero-width marks', () => {
+test('checkReport strips invisible direction and zero-width marks, but keeps emoji joins', () => {
   assert.equal(checkReport({ ...good, text: 'abc\u202Eevil\u200Bdef text' }).report.text, 'abcevildef text');
+  const fam = '👨‍👩‍👧 family emoji stays whole';
+  assert.equal(checkReport({ ...good, text: fam }).report.text, fam);
 });
 
 test('buildIssue cuts a joined emoji whole, too', () => {
@@ -156,10 +156,9 @@ test('client: local checks and payload', () => {
   assert.equal(reportProblem({ kind: '', text: 'long enough text' }), 'kind');
   assert.equal(reportProblem({ kind: 'problem', text: ' tiny ' }), 'short');
   assert.equal(reportProblem({ kind: 'suggestion', text: 'long enough text' }), '');
-  const p = reportPayload({ kind: 'problem', text: '  hello there  ', lang: 'es', ms: 1234.6 });
-  assert.deepEqual(Object.keys(p).sort(), ['kind', 'lang', 'ms', 'text', 'version', 'website']);
+  const p = reportPayload({ kind: 'problem', text: '  hello there  ', lang: 'es' });
+  assert.deepEqual(Object.keys(p).sort(), ['kind', 'lang', 'text', 'version', 'website']);
   assert.equal(p.text, 'hello there');
-  assert.equal(p.ms, 1235);
   assert.equal(REPORT.endpoint.startsWith('/'), true, 'same origin, so the CSP allows it');
 });
 
@@ -168,6 +167,7 @@ test('client: sendReport maps answers to messages and only trusts github.com lin
   assert.deepEqual(await sendReport({}, answer(200, { ok: true, url: 'https://github.com/o/r/issues/1' })), { ok: true, url: 'https://github.com/o/r/issues/1' });
   assert.deepEqual(await sendReport({}, answer(200, { ok: true, url: 'javascript:alert(1)' })), { ok: true, url: '' });
   assert.equal((await sendReport({}, answer(429, { ok: false, code: 'busy' }))).code, 'busy');
+  assert.equal((await sendReport({}, answer(429, { ok: false, code: 'daily' }))).code, 'daily');
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'short' }))).code, 'short');
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'links' }))).code, 'links');
   assert.equal((await sendReport({}, answer(404, '<html>Not found</html>'))).code, 'fail');
@@ -204,8 +204,14 @@ test('worker daily cap counts per date only and stops at DAILY_MAX', async () =>
   const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
   await withFetch(async (calls) => {
     for (let i = 0; i < 3; i++) assert.equal((await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '2' })).status, i < 2 ? 200 : 429);
+    assert.equal((await (await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: '2' })).json()).code, 'daily');
     assert.equal(calls.length, 2);
     assert.deepEqual([...store.keys()], ['day:' + new Date().toISOString().slice(0, 10)]);
     assert.equal(store.values().next().value, '2');
   }, async () => new Response('{}', { status: 201 }));
+});
+
+test('buildIssue keeps titles under GitHub\'s limit even with many combining marks', () => {
+  const { title } = buildIssue({ kind: 'problem', text: ('a' + '\u0301'.repeat(10)).repeat(60), version: '1', lang: 'en' });
+  assert.ok(title.length < 256, String(title.length));
 });
