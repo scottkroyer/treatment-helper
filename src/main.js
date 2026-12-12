@@ -1313,7 +1313,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
-  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly') app.pin = null; // a filter change ends a program shown by an assistant
+  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly' || el.name === 'paystep') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
   if (el.name === 'paystep') {
     const u = setPay(el.value, true); renderToday();
@@ -1609,7 +1609,7 @@ async function start() {
   // The region is checked against the dataset once it loads (see loadData), so an unknown code changes nothing.
   if (want && /^(US|CA)-[A-Z]{2}$/.test(want)) {
     app.wantRegion = want;
-    if (pr.country !== want.slice(0, 2)) { pr.country = want.slice(0, 2); pr.region = ''; save(); }
+    if (pr.country !== want.slice(0, 2)) { pr.country = want.slice(0, 2); pr.region = ''; pr.pay = cleanPay(pr.pay, pr.country); if (!pr.pay) pr.payOnly = false; save(); }
   }
   if (want != null) history.replaceState(null, '', location.pathname + location.hash);
   setLang(pr.lang || detectLang(navigator.languages || [navigator.language]));
