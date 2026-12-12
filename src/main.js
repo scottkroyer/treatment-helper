@@ -154,7 +154,7 @@ function ensureData() {
     need.delete('*');
     // Every region of the country, once its list of regions is known (the first load brings it).
     if (same && !app.dataAllTried) { app.dataAllTried = true; app.dataAllNow = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
-    else keepWhole = !app.dataAllTried;
+    else keepWhole = !(same && app.dataAllTried);
   }
   const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
@@ -195,8 +195,10 @@ async function loadData(c, regions, keepWhole) {
   // switching country in Find.
   if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
   renderDataWarn();
-  // Only a place was added on Find: redraw just the results, so focus stays in the filters.
-  if (added && app.view === 'find') renderResults(); else render();
+  // Only places were added: redraw just Find's results, so focus stays in the filters. Other screens are
+  // not redrawn under the person (a half-typed note, an open panel); they use the new data when next shown.
+  if (!added) render();
+  else if (app.view === 'find') renderResults();
   // The person picked another place while this load ran: load that one too.
   // Not after a failed load: that would retry forever. Picking a place or Try again loads again.
   if (r.bundle) await ensureData();
@@ -1693,8 +1695,10 @@ document.addEventListener('change', async (ev) => {
         S.migrateAliases(app.state, (x) => resolveId(app.index, x));
         S.refreshSnapshots(app.state, (x) => { const rid = resolveId(app.index, x); return rid ? app.index.byId.get(rid) : null; });
       }
-      save(); applyStatic(); ensureData(); render();
+      save(); applyStatic(); const loading = ensureData(); render();
       const m = $('bk-msg'); if (m) m.textContent = done; // after render, which rebuilt Settings
+      // A load for another country redraws Settings: say it again once that is done.
+      loading.then(() => { const m2 = $('bk-msg'); if (m2 && !m2.textContent) m2.textContent = done; });
     } catch { const m = $('bk-msg'); if (m) m.textContent = t('set.restoreBad'); }
     el.value = '';
   }

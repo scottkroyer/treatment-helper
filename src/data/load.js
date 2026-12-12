@@ -78,8 +78,10 @@ export function checkRegionPart(part, country, region, version) {
 // sha256 -> {data, saved}: saved = also on the device (an assistant's lookups are not saved).
 const seen = new Map();
 let seenVersion = '';
+// key ('core:US', 'region:US-MN') -> data last read on this page, for when the index can't be fetched later.
+const lastRead = new Map();
 /** Forget what this page has read (after Erase everything, so parts are saved on the device again). */
-export function resetDataMemory() { seen.clear(); seenVersion = ''; generation++; }
+export function resetDataMemory() { seen.clear(); lastRead.clear(); seenVersion = ''; generation++; }
 // Bumped by resetDataMemory: a fetch that was running during Erase everything must not save afterwards.
 let generation = 0;
 
@@ -92,11 +94,14 @@ async function getPart(fetchImpl, key, info, check, persist) {
   const gen = generation;
   const hit = seen.get(info.sha256);
   if (hit) {
-    if (persist && !hit.saved) { await db.set(key, { sha256: info.sha256, data: hit.data }); hit.saved = true; }
+    if (persist && !hit.saved) { await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = true; }
+    if (persist) lastRead.set(key, hit.data);
     return { data: hit.data, stale: false };
   }
   const last = persist ? await db.get(key) : null;
-  if (last && last.sha256 === info.sha256 && last.data) { seen.set(info.sha256, { data: last.data, saved: true }); return { data: last.data, stale: false }; }
+  if (last && last.sha256 === info.sha256 && last.data) {
+    if (gen === generation) { seen.set(info.sha256, { data: last.data, saved: true }); lastRead.set(key, last.data); }
+    return { data: last.data, stale: false }; }
   try {
     const res = await fetchImpl(BASE + 'parts/' + info.file);
     if (!res.ok) throw new Error(key + ' ' + res.status);
@@ -108,7 +113,7 @@ async function getPart(fetchImpl, key, info, check, persist) {
     if (bad) throw new Error(bad);
     if (gen !== generation) throw new Error('erased');
     if (persist) await db.set(key, { sha256: info.sha256, data });
-    seen.set(info.sha256, { data, saved: persist });
+    if (gen === generation) { seen.set(info.sha256, { data, saved: persist }); if (persist) lastRead.set(key, data); }
     return { data, stale: false };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
@@ -123,21 +128,24 @@ function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map(
 async function loadSaved(country, regions, persist, error) {
   const failed = [];
   if (!persist) return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
-  const core = await db.get('core:' + country);
-  if (!core || !core.data) {
-    // Saved by an earlier version of the app: the whole country in one copy.
-    const whole = await db.get('bundle:' + country);
+  // What this page already read comes first (it may not have fit in the device's storage), then the device.
+  const saved = async (key) => { if (lastRead.has(key)) return lastRead.get(key); const v = await db.get(key); return v && v.data; };
+  const core = await saved('core:' + country);
+  // Saved by an earlier version of the app: the whole country in one copy (kept until every region has its own).
+  const whole = await db.get('bundle:' + country);
+  if (!core) {
     if (whole && whole.bundle) return { bundle: whole.bundle, stale: true, error, regions: wholeRegions(whole.bundle, regions), failed };
     return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
   }
   const programs = [];
   const loaded = [];
   for (const code of regions) {
-    const part = await db.get('region:' + code);
-    if (part && part.data && !checkRegionPart(part.data, country, code)) { programs.push(...part.data.programs); loaded.push(code); }
+    const part = await saved('region:' + code);
+    if (part && !checkRegionPart(part, country, code)) { programs.push(...part.programs); loaded.push(code); }
+    else if (whole && whole.bundle) { programs.push(...whole.bundle.programs.filter((p) => p.region === code)); loaded.push(code); }
     else failed.push(code);
   }
-  return { bundle: { ...core.data, programs }, stale: true, error, regions: loaded, failed };
+  return { bundle: { ...core, programs }, stale: true, error, regions: loaded, failed };
 }
 
 /**

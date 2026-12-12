@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { splitDataset } from '../scripts/split-data.mjs';
 import { loadCountry } from '../src/data/load.js';
 
-const parts = splitDataset(new URL('../public/data', import.meta.url).pathname);
+const parts = splitDataset(fileURLToPath(new URL('../public/data', import.meta.url)));
 const index = JSON.parse(parts['index.json']);
 const US = JSON.parse(readFileSync(new URL('../public/data/US.json', import.meta.url)));
 const CA = JSON.parse(readFileSync(new URL('../public/data/CA.json', import.meta.url)));
@@ -112,4 +113,13 @@ test('a host that answers the index with the app page falls back to the whole-co
   assert.equal(r.bundle.programs.length, CA.programs.length);
   assert.ok(r.regions.includes('CA-ON'));
   assert.deepEqual(r.failed, []);
+});
+
+test('offline, a region with no copy of its own comes from the older whole-country copy', async () => {
+  const db = await import('../src/store/db.js');
+  await db.set('bundle:CA', { datasetVersion: CA.datasetVersion, bundle: CA });
+  const off = await loadCountry('CA', async () => { throw new Error('offline'); }, { regions: ['CA-ON', 'CA-AB'] });
+  assert.deepEqual(off.regions.sort(), ['CA-AB', 'CA-ON']);
+  assert.equal(off.bundle.programs.length, CA.programs.filter((p) => p.region === 'CA-AB' || p.region === 'CA-ON').length);
+  await db.del('bundle:CA');
 });

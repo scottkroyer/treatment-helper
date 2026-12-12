@@ -111,7 +111,8 @@ function datasetParts() {
         try { path = decodeURIComponent((req.url || '').split('?')[0]); } catch { return next(); }
         const i = path.indexOf('/' + PARTS_DIR);
         if (i < 0) return next();
-        const buf = get()[path.slice(i + 1 + PARTS_DIR.length)];
+        const files = get(), name = path.slice(i + 1 + PARTS_DIR.length);
+        const buf = Object.hasOwn(files, name) ? files[name] : null;
         if (!buf) { res.statusCode = 404; return res.end(); }
         res.setHeader('Content-Type', 'application/json');
         res.end(buf);
