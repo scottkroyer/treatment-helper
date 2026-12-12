@@ -11,7 +11,6 @@ export default {
   'app.offlineData': 'Informations sur les programmes enregistrées le {date}.',
 
   'nav.today': 'Aujourd’hui',
-  'nav.home': 'Accueil (Aujourd’hui)',
   'nav.find': 'Trouver un programme',
   'nav.crisisTab': 'Crise',
   'nav.findTab': 'Programmes',
@@ -398,4 +397,8 @@ export default {
   'priv.toSettings': "Changer le site ou désactiver le balayage",
   'set.swipe': "Balayer sur le côté pour quitter vite (téléphones et tablettes)",
   'set.swipeHint': "Un balayage rapide vers la gauche ou la droite ouvre le site ci-dessus. Désactivez-le s’il se déclenche par accident.",
+  'about.title': "À propos",
+  'about.report': "Signaler un problème",
+  'about.reportNote': "Ouvre GitHub dans un nouvel onglet. Il faut un compte GitHub gratuit, et ce que vous y écrivez est public : n’y mettez rien de personnel.",
+  'about.repo': "Code source sur GitHub",
 };

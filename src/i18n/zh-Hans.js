@@ -11,7 +11,6 @@ export default {
   'app.offlineData': '显示 {date} 保存的项目信息。',
 
   'nav.today': '今天',
-  'nav.home': '首页（今天）',
   'nav.find': '查找项目',
   'nav.crisisTab': '危机求助',
   'nav.findTab': '项目',
@@ -398,4 +397,8 @@ export default {
   'priv.toSettings': "更改网站或关闭横扫",
   'set.swipe': "横扫屏幕快速离开（手机和平板）",
   'set.swipeHint': "快速向左或向右横扫屏幕会打开上面的网站。如果容易误触，可以关闭此项。",
+  'about.title': "关于",
+  'about.report': "报告问题",
+  'about.reportNote': "在新标签页中打开 GitHub。需要免费的 GitHub 账号，您在那里写的内容是公开的，请不要包含任何个人信息。",
+  'about.repo': "GitHub 上的源代码",
 };

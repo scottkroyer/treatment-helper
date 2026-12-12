@@ -12,7 +12,6 @@ export default {
   'app.offlineData': 'Showing saved program information from {date}.',
 
   'nav.today': 'Today',
-  'nav.home': 'Home (Today)',
   'nav.find': 'Find programs',
   'nav.crisisTab': 'Crisis',
   'nav.findTab': 'Programs',
@@ -405,4 +404,8 @@ export default {
   'priv.toSettings': "Change the site or turn off the swipe",
   'set.swipe': "Swipe sideways to leave quickly (phones and tablets)",
   'set.swipeHint': "A fast swipe left or right across the screen opens the site above. Turn this off if it happens by accident.",
+  'about.title': "About",
+  'about.report': "Report an issue",
+  'about.reportNote': "Opens GitHub in a new tab. You need a free GitHub account, and what you write there is public, so don’t include anything personal.",
+  'about.repo': "Source code on GitHub",
 };

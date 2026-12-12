@@ -23,7 +23,8 @@ function quickExit() {
 }
 
 let renderedDay = '';
-const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings', 'privacy'];
+const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings', 'privacy', 'about'];
+const REPO_URL = 'https://github.com/scottkroyer/treatment-helper';
 const TOAST_MS = 4000; // long enough to read under stress
 const UNDO_MS = 10000;
 const PROTO_KEY = 'mn-wtt-v1';
@@ -766,8 +767,20 @@ function renderSettings() {
     '<label class="btn ghost" for="restore">' + esc(t('set.backupLoad')) + '</label><input type="file" id="restore" accept="application/json,.json,.txt" hidden></div>' +
     '<p class="note muted" id="bk-msg" role="status"></p><p class="note muted small">' + esc(t('set.sharedDevice')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
-  h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note muted">' + esc(t('app.tagline')) + '</p></div></div>';
   $('v-settings').innerHTML = h;
+}
+
+/* ---------- About ---------- */
+// What the app is, the same disclaimer as the page footer, and where to report a problem.
+// Plain links: nothing leaves the device until the person taps one.
+function renderAbout() {
+  let h = '<h2 class="viewtitle">' + esc(t('about.title')) + '</h2>';
+  h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note">' + esc(t('app.tagline')) + '</p></div></div>';
+  h += '<div class="card">' + ['footer.organizer', 'footer.confirm', 'footer.translation'].map((k) => t(k)).filter(Boolean).map((x) => '<p class="note">' + esc(x) + '</p>').join('') + '</div>';
+  h += '<div class="card"><div class="row first"><a class="btn" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t('about.report')) + '</a></div>' +
+    '<p class="hint">' + esc(t('about.reportNote')) + '</p>' +
+    '<p class="note"><a href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></p></div>';
+  $('v-about').innerHTML = h;
 }
 
 /* ---------- Privacy ---------- */
@@ -841,15 +854,15 @@ function render() {
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-  document.querySelectorAll('nav a, #crisisbtn, #settingsbtn, #privline').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy })[v]();
+  document.querySelectorAll('nav a, #settingsbtn, #aboutbtn, #privline').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy, about: renderAbout })[v]();
   placeFooter();
   renderSum();
   renderCallAsk();
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
   const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
-  if (bar && !cur) bar.scrollLeft = 0; // Settings and Privacy are not section tabs
+  if (bar && !cur) bar.scrollLeft = 0; // Settings, Privacy and About are not section tabs
   if (cur) {
     const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
     if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;
@@ -1282,7 +1295,7 @@ document.addEventListener('click', (ev) => {
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
   app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
-  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // Home also closes any call panel left open on My list
+  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // The Today tab also closes any call panel left open on My list
   route(); window.scrollTo(0, 0);
   const m = $('app'); if (m) m.focus({ preventScroll: true });
 }, true);

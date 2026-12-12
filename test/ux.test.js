@@ -84,8 +84,12 @@ test('privacy: padlock link opens its own page; no first-run box', async () => {
   assert.match(html, /<section id="v-privacy" hidden>/);
   assert.doesNotMatch(html, /id="intro"|data-act="introok"/);
   assert.match(html.match(/<button[^>]*id="exit"[^>]*>/)[0], /aria-label="Leave quickly"/, 'exit icon has a name');
+  assert.match(html, /<a href="#about" class="home-btn about-btn" id="aboutbtn" data-v="about"[^>]*aria-label="About"/, 'info icon opens About');
+  assert.ok(html.indexOf('id="aboutbtn"') < html.indexOf('id="settingsbtn"'), 'info icon is left of the gear');
+  assert.doesNotMatch(html, /id="home"/, 'Home icon removed');
+  assert.match(html, /<section id="v-about" hidden>/);
   const { _tables } = await import('../src/i18n/index.js');
-  for (const tb of Object.values(_tables)) { for (const k of ['app.private', 'priv.leaveTitle', 'priv.leaveSwipe', 'set.swipe']) assert.ok(tb[k], k); }
+  for (const tb of Object.values(_tables)) { for (const k of ['app.private', 'priv.leaveTitle', 'priv.leaveSwipe', 'set.swipe', 'about.title', 'about.report', 'about.reportNote', 'about.repo']) assert.ok(tb[k], k); }
 });
 
 test('swipe to leave: only a fast, long, mostly sideways swipe, either direction', async () => {

@@ -11,7 +11,6 @@ export default {
   'app.offlineData': 'Mostrando información guardada el {date}.',
 
   'nav.today': 'Hoy',
-  'nav.home': 'Inicio (Hoy)',
   'nav.find': 'Buscar programas',
   'nav.crisisTab': 'Crisis',
   'nav.findTab': 'Programas',
@@ -398,4 +397,8 @@ export default {
   'priv.toSettings': "Cambiar el sitio o desactivar el deslizamiento",
   'set.swipe': "Deslizar de lado para salir rápido (teléfonos y tabletas)",
   'set.swipeHint': "Un deslizamiento rápido hacia la izquierda o la derecha abre el sitio de arriba. Desactívelo si se activa por accidente.",
+  'about.title': "Acerca de",
+  'about.report': "Informar de un problema",
+  'about.reportNote': "Abre GitHub en una pestaña nueva. Necesita una cuenta gratuita de GitHub, y lo que escriba allí es público, así que no incluya nada personal.",
+  'about.repo': "Código fuente en GitHub",
 };
