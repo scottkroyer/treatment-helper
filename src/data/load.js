@@ -94,14 +94,14 @@ async function getPart(fetchImpl, key, info, check, persist) {
   const gen = generation;
   const hit = seen.get(info.sha256);
   if (hit) {
-    if (persist && !hit.saved) { await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = true; }
+    if (persist && !hit.saved) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok; }
     if (persist) lastRead.set(key, hit.data);
-    return { data: hit.data, stale: false };
+    return { data: hit.data, stale: false, saved: hit.saved };
   }
   const last = persist ? await db.get(key) : null;
   if (last && last.sha256 === info.sha256 && last.data) {
     if (gen === generation) { seen.set(info.sha256, { data: last.data, saved: true }); lastRead.set(key, last.data); }
-    return { data: last.data, stale: false }; }
+    return { data: last.data, stale: false, saved: true }; }
   try {
     const res = await fetchImpl(BASE + 'parts/' + info.file);
     if (!res.ok) throw new Error(key + ' ' + res.status);
@@ -112,9 +112,10 @@ async function getPart(fetchImpl, key, info, check, persist) {
     const bad = check(data);
     if (bad) throw new Error(bad);
     if (gen !== generation) throw new Error('erased');
-    if (persist) await db.set(key, { sha256: info.sha256, data });
-    if (gen === generation) { seen.set(info.sha256, { data, saved: persist }); if (persist) lastRead.set(key, data); }
-    return { data, stale: false };
+    // db.set is false when the device's storage is full (the part is then kept in memory only).
+    const saved = persist ? await db.set(key, { sha256: info.sha256, data }) : false;
+    if (gen === generation) { seen.set(info.sha256, { data, saved }); if (persist) lastRead.set(key, data); }
+    return { data, stale: false, saved };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
     throw e;
@@ -159,7 +160,8 @@ async function loadSaved(country, regions, persist, error) {
  * provinces only (the dataset is split by region at build time; see scripts/split-data.mjs).
  * Returns {bundle, stale, error, regions, failed}: bundle has the usual shape with programs from the
  * loaded regions only; regions = codes whose programs are in it; failed = codes that could not be loaded.
- * stale = true when any part came from an older copy on the device. split = true when it came from data/parts/.
+ * stale = true when any part came from an older copy on the device. split = true when it came from data/parts/;
+ * saved = true when every part is stored on the device.
  * persist = false: nothing is read from or saved on the device (an assistant asked about another country).
  */
 export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [] } = {}) {
@@ -207,7 +209,9 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
     else { failed.push(g.code); error = error || g.error; }
   });
   // The whole-country copy an earlier version of the app kept (17 MB for the US) is no longer needed.
-  return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed, split: true };
+  // saved: every part of this load is on the device (so an older whole-country copy may go).
+  const saved = !!core.saved && got.every((g) => !g.data || g.saved || !g.data.region);
+  return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed, split: true, saved };
 }
 
 /** Build lookups: id -> program, alias -> canonical id, region code -> region. */

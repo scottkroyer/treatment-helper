@@ -77,6 +77,7 @@ const app = {
 let saveTimer = 0;
 let persistAsked = false;
 function save(quiet = true) {
+  if (app.wiping) return; // Erase everything is running: nothing may be written back
   // Any later change ends a pending Undo, so Undo can't roll back something saved after it.
   if (app.undo && !app.restoring) { app.undo = null; $('toast').classList.remove('on'); }
   clearTimeout(saveTimer);
@@ -144,6 +145,7 @@ function regionLoaded(code) { return !!(app.index.bundle && app.dataRegions.has(
  * (see neededRegions). While a load is running, callers wait on that same load.
  */
 function ensureData() {
+  if (app.wiping) return Promise.resolve();
   if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
   if (!c) return Promise.resolve();
@@ -167,6 +169,7 @@ async function loadData(c, regions, all) {
   try { r = await loadCountry(c, fetch, { regions }); }
   catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
   finally { app.dataLoading = false; }
+  if (app.wiping) return; // Erase everything started while this loaded: keep nothing from it
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
   if (app.dataCountry !== c) app.dataAllTried = false;
@@ -185,7 +188,7 @@ async function loadData(c, regions, all) {
   if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
   // After a complete, current look through the whole country: note on saved programs it didn't have, so
   // they don't make every later visit download the whole country again.
-  if (all && r.bundle && !r.stale && !app.dataFailed.size) {
+  if (all && r.bundle && !r.stale && r.bundle.regions.every((x) => app.dataRegions.has(x.code))) {
     let noted = false;
     Object.entries(app.state.myPrograms).forEach(([id, mp]) => {
       if (mp.custom || id.startsWith('custom:') || id.startsWith('proto:') || (mp.snap && mp.snap.region) || resolveId(app.index, id)) return;
@@ -195,7 +198,7 @@ async function loadData(c, regions, all) {
   }
   // The whole-country copy an earlier version of the app kept (17 MB for the US) goes once every place
   // the app needs has its own copy on the device.
-  if (r.split && !r.stale && !app.dataFailed.size && ![...neededRegions(c)].some((x) => x === '*' || !app.dataRegions.has(x))) dropWholeCopy(c);
+  if (r.split && r.saved && !r.stale && !app.dataFailed.size && ![...neededRegions(c)].some((x) => x === '*' || !app.dataRegions.has(x))) dropWholeCopy(c);
   renderDataWarn();
   // Only places were added: redraw just Find's results, so focus stays in the filters. Other screens are
   // not redrawn under the person (a half-typed note, an open panel); they use the new data when next shown.
@@ -1521,13 +1524,15 @@ document.addEventListener('click', async (ev) => {
     if (b.getAttribute('data-armed')) {
       cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
       clearTimeout(saveTimer); // and a save still queued can't write the old data back
-      resetDataMemory(); // first, so a load still running can't save after the erase; then later loads save again
-      await db.clearAll();
+      app.wiping = true; // before any wait: no load or save may start or write until the erase is done
+      resetDataMemory(); // so a load still running can't save after the erase; then later loads save again
+      try { await db.clearAll(); } catch { /* still finish the erase below */ }
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
+      app.wiping = false;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.dataRegions = new Set(); app.dataFailed = new Set(); app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
@@ -1614,7 +1619,14 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.id === 'region') {
     pr.region = el.value; app.limit = 25; save();
-    if (pr.region) { app.dataFailed.delete(pr.region); ensureData(); }
+    // Fetch the place's programs: at once for a tap; with arrow keys (a change event on each step), only once
+    // the person stops on one, so stepping through the list doesn't download every state passed.
+    clearTimeout(app.regionTimer);
+    if (pr.region) {
+      app.dataFailed.delete(pr.region);
+      if (app.regionPointer) ensureData();
+      else app.regionTimer = setTimeout(() => { if (app.state.profile.region === pr.region) ensureData(); }, 600);
+    }
     // On wide screens the filters stay beside the results, and arrow keys keep stepping through the list.
     // With the keyboard, browsers fire change on each arrow key, so only a pointer pick folds; "Show results" folds otherwise.
     const byPointer = app.regionPointer; app.regionPointer = false;
