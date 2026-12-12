@@ -174,6 +174,13 @@ async function loadSaved(country, regions, readSaved, error) {
   return { bundle: { ...core, programs }, stale: true, error, regions: loaded, failed };
 }
 
+/** No split files: the whole-country file, else (say a brief deploy error) the split copies on the device. */
+async function whole(country, fetchImpl, persist, readSaved, want) {
+  const r = await loadWhole(country, fetchImpl, { persist });
+  if (r.bundle) return { ...r, regions: wholeRegions(r.bundle, want), failed: [] };
+  return loadSaved(country, want, readSaved, r.error);
+}
+
 /**
  * Load a country's crisis lines, regions and local offices, plus the programs of the given states or
  * provinces only (the dataset is split by region at build time; see scripts/split-data.mjs).
@@ -189,19 +196,13 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
   let index;
   try {
     const res = await fetchImpl(BASE + 'parts/index.json', { cache: 'no-cache' });
-    if (res.status === 404) {
-      const r = await loadWhole(country, fetchImpl, { persist });
-      return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
-    }
+    if (res.status === 404) return await whole(country, fetchImpl, persist, readSaved, want);
     if (!res.ok) throw new Error('index ' + res.status);
     // A host that answers every path with the app page (status 200) has no split files either. A body that
     // could not be read (a dropped connection) is a network failure, not that: the device copies are used.
     const text = typeof res.text === 'function' ? await res.text() : null;
     try { index = text == null ? await res.json() : JSON.parse(text); } catch (e) { if (text == null && !(e instanceof SyntaxError)) throw e; index = null; }
-    if (!index || typeof index.countries !== 'object') {
-      const r = await loadWhole(country, fetchImpl, { persist });
-      return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
-    }
+    if (!index || typeof index.countries !== 'object') return await whole(country, fetchImpl, persist, readSaved, want);
     if (majorOf(index.schemaVersion) !== SUPPORTED_MAJOR) throw new Error('unknown schema ' + index.schemaVersion);
   } catch (e) {
     return loadSaved(country, want, readSaved, String(e && e.message || e));

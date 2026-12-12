@@ -197,7 +197,9 @@ async function loadData(c, regions, all) {
   if (app.dataCountry !== c) app.dataAllTried = false;
   // Nothing came back for a load that only added places: keep what is already shown, and mark those places failed.
   if (!r.bundle && app.dataCountry === c && app.index.bundle) {
-    app.dataFailed = new Set([...app.dataFailed, ...regions.filter((x) => !app.dataRegions.has(x))]);
+    // Also places picked while it ran (a follow-up load would have asked for them), so none waits on "Loading…".
+    const waiting = [...neededRegions(c)].filter((x) => x !== '*' && !app.dataRegions.has(x));
+    app.dataFailed = new Set([...app.dataFailed, ...regions.filter((x) => !app.dataRegions.has(x)), ...waiting]);
     renderDataWarn();
     if (app.view === 'find') renderResults();
     return;
@@ -213,7 +215,9 @@ async function loadData(c, regions, all) {
   app.dataError = r.bundle ? '' : r.error || 'unavailable';
   if (app.wantRegion && app.index.regions.has(app.wantRegion)) { app.state.profile.region = app.wantRegion; app.filtersOpen = false; saveInBackground(); }
   app.wantRegion = null;
-  if (r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id))) saveInBackground();
+  // Re-keyed saved programs: a screen showing the old ids must be redrawn, even after a load that only added places.
+  const rekeyed = !!r.bundle && S.migrateAliases(app.state, (id) => resolveId(app.index, id));
+  if (rekeyed) saveInBackground();
   // Keep each saved program's name, phones and address with the list, so they still show after
   // switching country in Find.
   if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
@@ -233,7 +237,7 @@ async function loadData(c, regions, all) {
   renderDataWarn();
   // Only places were added: redraw just Find's results, so focus stays in the filters. Other screens are
   // not redrawn under the person (a half-typed note, an open panel); they use the new data when next shown.
-  if (!added) render();
+  if (!added || rekeyed) render();
   else if (app.view === 'find') renderResults();
   // The person picked another place while this load ran: load that one too. Not awaited, so whoever waits
   // on this load (an assistant, the country picker) isn't held up by a follow-up such as a whole-country look.
