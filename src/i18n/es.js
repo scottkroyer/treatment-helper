@@ -448,7 +448,7 @@ export default {
   'say.meds.me': "Hola, llamo por mi receta de [medicamento]. Empiezo un programa de tratamiento el [fecha] y necesito suficiente hasta entonces. ¿Puedo resurtirla antes o recibir una cantidad mayor? Si mi seguro o plan de medicamentos tiene que aprobarlo, ¿pueden pedirlo ustedes, o debe llamar quien me la recetó?",
   'say.meds.helper': "Hola, me llamo [su nombre]. Llamo por [nombre de la persona], por su receta de [medicamento]. Empieza un programa de tratamiento el [fecha] y necesita suficiente hasta entonces. ¿Se puede resurtir antes o darle una cantidad mayor? Si su seguro o plan de medicamentos tiene que aprobarlo, ¿pueden pedirlo ustedes, o debe llamar quien se la recetó?",
   'say.meds.note': "Algunos medicamentos solo se pueden resurtir unos días antes. Si necesita más, pregunte a quien se los recetó.",
-  'say.ready.me': "Tenga a mano: su número de teléfono, cómo va a pagar la persona, los días y horas en que la persona está libre, y si necesita transporte.",
-  'say.ready.helper': "Tenga a mano: el número de teléfono de la persona, cómo va a pagar la persona, los días y horas en que la persona está libre, y si necesita transporte.",
+  'say.ready.me': "Tenga a mano: su número de teléfono, cómo va a pagar, los días y horas en que está libre, y si necesita transporte.",
+  'say.ready.helper': "Tenga a mano: el número de teléfono de la persona, cómo va a pagar ella, cuándo está libre y si necesita transporte.",
   'say.helperNote': "Es posible que el programa necesite hablar con la persona, o tener su permiso, antes de dar detalles. Ayuda si está con usted durante la llamada.",
 };
