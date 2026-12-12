@@ -219,3 +219,51 @@ test('coverage: one answer ticks the step, narrows Programs and keeps programs w
     .concat(Object.keys(PAY_TAGS).flatMap((v) => ['pay.only.' + v, 'pay.takes.' + v]));
   for (const k of keys) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
 });
+
+test('get ready tools: packing list, reminders before intake, maps links and clean saved data', async () => {
+  const R = await import('../src/ready.js');
+  const { stepActions } = await import('../src/stepactions.js');
+  const st = S.emptyState();
+  assert.deepEqual(st.meds, []);
+  assert.deepEqual(R.packItems(st).map((r) => r.key), ['meds', ...R.PACK_FIXED]);
+  st.papers.find((p) => p.id === 'id').have = 'yes';
+  st.papers.find((p) => p.id === 'prescriptions').have = 'yes';
+  st.meds.push({ id: 'm1', name: 'Sertraline', dose: '50 mg', prescriber: '', pharmacy: '' });
+  assert.deepEqual(R.packItems(st).map((r) => r.key).slice(0, 3), ['paper:id', 'meds', 'medlist'], 'prescriptions fold into "your medications"');
+  assert.equal(R.nextIntake(st, '2026-12-12'), null);
+  assert.equal(stepActions(st, 'meds', '2026-12-12').buttons.length, 1, 'no intake date: no refill reminder');
+  S.addProgram(st, 'a');
+  S.addAppointment(st, { myProgramId: 'a', due: '2026-12-15' });
+  assert.equal(R.nextIntake(st, '2026-12-12').due, '2026-12-15');
+  assert.equal(stepActions(st, 'meds', '2026-12-12').buttons[1].go, 'refill');
+  assert.equal(R.reminderDue('2026-12-15', 7, '2026-12-12'), '2026-12-12', 'never before today');
+  assert.equal(R.reminderDue('2026-12-15', 1, '2026-12-12'), '2026-12-14');
+  assert.equal(R.mapsUrl('1 Main St, Duluth, MN', true), 'https://maps.apple.com/?daddr=1%20Main%20St%2C%20Duluth%2C%20MN');
+  assert.ok(R.mapsUrl('x', false).startsWith('https://www.google.com/maps/dir/?api=1&destination='));
+  assert.equal(R.mapsUrl('  ', true), '');
+  const intake = R.nextIntake(st, '2026-12-12');
+  let n2 = 0; const mkId = () => 'r' + (++n2);
+  const ride = R.setIntakeReminder(st, 'ride', intake, '2026-12-12', mkId);
+  assert.equal(ride.due, '2026-12-14');
+  assert.equal(R.setIntakeReminder(st, 'ride', intake, '2026-12-12', mkId), ride, 'one reminder per intake');
+  intake.due = '2026-12-20';
+  assert.equal(R.syncIntakeReminders(st, '2026-12-12'), true);
+  assert.equal(ride.due, '2026-12-19', 'moves with a rescheduled intake');
+  assert.equal(R.syncIntakeReminders(st, '2026-12-12'), false);
+  S.deleteTask(st, intake.id);
+  R.syncIntakeReminders(st, '2026-12-12');
+  assert.ok(!st.tasks.some((x) => x.kind === 'ride'), 'gone with a deleted intake');
+  st.papers.find((p) => p.id === 'meds').have = 'yes';
+  assert.ok(!R.packItems(st).some((r) => r.key === 'paper:meds'), 'the medication list is not listed twice');
+  const n = S.normalize({ meds: [{ id: 'm', name: 5, dose: 'x' }, 'junk'], ready: { away: { 'kids.care': true, 'bogus.x': true }, awayNotes: { pets: 'Sam' }, rideAsked: 'yes' } });
+  assert.deepEqual(n.meds, [{ id: 'm', name: '', dose: 'x', prescriber: '', pharmacy: '' }]);
+  assert.deepEqual(n.ready.away, { 'kids.care': true });
+  assert.equal(n.ready.awayNotes.pets, 'Sam');
+  assert.equal(n.ready.rideAsked, false);
+  const langs = ['en', 'fr', 'es', 'zh-Hans'];
+  const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
+  const keys = Object.values(R.STEP_TOOL).map((x) => 'tool.' + x)
+    .concat(Object.entries(R.AWAY).flatMap(([g, items]) => ['away.' + g, ...items.map((i) => 'away.' + g + '.' + i)]))
+    .concat(R.PACK_FIXED.map((k) => 'pack.' + k), R.MED_FIELDS.map((f) => 'med.' + f), ['task.ride', 'task.refill', 'act.refill', 'ride.mapsNote.apple', 'ride.mapsNote.google']);
+  for (const k of keys) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
+});

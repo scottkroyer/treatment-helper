@@ -1,6 +1,8 @@
 // The buttons under each step on the Plan, and the short progress line beside them.
 // Pure: takes state and a date, returns plain data. main.js renders it and carries out each "go".
 
+import { nextIntake } from './ready.js';
+
 /** Service tags behind the Programs filters that steps open. */
 export const SERVICE_SETS = {
   // Few programs tag 'assessment', but outpatient programs often do one at intake; the banner says to call and ask.
@@ -53,7 +55,9 @@ export function stepActions(state, stepId, day) {
       const anyWait = ids.some((id) => state.myPrograms[id].status === 'wait');
       return anyWait ? { buttons: [b('mine:wait', 'act.checkins', true)], meta: next ? { key: 'prog.nextCheckin', params: { date: next } } : null } : { buttons: [], meta: null };
     }
-    case 'docs': case 'meds': return { buttons: [{ href: '#papers', label: 'act.papers', primary: true }], meta: null };
+    case 'docs': return { buttons: [{ href: '#papers', label: 'act.papers', primary: true }], meta: null };
+    // With an intake date, a reminder a week before to check the medication lasts.
+    case 'meds': return { buttons: [{ href: '#papers', label: 'act.papers', primary: true }].concat(nextIntake(state, day) ? [b('refill', 'act.refill')] : []), meta: null };
     case 'intakeday': {
       const any = ids.some((id) => state.myPrograms[id].status === 'intake');
       return any ? { buttons: [b('mine:intake', 'act.intake', true)], meta: null } : { buttons: [], meta: null };
