@@ -29,7 +29,7 @@ export function reportProblem({ kind, text }) {
   return '';
 }
 
-/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'links', 'maybe', 'fail'). */
+/** Sends the report. Resolves to { ok, url? } or { ok: false, code, detail? } ('offline', 'busy', 'short', 'long', 'links', 'maybe', 'fail'). */
 // Longer than the Worker's own 10-second limit on GitHub, so a slow GitHub ends in the Worker's answer, not here.
 export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -51,7 +51,9 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
     if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
     if (res.status === 429) return { ok: false, code: data && data.code === 'daily' ? 'daily' : 'busy' };
     if (data && ['short', 'long', 'links', 'maybe'].includes(data.code)) return { ok: false, code: data.code };
-    return { ok: false, code: 'fail' };
+    // A short reason for the person to pass on (e.g. 'upstream', 'config', 'HTTP 404'); never shown as the main message.
+    const detail = data && typeof data.code === 'string' && /^[a-z]{2,20}$/.test(data.code) ? data.code : res.ok ? 'badreply' : 'HTTP ' + res.status; // badreply: a 200 that isn't the Worker (e.g. the site's own page)
+    return { ok: false, code: 'fail', detail };
   } catch {
     // Offline: it never left. Otherwise (timeout, dropped connection) the Worker may already have made the issue.
     return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'maybe' };

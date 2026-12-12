@@ -172,6 +172,8 @@ test('client: sendReport maps answers to messages and only trusts github.com lin
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'short' }))).code, 'short');
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'links' }))).code, 'links');
   assert.equal((await sendReport({}, answer(404, '<html>Not found</html>'))).code, 'fail');
+  assert.equal((await sendReport({}, answer(404, '<html>Not found</html>'))).detail, 'HTTP 404');
+  assert.equal((await sendReport({}, answer(502, { ok: false, code: 'upstream' }))).detail, 'upstream');
   assert.equal((await sendReport({}, async () => { throw new TypeError('network'); })).code, 'maybe', 'may have reached the Worker');
   let init;
   await sendReport({ a: 1 }, async (u, i) => { init = i; return new Response('{"ok":true}'); });

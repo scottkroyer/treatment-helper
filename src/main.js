@@ -1218,13 +1218,13 @@ function renderAbout() {
   $('v-about').innerHTML = h;
 }
 
-function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false }; }
+function emptyReport() { return { kind: '', text: '', err: '', detail: '', done: false, url: '', sending: false }; }
 
 function reportMsg() {
   const r = app.report;
   if (r.sending) return esc(t('about.sending'));
   if (r.done) return esc(t('about.sent')) + (r.url ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.sentLink')) + '</a>' : '');
-  return r.err ? esc(t('about.err.' + r.err)) : '';
+  return r.err ? esc(t('about.err.' + r.err)) + (r.detail ? ' <span class="muted small">(' + esc(r.detail) + ')</span>' : '') : '';
 }
 
 // Keeps what the person typed in memory only (never saved), so a re-render or a failed send doesn't lose it.
@@ -1232,7 +1232,7 @@ function reportMsg() {
 function readReportForm() {
   const r = app.report, ta = $('rp-text'), k = document.querySelector('input[name="rp-kind"]:checked');
   const text = ta ? ta.value : r.text, kind = k ? k.value : r.kind;
-  if (text !== r.text || kind !== r.kind) { r.done = false; r.url = ''; r.err = ''; }
+  if (text !== r.text || kind !== r.kind) { r.done = false; r.url = ''; r.err = ''; r.detail = ''; }
   r.text = text; r.kind = kind;
   if (!r.sending) showReportState();
 }
@@ -1256,7 +1256,7 @@ async function submitReport() {
   readReportForm();
   const web = $('rp-hp');
   const err = reportProblem(r);
-  r.done = false; r.url = '';
+  r.done = false; r.url = ''; r.detail = '';
   if (err) {
     r.err = err; showReportState();
     const f = err === 'kind' ? document.querySelector('input[name="rp-kind"]') : $('rp-text');
@@ -1271,7 +1271,7 @@ async function submitReport() {
     r.done = true; r.url = res.url || ''; r.text = ''; r.kind = '';
     const ta = $('rp-text'); if (ta) ta.value = '';
     document.querySelectorAll('input[name="rp-kind"]').forEach((x) => { x.checked = false; });
-  } else r.err = res.code;
+  } else { r.err = res.code; r.detail = res.detail || ''; }
   showReportState();
   if (!res.ok && app.view === 'about') { const ta = $('rp-text'); if (ta && ['short', 'long', 'links'].includes(res.code)) ta.focus(); }
 }
