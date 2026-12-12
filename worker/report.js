@@ -76,7 +76,8 @@ export default {
     if (env.COUNTS) {
       dayKey = 'day:' + new Date().toISOString().slice(0, 10);
       try { used = Number(await env.COUNTS.get(dayKey)) || 0; } catch { /* KV down: no cap */ }
-      const max = env.DAILY_MAX != null && env.DAILY_MAX !== '' ? Number(env.DAILY_MAX) : 50; // "0" pauses reports
+      const n = env.DAILY_MAX != null && env.DAILY_MAX !== '' ? Number(env.DAILY_MAX) : NaN;
+      const max = Number.isFinite(n) ? n : 50; // "0" pauses reports; a typo falls back to 50
       if (!(used < max)) return json(429, { ok: false, code: 'daily' });
     }
 

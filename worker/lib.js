@@ -21,7 +21,7 @@ export function checkReport(body) {
   if (text.length > LIMITS.maxText) return { ok: false, code: 'long' };
   // Each address counts once (https://www.x.org is one link). Too many is likely spam, but a person
   // could do it too, so say so rather than drop it quietly.
-  if ((text.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length > LIMITS.maxLinks) return { ok: false, code: 'links' };
+  if ((text.match(/https?:\/\/(?:www\.)?|(?<![\/\w.])www\./gi) || []).length > LIMITS.maxLinks) return { ok: false, code: 'links' };
   const version = typeof body.version === 'string' && /^[\w.+-]{1,40}$/.test(body.version) ? body.version : 'unknown';
   const lang = LANGS.includes(body.lang) ? body.lang : 'unknown';
   return { ok: true, report: { kind: body.kind, text, version, lang } };
@@ -35,7 +35,7 @@ function fence(text) {
 
 /** The issue title and body. The text goes in a code block: no @mentions, links, images or formatting run. */
 export function buildIssue(report, labels = []) {
-  const first = report.text.split('\n').find((l) => l.trim()) || '';
+  const first = (report.text.split('\n').find((l) => l.trim()) || '').trim();
   // By visible character, so an emoji (with skin tone, flag or joined) is never cut in half.
   const chars = typeof Intl !== 'undefined' && Intl.Segmenter
     ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(first), (x) => x.segment)

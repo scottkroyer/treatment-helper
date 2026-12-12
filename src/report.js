@@ -53,7 +53,8 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 25000) {
     if (data && ['short', 'long', 'links', 'maybe'].includes(data.code)) return { ok: false, code: data.code };
     return { ok: false, code: 'fail' };
   } catch {
-    return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'fail' };
+    // Offline: it never left. Otherwise (timeout, dropped connection) the Worker may already have made the issue.
+    return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'maybe' };
   } finally {
     if (timer) clearTimeout(timer);
   }

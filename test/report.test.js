@@ -172,7 +172,7 @@ test('client: sendReport maps answers to messages and only trusts github.com lin
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'short' }))).code, 'short');
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'links' }))).code, 'links');
   assert.equal((await sendReport({}, answer(404, '<html>Not found</html>'))).code, 'fail');
-  assert.equal((await sendReport({}, async () => { throw new TypeError('network'); })).code, 'fail');
+  assert.equal((await sendReport({}, async () => { throw new TypeError('network'); })).code, 'maybe', 'may have reached the Worker');
   let init;
   await sendReport({ a: 1 }, async (u, i) => { init = i; return new Response('{"ok":true}'); });
   assert.equal(init.method, 'POST');
@@ -240,4 +240,13 @@ test('worker: DAILY_MAX "0" pauses reports; a GitHub timeout says it may have be
     assert.equal([...store.values()][0], '1');
   }, async () => { throw new DOMException('timed out', 'TimeoutError'); });
   assert.equal((await sendReport({}, async () => new Response('{"ok":false,"code":"maybe"}', { status: 504 }))).code, 'maybe');
+});
+
+test('link cap counts comma-joined links; DAILY_MAX typo falls back to 50', async () => {
+  assert.equal(checkReport({ ...good, text: 'http://a.x,http://b.x,http://c.x,http://d.x' }).code, 'links');
+  const store = new Map();
+  const COUNTS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  await withFetch(async () => {
+    assert.equal((await worker.fetch(req(good), { ...ENV, COUNTS, DAILY_MAX: 'fifty' })).status, 200);
+  }, async () => new Response('{}', { status: 201 }));
 });
