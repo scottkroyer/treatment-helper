@@ -263,6 +263,8 @@ body[data-view="about"] footer .dup{display:none} /* About shows the same text; 
 .tool .awaygrp{margin:0 0 12px}
 .tool .awaygrp legend{font-weight:600;margin-bottom:2px}
 .tool .checks label{flex:1 1 100%}
+.tool .leaveqs li{flex-wrap:wrap}
+.tool .leaveqs label.f{margin:0 0 8px 32px;width:calc(100% - 32px)}
 .tool textarea{width:100%}
 #printarea{display:none}
 @media print{
