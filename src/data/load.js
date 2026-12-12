@@ -96,7 +96,7 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
   const hit = seen.get(info.sha256);
   if (hit) {
     // A save that failed once (storage full) is not tried again on this page.
-    if (persist && hit.saved === false && canStore()) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok || 'failed'; }
+    if (persist && hit.saved === false && canStore(key)) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok || 'failed'; }
     if (persist) lastRead.set(key, hit.data);
     return { data: hit.data, stale: false, saved: hit.saved === true };
   }
@@ -115,8 +115,8 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
     if (bad) throw new Error(bad);
     if (gen !== generation) throw new Error('erased');
     // db.set is false when the device's storage is full (the part is then kept in memory only).
-    const saved = persist && canStore() ? await db.set(key, { sha256: info.sha256, data }) : false;
-    if (gen === generation) { seen.set(info.sha256, { data, saved: saved || (persist && canStore() ? 'failed' : false) }); if (persist) lastRead.set(key, data); }
+    const saved = persist && canStore(key) ? await db.set(key, { sha256: info.sha256, data }) : false;
+    if (gen === generation) { seen.set(info.sha256, { data, saved: saved || (persist && canStore(key) ? 'failed' : false) }); if (persist) lastRead.set(key, data); }
     return { data, stale: false, saved };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
@@ -137,10 +137,11 @@ export function dropWholeCopy(country) { return db.del('bundle:' + country).catc
 function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map((r) => r.code), ...want])]; }
 
 /**
- * Listings are not saved in the localStorage fallback (used when IndexedDB is unavailable): it holds about 5 MB, which a
+ * Program listings are not saved in the localStorage fallback (used when IndexedDB is unavailable; the small
+ * core file with the crisis lines still is): it holds about 5 MB, which a
  * few big states would fill, and then the person's own list could no longer be saved.
  */
-function canStore() { return db.storageMode() !== 'ls'; }
+function canStore(key) { return !key.startsWith('region:') || db.storageMode() !== 'ls'; }
 
 /** The device copies only (no network, or the list of parts could not be read). */
 async function loadSaved(country, regions, readSaved, error) {

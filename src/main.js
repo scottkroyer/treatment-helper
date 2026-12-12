@@ -151,7 +151,9 @@ function ensureData() {
   if (app.dataLoading) return app.dataPromise;
   const c = app.state.profile.country;
   if (!c) return Promise.resolve();
-  const same = app.dataCountry === c && app.index.bundle;
+  let same = app.dataCountry === c && app.index.bundle;
+  // Showing older copies (offline before) and the person picked a place: try the network again, once per pick.
+  if (same && app.dataStale && app.refreshOnPick) { app.refreshOnPick = false; same = false; }
   const need = neededRegions(c);
   let all = false;
   if (need.has('*')) {
@@ -182,7 +184,7 @@ function ensureData() {
 async function loadData(c, regions, all) {
   app.loadingAll = !!all;
   let r;
-  // app.loadStep settles when this one load has been applied (app.dataPromise also waits for follow-up loads).
+  // app.loadStep and app.dataPromise settle when this one load has been applied (follow-up loads are not awaited).
   let stepDone;
   app.loadStep = new Promise((res) => { stepDone = res; });
   try { r = await loadCountry(c, fetch, { regions }); }
@@ -193,6 +195,13 @@ async function loadData(c, regions, all) {
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
   if (app.dataCountry !== c) app.dataAllTried = false;
+  // Nothing came back for a load that only added places: keep what is already shown, and mark those places failed.
+  if (!r.bundle && app.dataCountry === c && app.index.bundle) {
+    app.dataFailed = new Set([...app.dataFailed, ...regions.filter((x) => !app.dataRegions.has(x))]);
+    renderDataWarn();
+    if (app.view === 'find') renderResults();
+    return;
+  }
   const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
@@ -1653,6 +1662,7 @@ document.addEventListener('change', async (ev) => {
     clearTimeout(app.regionTimer);
     if (pr.region) {
       app.dataFailed.delete(pr.region);
+      app.refreshOnPick = true;
       if (app.regionPointer) ensureData();
       else { const picked = pr.region; app.regionTimer = setTimeout(() => { if (app.state.profile.region === picked) ensureData(); }, 600); }
     }
@@ -1890,8 +1900,11 @@ async function agentBundle(c, region) {
   // Kept in memory only, nothing saved on the device.
   // Reads the copies already on the device (so it works offline for places seen before), saves nothing.
   const promise = loadCountry(c, fetch, { persist: false, readSaved: true, regions: region ? [region] : [] })
-    .then((r) => (r.bundle && (!region || r.regions.includes(region)) ? r.bundle : null), () => null)
-    .then((b) => { if (!b) agentBundles.delete(key); return b; });
+    .then((r) => {
+      const b = r.bundle && (!region || r.regions.includes(region)) ? r.bundle : null;
+      if (!b || r.stale) agentBundles.delete(key); // an older device copy (offline) is not kept for the hour
+      return b;
+    }, () => { agentBundles.delete(key); return null; });
   agentBundles.set(key, { at: Date.now(), promise });
   return promise;
 }
