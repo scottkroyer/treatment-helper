@@ -91,8 +91,12 @@ function privacyAndOffline() {
   };
 }
 
+// Shown in reports from the About form: package version plus the commit, so a report names the build it came from.
+const APP_VERSION = JSON.parse(readFileSync('package.json', 'utf8')).version + '+' + (process.env.GITHUB_SHA || 'local').slice(0, 7);
+
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   build: { target: 'es2020', modulePreload: { polyfill: false } },
   plugins: [privacyAndOffline()],
 });

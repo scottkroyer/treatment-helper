@@ -16,6 +16,7 @@ import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { officesFor } from './offices.js';
 import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
+import { REPORT, MAX_TEXT, reportPayload, reportProblem, sendReport } from './report.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -43,6 +44,7 @@ const FALLBACK_LINES = [
 ];
 
 const app = {
+  report: { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: Date.now() }, // About form, memory only
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
   state: S.emptyState(),
@@ -1076,15 +1078,68 @@ function renderSettings() {
 
 /* ---------- About ---------- */
 // What the app is, the same disclaimer as the page footer, and where to report a problem.
-// Plain links: nothing leaves the device until the person taps one.
+// The report form (when REPORT.enabled) sends only what the person types, the kind, the app version
+// and the language to this site's /api/report. Nothing else leaves the device; links leave only when tapped.
 function renderAbout() {
   let h = '<h2 class="viewtitle">' + esc(t('about.title')) + '</h2>';
   h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note">' + esc(t('app.tagline')) + '</p></div></div>';
   h += '<div class="card">' + ['footer.organizer', 'footer.confirm', 'footer.translation'].map((k) => t(k)).filter(Boolean).map((x) => '<p class="note">' + esc(x) + '</p>').join('') + '</div>';
-  h += '<div class="card"><div class="row first"><a class="btn" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t('about.report')) + '</a></div>' +
-    '<p class="hint">' + esc(t('about.reportNote')) + '</p>' +
-    '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
+  const gh = '<a class="btn' + (REPORT.enabled ? ' ghost' : '') + '" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t(REPORT.enabled ? 'about.github' : 'about.report')) + '</a>';
+  if (REPORT.enabled) {
+    const r = app.report;
+    const radio = (k) => '<label><input type="radio" name="rp-kind" value="' + k + '"' + (r.kind === k ? ' checked' : '') + '> ' + esc(t('about.kind.' + k)) + '</label>';
+    h += '<div class="card report" id="report"><h3>' + esc(t('about.formTitle')) + '</h3>' +
+      '<p class="note"><b>' + esc(t('about.notCrisis')) + '</b></p>' +
+      '<fieldset class="choices" id="rp-kindset"><legend>' + esc(t('about.kind')) + '</legend>' + radio('problem') + radio('suggestion') + '</fieldset>' +
+      '<label class="rp-l" for="rp-text">' + esc(t('about.text')) + '</label><p class="hint" id="rp-hint">' + esc(t('about.textHint')) + '</p>' +
+      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what">' + esc(r.text) + '</textarea>' +
+      // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
+      '<div class="hp" aria-hidden="true"><label for="rp-web">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-web" tabindex="-1" autocomplete="off"></div>' +
+      '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
+      '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
+      '<div class="row"><button class="btn" data-act="reportsend"' + (r.sending ? ' disabled' : '') + '>' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
+      '<p class="note" id="rp-msg" role="status" tabindex="-1">' + reportMsg() + '</p></div>';
+    h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.githubNote')) + '</p>';
+  } else {
+    h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.reportNote')) + '</p>';
+  }
+  h += '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
   $('v-about').innerHTML = h;
+}
+
+function reportMsg() {
+  const r = app.report;
+  if (r.done) return esc(t('about.sent')) + (r.url ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.sentLink')) + '</a>' : '');
+  return r.err ? esc(t('about.err.' + r.err)) : '';
+}
+
+// Keeps what the person typed in memory only (never saved), so a re-render or a failed send doesn't lose it.
+function readReportForm() {
+  const ta = $('rp-text'), k = document.querySelector('input[name="rp-kind"]:checked');
+  if (ta) app.report.text = ta.value;
+  if (k) app.report.kind = k.value;
+}
+
+async function submitReport() {
+  const r = app.report;
+  if (r.sending) return;
+  readReportForm();
+  const web = $('rp-web');
+  const err = reportProblem(r);
+  r.done = false; r.url = '';
+  if (err) {
+    r.err = err; renderAbout();
+    const f = err === 'kind' ? document.querySelector('input[name="rp-kind"]') : $('rp-text');
+    if (f) f.focus();
+    return;
+  }
+  r.err = ''; r.sending = true; renderAbout();
+  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: Date.now() - r.openedAt }));
+  r.sending = false;
+  if (res.ok) { r.done = true; r.url = res.url || ''; r.text = ''; r.kind = ''; r.openedAt = Date.now(); } else r.err = res.code;
+  if (app.view !== 'about') return;
+  renderAbout();
+  const m = $('rp-msg'); if (m) m.focus();
 }
 
 /* ---------- Privacy ---------- */
@@ -1093,7 +1148,7 @@ function renderPrivacy() {
   const site = exitHost(exitUrlFor(app.state.profile, location.origin));
   let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + '</p>';
   h += '<div class="card"><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].concat(REPORT.enabled ? ['set.privReport'] : []).map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
     '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
     '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +
@@ -1296,6 +1351,7 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'saycopy') { copySay(id); return; }
   if (act === 'saybig') { app.sayBig = !app.sayBig; renderToday(); const nb = document.querySelector('[data-act="saybig"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
+  if (act === 'reportsend') { submitReport(); return; }
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'exitsave') { saveExitSite(); return; }
@@ -1469,6 +1525,7 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.id === 'rp-text' || el.name === 'rp-kind') { readReportForm(); return; }
   if (el.id === 'q') {
     app.q = el.value; app.limit = 25; app.pin = null;
     clearTimeout(app.qTimer); app.qTimer = setTimeout(renderResults, 200);
@@ -1493,6 +1550,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
+  if (el.id === 'rp-text' || el.name === 'rp-kind') return; // the report form keeps its text in memory (input)
   if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly' || el.name === 'paystep') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
   if (el.hasAttribute && (el.hasAttribute('data-med') || el.hasAttribute('data-awaynote') || el.hasAttribute('data-leavenote'))) return; // saved as typed (input)

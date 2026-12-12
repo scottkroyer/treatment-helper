@@ -1,0 +1,57 @@
+// The About page's report form: sends a problem or suggestion to the site's own /api/report
+// (a Cloudflare Worker, see worker/), which opens a GitHub issue. No account needed.
+// Sent: only the kind, the text the person typed, the app version and the UI language.
+// Nothing saved in the app goes with it, and the text is never stored on the device.
+
+export const REPORT = {
+  // Off until the Worker is deployed on the live site; the About page then shows only the GitHub link.
+  enabled: false,
+  endpoint: '/api/report', // same origin, so the page's CSP (connect-src 'self') allows it
+  public: true, // reports become issues on a public repository: the form says so
+};
+export const MIN_TEXT = 10;
+export const MAX_TEXT = 4000;
+
+/* global __APP_VERSION__ */
+export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+
+/** What goes over the wire. website is the hidden honeypot field; ms is how long the form was open. */
+export function reportPayload({ kind, text, lang, website = '', ms = 0 }) {
+  return { kind, text: String(text || '').trim(), version: APP_VERSION, lang, website, ms: Math.round(ms) };
+}
+
+/** Local check before sending. Returns '' when fine, else an i18n key suffix. */
+export function reportProblem({ kind, text }) {
+  if (kind !== 'problem' && kind !== 'suggestion') return 'kind';
+  const n = String(text || '').trim().length;
+  if (n < MIN_TEXT) return 'short';
+  if (n > MAX_TEXT) return 'long';
+  return '';
+}
+
+/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'fail'). */
+export async function sendReport(payload, fetchFn = fetch, timeoutMs = 15000) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetchFn(REPORT.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: ctl ? ctl.signal : undefined,
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* not JSON, e.g. a 404 page */ }
+    if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
+    if (res.status === 429) return { ok: false, code: 'busy' };
+    if (data && (data.code === 'short' || data.code === 'long')) return { ok: false, code: data.code };
+    return { ok: false, code: 'fail' };
+  } catch {
+    return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'fail' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
