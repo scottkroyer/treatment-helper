@@ -4,7 +4,7 @@ import { langList, showLanguages } from './i18n/langnames.js';
 import { $, esc, today, addDays, niceDate, telHref, phoneDisplay, safeUrl, isoDate } from './util.js';
 import * as db from './store/db.js';
 import * as S from './store/state.js';
-import { loadCountry, indexBundle, resolveId, resetDataMemory } from './data/load.js';
+import { loadCountry, indexBundle, resolveId, resetDataMemory, dropWholeCopy } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
@@ -131,8 +131,9 @@ function neededRegions(c) {
     if (r) { if (r.startsWith(c + '-')) out.add(r); return; }
     // No copy saved with it, so its place is unknown. The Minnesota prototype's programs are all in Minnesota;
     // anything else (saved before copies were kept) needs the whole country once, after which it has a copy.
+    // A whole-country look that didn't find it (it left the dataset, or is in the other country) is noted on it.
     if (id.startsWith('proto:')) { if (c === 'US') out.add('US-MN'); return; }
-    out.add('*');
+    if (!(mp.unfound || []).includes(c)) out.add('*');
   });
   return out;
 }
@@ -147,40 +148,28 @@ function ensureData() {
   const c = app.state.profile.country;
   if (!c) return Promise.resolve();
   const same = app.dataCountry === c && app.index.bundle;
-  let need = neededRegions(c);
-  // keepWhole: this load won't cover every region yet, so an older whole-country copy on the device is kept.
-  let keepWhole = false;
+  const need = neededRegions(c);
+  let all = false;
   if (need.has('*')) {
     need.delete('*');
-    // Every region of the country, once its list of regions is known (the first load brings it).
-    if (same && !app.dataAllTried) { app.dataAllTried = true; app.dataAllNow = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
-    else keepWhole = !(same && app.dataAllTried);
+    // Every region of the country, once its list of regions is known (the first load brings it). Once a page.
+    if (same && !app.dataAllTried) { app.dataAllTried = true; all = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
   }
   const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
   app.dataLoading = true;
-  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, keepWhole);
+  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, all);
   return app.dataPromise;
 }
 
-async function loadData(c, regions, keepWhole) {
-  const allNow = app.dataAllNow; app.dataAllNow = false;
+async function loadData(c, regions, all) {
   let r;
-  let scanned = null;
-  try {
-    r = await loadCountry(c, fetch, { regions, keepWhole });
-    if (r.bundle) scanned = await db.get('scanned:' + c);
-  }
+  try { r = await loadCountry(c, fetch, { regions }); }
   catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
   finally { app.dataLoading = false; }
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
-  if (app.dataCountry !== c) {
-    // A saved program with no place that the whole country didn't have (it left the dataset, or is in the
-    // other country): don't fetch every region again on each visit for the same dataset.
-    app.dataAllTried = !!r.bundle && scanned === r.bundle.datasetVersion;
-  }
-  if (allNow && r.bundle && !(r.failed || []).length) db.set('scanned:' + c, r.bundle.datasetVersion);
+  if (app.dataCountry !== c) app.dataAllTried = false;
   const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
@@ -194,6 +183,19 @@ async function loadData(c, regions, keepWhole) {
   // Keep each saved program's name, phones and address with the list, so they still show after
   // switching country in Find.
   if (r.bundle && S.refreshSnapshots(app.state, (id) => { const rid = resolveId(app.index, id); return rid ? app.index.byId.get(rid) : null; })) saveInBackground();
+  // After a complete, current look through the whole country: note on saved programs it didn't have, so
+  // they don't make every later visit download the whole country again.
+  if (all && r.bundle && !r.stale && !app.dataFailed.size) {
+    let noted = false;
+    Object.entries(app.state.myPrograms).forEach(([id, mp]) => {
+      if (mp.custom || id.startsWith('custom:') || id.startsWith('proto:') || (mp.snap && mp.snap.region) || resolveId(app.index, id)) return;
+      mp.unfound = [...new Set([...(mp.unfound || []), c])]; noted = true;
+    });
+    if (noted) saveInBackground();
+  }
+  // The whole-country copy an earlier version of the app kept (17 MB for the US) goes once every place
+  // the app needs has its own copy on the device.
+  if (r.split && !r.stale && !app.dataFailed.size && ![...neededRegions(c)].some((x) => x === '*' || !app.dataRegions.has(x))) dropWholeCopy(c);
   renderDataWarn();
   // Only places were added: redraw just Find's results, so focus stays in the filters. Other screens are
   // not redrawn under the person (a half-typed note, an open panel); they use the new data when next shown.
@@ -1519,8 +1521,8 @@ document.addEventListener('click', async (ev) => {
     if (b.getAttribute('data-armed')) {
       cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
       clearTimeout(saveTimer); // and a save still queued can't write the old data back
+      resetDataMemory(); // first, so a load still running can't save after the erase; then later loads save again
       await db.clearAll();
-      resetDataMemory(); // so the next load saves the dataset on the device again
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;

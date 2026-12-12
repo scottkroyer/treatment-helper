@@ -121,6 +121,12 @@ async function getPart(fetchImpl, key, info, check, persist) {
   }
 }
 
+/**
+ * Delete the whole-country copy an earlier version of the app saved. The caller decides when: once every
+ * place it needs has its own copy, since offline that older copy is the fallback for the rest.
+ */
+export function dropWholeCopy(country) { return db.del('bundle:' + country).catch(() => {}); }
+
 /** A whole-country bundle holds every region's programs: one it doesn't list has none. */
 function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map((r) => r.code), ...want])]; }
 
@@ -153,11 +159,10 @@ async function loadSaved(country, regions, persist, error) {
  * provinces only (the dataset is split by region at build time; see scripts/split-data.mjs).
  * Returns {bundle, stale, error, regions, failed}: bundle has the usual shape with programs from the
  * loaded regions only; regions = codes whose programs are in it; failed = codes that could not be loaded.
- * stale = true when any part came from an older copy on the device.
+ * stale = true when any part came from an older copy on the device. split = true when it came from data/parts/.
  * persist = false: nothing is read from or saved on the device (an assistant asked about another country).
- * keepWhole = true: keep the whole-country copy an earlier version of the app saved, even if this load worked.
  */
-export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [], keepWhole = false } = {}) {
+export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [] } = {}) {
   const want = [...new Set(regions.filter((r) => typeof r === 'string' && r.startsWith(country + '-')))];
   let index;
   try {
@@ -202,10 +207,7 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
     else { failed.push(g.code); error = error || g.error; }
   });
   // The whole-country copy an earlier version of the app kept (17 MB for the US) is no longer needed.
-  // Kept until every needed region has its own copy, so a flaky first load after the upgrade loses nothing.
-  // keepWhole: the caller still needs regions it could not name yet (saved programs of unknown place).
-  if (persist && !failed.length && !keepWhole) db.del('bundle:' + country).catch(() => {});
-  return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed };
+  return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed, split: true };
 }
 
 /** Build lookups: id -> program, alias -> canonical id, region code -> region. */
