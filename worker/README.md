@@ -45,9 +45,9 @@ Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the
 **4. Check the route**
 - Open https://treatmenthelp.org/api/report in a browser. You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
 
-**5. Tell Claude.** The form is off in the app (`REPORT.enabled = false` in `src/report.js`) so the live site never shows a form that can't send. Claude turns it on; then send a test report from About and check it shows up in treatment-helper-maint's Issues.
+**5. Turn the form on.** `REPORT.enabled` in `src/report.js` (on since 2026-12-12). Send a test report from About and check it shows up in treatment-helper-maint's Issues.
 
-If a report fails: `503` = the `GITHUB_TOKEN` secret is missing; `502` = GitHub refused the token (expired, or wrong repo or permission); `504` = GitHub was slow (the issue may still have been made). Workers logging is off on purpose, so these codes are the main clue.
+If a report fails: `503` = the `GITHUB_TOKEN` secret is missing (`code` "config") or the KV counter can't be read (`code` "unavailable"); `502` = GitHub refused the token (expired, or wrong repo or permission); `504` = GitHub was slow (the issue may still have been made). Workers logging is off on purpose, so these codes are the main clue.
 
 ## Changing it later
 
