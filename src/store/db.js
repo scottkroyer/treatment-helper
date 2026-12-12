@@ -60,3 +60,9 @@ export async function clearAll() {
 }
 
 export function storageMode() { return mode; }
+
+export async function del(key) {
+  try { await tx('readwrite', (s) => s.delete(key)); } catch { /* fall through */ }
+  try { localStorage.removeItem(LS_PREFIX + key); } catch { /* ignore */ }
+  mem.delete(key);
+}

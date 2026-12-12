@@ -8,6 +8,7 @@ export default {
   'app.crisisButton': 'Crisis help',
   'app.language': 'Language',
   'app.loading': 'Loading…',
+  'app.retry': 'Try again',
   'app.dataError': 'Program information could not be loaded. Crisis lines 988 and 911 still work.',
   'app.offlineData': 'Showing saved program information from {date}.',
 

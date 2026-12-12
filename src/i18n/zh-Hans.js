@@ -7,6 +7,7 @@ export default {
   'app.crisisButton': '危机求助',
   'app.language': '语言',
   'app.loading': '正在加载…',
+  'app.retry': '重试',
   'app.dataError': '无法加载项目信息。988 和 911 热线仍然可以使用。',
   'app.offlineData': '显示 {date} 保存的项目信息。',
 

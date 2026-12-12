@@ -102,7 +102,10 @@ function langOf(v, fallback) { return LANGS.includes(v) ? v : LANGS.includes(fal
 
 /**
  * Build the tool definitions.
- * ctx.getBundle(country) -> Promise<bundle|null>  (public dataset only)
+ * ctx.getBundle(country, region?) -> Promise<bundle|null>  (public dataset only). Without a region the bundle may
+ *   hold no programs (the app fetches programs by state or province); with one, it holds that region's programs,
+ *   or is null when they could not be loaded.
+ * ctx.region() -> the state or province picked in the app, if any (show_program needs it: without it, nothing is picked)
  * ctx.lang() -> current UI language
  * ctx.country() -> country the app has loaded, if any (optional)
  * ctx.fallbackLines -> crisis lines built into the app (911, 988), for when the dataset can't load
@@ -168,6 +171,10 @@ export function makeTools(ctx) {
         if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) return err('limit must be a whole number from 1 to ' + MAX_LIMIT + '.');
         const r = await resolveRegion(input.region, ctx.getBundle, first());
         if (r.error) return err(r.error);
+        // The region's programs are a separate download.
+        const b = await ctx.getBundle(r.country, r.code);
+        if (!b) return err('The directory could not be loaded (the device may be offline). Try again later.');
+        r.bundle = b;
         const q = str(input.query).slice(0, 200);
         const rows = filterPrograms(r.bundle.programs, { region: r.code, need, audience, youth: !!input.youth, q });
         const lg = lang(input);
@@ -231,11 +238,16 @@ export function makeTools(ctx) {
         // Only the app's own country: the program must be in the person's picked region anyway.
         const c = first();
         if (!COUNTRIES.includes(c)) return err('The person has not picked a country and region in the app yet.');
-        const b = await ctx.getBundle(c);
+        // Only the picked region's programs are looked in, so say which one when the id isn't there.
+        const region = ctx.region ? ctx.region() : '';
+        if (!region) return err('The person has not picked a state or province in the app yet. They can pick one in Find themselves.');
+        const b = await ctx.getBundle(c, region);
         if (!b) return err('The directory could not be loaded (the device may be offline). Try again later.');
         const p = b.programs.find((x) => x.id === id || (x.aliases || []).includes(id));
-        if (!p || p.status !== 'active') return err('No program with id "' + id + '" in the app\'s current country. Use an id from find_programs.');
-        const r = ctx.showProgram(p, c) || {};
+        if (!p || p.status !== 'active') {
+          return err('No program with id "' + id + '" in ' + region + ', the state or province picked in the app. Use an id from find_programs for ' + region + '; for another place, the person can switch the state or province in Find themselves.');
+        }
+        const r = (await ctx.showProgram(p, c)) || {};
         return r.error ? err(r.error) : drop({ shown: p.id, name: p.name, note: r.note });
       },
     });

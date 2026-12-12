@@ -35,7 +35,9 @@ The third: **Report a problem or make a suggestion** (About page). When the pers
 
 ## Dataset
 
-Programs and crisis lines are not in the code. The app reads `data/manifest.json` and then one bundle per country (`data/US.json`, `data/CA.json`) at run time, from the same site. A new bundle is used only if its sha256 matches the manifest and its schema major version is known; otherwise the app keeps the last good copy it saved on the device. That lets a scheduled job replace the data without rebuilding the app.
+Programs and crisis lines are not in the code. The app reads `data/manifest.json` and then one bundle per country (`data/US.json`, `data/CA.json`) at run time, from the same site. A new bundle is used only if its sha256 matches the manifest and its schema major version is known; otherwise the app keeps the last good copy it saved on the device. That lets a scheduled job replace the data without touching the app code; the Pages workflow rebuilds and redeploys on every push to `main`, which also redoes the split below.
+
+To keep the first visit fast on a phone, the build also splits each bundle into `data/parts/` (`scripts/split-data.mjs`; the dev server serves the same split from memory): a small core file per country (crisis lines, regions, local offices, sources; about 8 KB gzipped for the US) and one file of programs per state or province, all listed with their sha256 in `data/parts/index.json`. The app fetches the core when a country is picked, and a region's programs only when that place is picked in Find or holds a saved program. Each part is hash-checked and kept on the device, so a repeat visit downloads only the 4 KB index, and offline the app uses the parts it already has. The whole-country files stay in place as the dataset the refresh job replaces (and for the region pages and outside readers); the split is redone on every build, so replacing the dataset files on the server without a build has no effect on the app.
 
 The schema, import tools and the refresh job are maintained separately (see the dataset design). `npm run validate:data` checks the files in `public/data/` against the manifest before every build.
 
@@ -68,7 +70,8 @@ Cloudflare sits in front of Pages only to proxy and count traffic. Keep these of
 | Path | What |
 |---|---|
 | `src/main.js` | App controller and views |
-| `src/data/load.js` | The only module that knows where the dataset lives; hash and version checks |
+| `src/data/load.js` | The only module that knows where the dataset lives; loads a country's core and only the needed regions; hash and version checks |
+| `scripts/split-data.mjs` | Build step: splits each country bundle into a core file and one file per region under `data/parts/` |
 | `src/data/filter.js` | Need, audience, youth and region filters; crisis line grouping |
 | `src/store/` | On-device storage and the tracking model (programs, calls, tasks, steps), prototype import |
 | `src/today.js` | Chooses what Today shows |
