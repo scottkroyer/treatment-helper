@@ -171,6 +171,7 @@ function ensureData() {
 }
 
 async function loadData(c, regions, all) {
+  app.loadingAll = !!all;
   let r;
   // app.loadStep settles when this one load has been applied (app.dataPromise also waits for follow-up loads).
   let stepDone;
@@ -178,7 +179,7 @@ async function loadData(c, regions, all) {
   try { r = await loadCountry(c, fetch, { regions }); }
   catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
   // Waiters on loadStep run after this function's synchronous part below, so they see the applied result.
-  finally { app.dataLoading = false; stepDone(); }
+  finally { app.dataLoading = false; app.loadingAll = false; stepDone(); }
   if (app.wiping) return; // Erase everything started while this loaded: keep nothing from it
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
@@ -891,7 +892,11 @@ function renderResults() {
       '<a class="btn ghost" href="https://www.aa.org/find-aa" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsAA')) + '</a>' +
       '<a class="btn ghost" href="https://na.org/meetingsearch/" target="_blank" rel="noopener noreferrer">' + esc(t('find.meetingsNA')) + '</a></div></div>' : '';
   if (!pr.country) { el.innerHTML = meet + '<div class="empty">' + esc(t('find.pickCountry')) + '</div>'; return; }
-  if (!app.index.bundle) { el.innerHTML = meet + '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) + '</div>'; return; }
+  if (!app.index.bundle) {
+    el.innerHTML = meet + '<div class="empty">' + esc(app.dataLoading ? t('app.loading') : t('app.dataError')) +
+      (app.dataLoading ? '' : '<div class="row"><button class="btn" data-act="retrydata">' + esc(t('app.retry')) + '</button></div>') + '</div>';
+    return;
+  }
   // The picked place's programs are fetched when it is picked: say so until they arrive.
   if (pr.region && !regionLoaded(pr.region)) {
     const failed = app.dataFailed.has(pr.region) && !app.dataLoading;
@@ -1525,7 +1530,7 @@ document.addEventListener('click', async (ev) => {
       const n = S.importPrototype(st, JSON.parse(localStorage.getItem(PROTO_KEY)));
       if (app.index.bundle) S.migrateAliases(st, (x) => resolveId(app.index, x));
       save(); renderSettings(); toast(t('set.protoDone', { n }));
-      ensureData(); // the imported programs' region, so they resolve to current listings
+      app.dataAllTried = false; ensureData(); // the imported programs' places, so they resolve to current listings
     } catch { toast(t('set.restoreBad')); }
   } else if (act === 'backup') {
     const blob = new Blob([JSON.stringify({ app: 'treatment-help', ...st }, null, 1)], { type: 'application/json' });
@@ -1724,6 +1729,7 @@ document.addEventListener('change', async (ev) => {
         S.migrateAliases(app.state, (x) => resolveId(app.index, x));
         S.refreshSnapshots(app.state, (x) => { const rid = resolveId(app.index, x); return rid ? app.index.byId.get(rid) : null; });
       }
+      app.dataAllTried = false; // restored programs saved without a copy may need a look through the whole country
       save(); applyStatic(); const loading = ensureData(); render();
       const m = $('bk-msg'); if (m) m.textContent = done; // after render, which rebuilt Settings
       // A load for another country redraws Settings: say it again once that is done.
@@ -1864,8 +1870,11 @@ const agentBundles = new Map(); // country or country:region -> {at, promise}
 const AGENT_CACHE_MS = 60 * 60 * 1000; // re-check the dataset index after an hour, so a tab left open gets new listings
 async function agentBundle(c, region) {
   // The app's own data when it is loaded (or loading). Never starts the app's load: that re-renders the screen.
-  if (app.dataLoading && app.state.profile.country === c) await app.dataPromise;
-  if (app.dataCountry === c && app.index.bundle && (!region || regionLoaded(region))) return app.index.bundle;
+  const ready = () => app.dataCountry === c && app.index.bundle && (!region || regionLoaded(region));
+  if (ready()) return app.index.bundle;
+  // Wait for the app's load, unless it is a whole-country look (it can take minutes on a slow phone).
+  if (app.dataLoading && !app.loadingAll && app.state.profile.country === c) await app.dataPromise;
+  if (ready()) return app.index.bundle;
   const key = region ? c + ':' + region : c;
   const hit = agentBundles.get(key);
   if (hit && Date.now() - hit.at < AGENT_CACHE_MS) return hit.promise;
