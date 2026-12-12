@@ -12,7 +12,11 @@ export function autoDone(state, stepId) {
   switch (stepId) {
     case 'region': return !!state.profile.region;
     case 'pick': return mps.length >= 3;
-    case 'call': return (state.calls || []).length > 0;
+    // Every saved program has been called (or has moved past "new" another way). One call is not "each program".
+    case 'call': {
+      const live = mps.filter((m) => m.status !== 'no');
+      return live.length > 0 && live.every((m) => m.status !== 'new' || (state.calls || []).some((c) => c.myProgramId === m.programId));
+    }
     case 'rules': return mps.some((m) => (m.checkInRule || '').trim()) || (state.tasks || []).some((tk) => tk.kind === 'checkin');
     case 'checkin': return (state.tasks || []).some((tk) => tk.kind === 'checkin' && !tk.done && tk.repeat);
     case 'docs': return ['id', 'coverage', 'meds'].every((k) => papers.get(k) === 'yes');

@@ -18,6 +18,8 @@ test('steps are ticked from recorded progress, and can be reopened', () => {
   assert.equal(stepDone(st, 'pick'), true);
   assert.equal(stepDone(st, 'call'), false);
   S.logCall(st, 'a', 'msg', '2026-12-05');
+  assert.equal(stepDone(st, 'call'), false, 'one call is not each program');
+  S.logCall(st, 'b', 'msg', '2026-12-05'); S.logCall(st, 'c', 'msg', '2026-12-05');
   assert.equal(stepDone(st, 'call'), true);
   st.steps.call = 'open';
   assert.equal(stepDone(st, 'call'), false);
@@ -138,4 +140,32 @@ test('plan: current stage, coming next, other and already-done groups', async ()
   g = planStages(st, STAGES);
   assert.equal(g.current, null);
   assert.equal(g.done.length, STAGES.length);
+});
+
+test('step actions: buttons and progress for steps that have a tool', async () => {
+  const { stepActions, nextToCall, waitNoRule } = await import('../src/stepactions.js');
+  const { filterPrograms } = await import('../src/data/filter.js');
+  const st = S.emptyState();
+  assert.equal(stepActions(st, 'region', '2026-12-12').buttons[0].go, 'region');
+  assert.deepEqual(stepActions(st, 'pick', '2026-12-12').meta, { key: 'prog.saved', params: { n: 0 } });
+  assert.equal(stepActions(st, 'call', '2026-12-12').buttons[0].go, 'find', 'nothing saved yet: find programs first');
+  S.addProgram(st, 'a'); S.addProgram(st, 'b'); S.addProgram(st, 'c');
+  assert.equal(stepActions(st, 'pick', '2026-12-12').meta, null, 'three saved: no count');
+  assert.equal(nextToCall(st), 'a');
+  st.calls.push({ id: 'c1', myProgramId: 'a', at: '2026-12-10', outcome: 'wait' }); st.myPrograms.a.status = 'wait';
+  assert.equal(nextToCall(st), 'b');
+  assert.deepEqual(stepActions(st, 'call', '2026-12-12').meta.params, { n: 1, total: 3 });
+  st.myPrograms.b.status = 'intake'; // moved on by hand, no call logged: counts, as in autoDone('call')
+  assert.deepEqual(stepActions(st, 'call', '2026-12-12').meta.params, { n: 2, total: 3 });
+  assert.equal(nextToCall(st), 'c');
+  st.myPrograms.b.status = 'new';
+  assert.deepEqual(waitNoRule(st), ['a']);
+  st.myPrograms.a.checkInRule = 'Call every Monday';
+  assert.deepEqual(stepActions(st, 'rules', '2026-12-12').buttons, [], 'rule written: nothing left to do');
+  assert.equal(stepActions(st, 'checkin', '2026-12-12').buttons[0].go, 'mine:wait');
+  assert.deepEqual(stepActions(st, 'life', '2026-12-12').buttons, [], 'no tool yet');
+  // The service filter a step opens keeps programs that list any of the services.
+  const ps = [{ id: 'x', status: 'active', name: 'X', services: ['withdrawal_management'] }, { id: 'y', status: 'active', name: 'Y', services: ['outpatient'] }];
+  assert.deepEqual(filterPrograms(ps, { services: ['withdrawal_management', 'crisis_residence'] }).map((p) => p.id), ['x']);
+  assert.equal(filterPrograms(ps, {}).length, 2);
 });

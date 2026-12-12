@@ -245,3 +245,5 @@ body[data-view="about"] footer .dup{display:none} /* About shows the same text; 
   .plan-steps>.grp:first-child{margin-top:0}
   .plan-now>.card:first-child{margin-top:0}
 }
+.step-act{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px 32px}
+.step-act .meta{margin:0}
