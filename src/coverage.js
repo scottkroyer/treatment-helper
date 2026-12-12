@@ -15,13 +15,19 @@ export const PAY_TAGS = {
   private: ['private_insurance'],
   military: ['military'],
   ihs: ['ihs_tribal'],
-  none: ['self_pay', 'sliding_scale', 'state_funded', 'free'],
+  // Not self_pay: "cash or self-payment" usually means full price.
+  none: ['sliding_scale', 'state_funded', 'free'],
 };
 
 const ALL = new Set([...PAY_OPTIONS.US, ...PAY_OPTIONS.CA]);
 
-/** A saved answer, or '' for anything unknown (a restored backup could hold anything). */
-export function cleanPay(v) { return typeof v === 'string' && ALL.has(v) ? v : ''; }
+/** Answers for a country; before one is picked, both countries' answers. */
+export function payOptionsFor(country) {
+  return PAY_OPTIONS[country] || [...PAY_OPTIONS.US.filter((v) => v !== 'unsure'), ...PAY_OPTIONS.CA];
+}
+
+/** A saved answer that fits the country, or '' (a restored backup or a country switch could leave anything). */
+export function cleanPay(v, country) { return typeof v === 'string' && ALL.has(v) && payOptionsFor(country).includes(v) ? v : ''; }
 
 /** True when this answer can narrow Programs. */
 export function payFilters(pay) { return !!PAY_TAGS[pay]; }

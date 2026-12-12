@@ -13,7 +13,7 @@ import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIo
 import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { SCRIPT_STEPS, scriptParts } from './scripts.js';
-import { PAY_OPTIONS, payFilters, takesPay } from './coverage.js';
+import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -477,8 +477,8 @@ function sayHtml(s) {
     '<button class="btn ghost small-btn" data-act="saybig" data-id="' + s + '" aria-pressed="' + app.sayBig + '">' + esc(t('say.large')) + '</button></div></div>';
 }
 
-/** The countries' answers to "How will you pay?" for the place picked (US until one is). */
-function payOptions() { return PAY_OPTIONS[app.state.profile.country] || PAY_OPTIONS.US; }
+/** Answers to "How will you pay?" for the country picked (both countries' until one is). */
+function payOptions() { return payOptionsFor(app.state.profile.country); }
 
 /** "How will you pay?" under the coverage step: one tap saves it (and ticks the step). */
 function payPicker() {
@@ -1313,7 +1313,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
   const pr = app.state.profile;
-  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
+  if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth' || el.id === 'pay' || el.id === 'payonly') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
   if (el.name === 'paystep') {
     const u = setPay(el.value, true); renderToday();
@@ -1333,6 +1333,8 @@ document.addEventListener('change', async (ev) => {
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);
+    // A US answer means nothing in Canada (and the other way round).
+    pr.pay = cleanPay(pr.pay, pr.country); if (!pr.pay) pr.payOnly = false;
     app.index = indexBundle(null); app.dataCountry = '';
     save(); rerenderFind();
     // Once the states or provinces are filled in, move focus to that select, unless the person

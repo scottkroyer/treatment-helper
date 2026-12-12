@@ -202,13 +202,17 @@ test('coverage: one answer ticks the step, narrows Programs and keeps programs w
   const ids = (pay) => filterPrograms(progs, { region: 'US-MN', need: 'any', audience: 'any', pay }).map((p) => p.id).sort();
   assert.deepEqual(ids('medicaid'), ['a', 'c']);
   assert.deepEqual(ids('none'), ['c', 'd']);
+  assert.equal(matchPay(mk('e', ['self_pay']), 'none'), false, 'self-pay is not low cost');
   assert.deepEqual(ids(''), ['a', 'b', 'c', 'd']);
   assert.equal(matchPay(progs[1], 'unsure'), true);
   assert.equal(takesPay(progs[2], 'medicaid'), false, 'unknown says nothing');
   assert.equal(cleanPay('bogus'), '');
+  assert.equal(cleanPay('medicaid', 'CA'), '', 'a US answer does not carry into Canada');
+  assert.equal(cleanPay('card', ''), 'card', 'before a country, both lists');
   assert.equal(payFilters('card'), false, 'Canada has no payment data to filter on');
-  assert.equal(S.normalize({ profile: { pay: 'card', payOnly: true } }).profile.payOnly, false);
-  assert.equal(S.normalize({ profile: { pay: 'medicare', payOnly: true } }).profile.payOnly, true);
+  assert.equal(S.normalize({ profile: { country: 'CA', pay: 'card', payOnly: true } }).profile.payOnly, false);
+  assert.equal(S.normalize({ profile: { country: 'US', pay: 'medicare', payOnly: true } }).profile.payOnly, true);
+  assert.equal(S.normalize({ profile: { country: 'CA', pay: 'medicare' } }).profile.pay, '');
   const langs = ['en', 'fr', 'es', 'zh-Hans'];
   const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
   const keys = [...PAY_OPTIONS.US, ...PAY_OPTIONS.CA].flatMap((v) => ['pay.' + v].concat(v === 'unsure' ? [] : ['ask.cover.' + v]))

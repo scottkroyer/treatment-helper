@@ -36,7 +36,7 @@ export function normalize(p, { restore = false } = {}) {
   // Same check as typing it in Settings, so Leave quickly never quietly falls back to the default.
   if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !(/^https?:\/\//i.test(s.profile.exitUrl) && parseExitInput(s.profile.exitUrl)))) s.profile.exitUrl = '';
   if (typeof s.profile.swipeExit !== 'boolean') s.profile.swipeExit = true;
-  s.profile.pay = cleanPay(s.profile.pay); // how the person will pay (Plan's coverage step)
+  s.profile.pay = cleanPay(s.profile.pay, s.profile.country); // how the person will pay (Plan's coverage step)
   s.profile.payOnly = s.profile.payOnly === true && payFilters(s.profile.pay);
   if (s.profile.sayWho !== 'helper') s.profile.sayWho = 'me'; // who reads the Plan's call scripts
   delete s.profile.introSeen; // the first-run privacy note is gone (the padlock link opens the Privacy page)
