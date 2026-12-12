@@ -11,6 +11,7 @@ import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
 import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp, planStages } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 import { makeTools, registerTools } from './agent/tools.js';
+import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -58,6 +59,7 @@ const app = {
   pendingCall: null, // {id, at} after tapping a program's phone number
   pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
+  svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess'); '' = no service filter
   storageOK: true,
 };
 
@@ -370,7 +372,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      '<a class="btn ghost plan-jump" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>';
+      (stepButtons(n.step, true) || '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a>') + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -409,6 +411,45 @@ function focusPlanStage() {
   setTimeout(() => { if (!live.textContent) live.textContent = t('common.saved'); }, 50); // don't overwrite a newer announcement
 }
 
+/**
+ * The buttons that do a step (and its progress line). inCard: the Up next card, where the main button
+ * sits beside "I did it" and the line goes under them.
+ */
+function stepButtons(stepId, inCard = false) {
+  const a = stepActions(app.state, stepId, today());
+  const btn = (x) => x.href
+    ? '<a class="btn' + (x.primary && !inCard ? '' : ' ghost') + ' small-btn" href="' + x.href + '">' + esc(t(x.label)) + '</a>'
+    : '<button class="btn' + (x.primary && !inCard ? '' : ' ghost') + ' small-btn" data-act="go" data-go="' + esc(x.go) + '">' + esc(t(x.label)) + '</button>';
+  const meta = a.meta ? '<span class="meta">' + esc(t(a.meta.key, a.meta.key === 'prog.nextCheckin' ? { date: niceDate(a.meta.params.date) } : a.meta.params)) + '</span>' : '';
+  return a.buttons.map(btn).join('') + meta;
+}
+
+/** Carry out a step's button: open the tool it names, already set up. */
+function goStep(go) {
+  const st = app.state;
+  const to = (view, after) => { history.replaceState(null, '', '#' + view); route(); if (after) after(); else landOn(view); };
+  if (go === 'region') { app.filtersOpen = true; to('find', () => { landOn('find'); const r = $('region'); if (r) { r.scrollIntoView({ block: 'center' }); r.focus(); try { if (r.showPicker) r.showPicker(); } catch { /* focus is enough */ } } }); return; }
+  if (go === 'find') { app.svc = ''; to('find'); return; }
+  if (go.startsWith('svc:')) { app.svc = go.slice(4); app.limit = 25; to('find', () => { landOn('find'); const h = $('results-h'); if (h) { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }); return; }
+  if (go === 'haveassess') {
+    const u = snapshot();
+    const pp = st.papers.find((x) => x.id === 'assessment'); if (pp) pp.have = 'yes';
+    st.steps.assess = 'done'; save(); render(); focusPlanStage(); toast(t('common.saved'), u); return;
+  }
+  if (go.startsWith('mine:')) { app.mineFilter = go.slice(5); to('mylist'); return; }
+  if (go === 'callnext' || go === 'rules') {
+    const id = go === 'callnext' ? nextToCall(st) : waitNoRule(st)[0];
+    app.mineFilter = null; app.detailsOpen = go === 'rules' ? id || '' : app.detailsOpen;
+    to('mylist', () => {
+      const card = id && $('mp-' + cssId(id));
+      if (!card) { landOn('mylist'); return; }
+      card.scrollIntoView({ block: 'start' });
+      const f = go === 'rules' ? card.querySelector('[data-f="checkInRule"]') : card.querySelector('a[href^="tel:"]') || card.querySelector('[data-act="logcall"]');
+      (f || card).focus({ preventScroll: true });
+    });
+  }
+}
+
 /** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
 function stageChecks(st) {
   let h = '<ul class="checks">';
@@ -416,7 +457,9 @@ function stageChecks(st) {
     const v = app.state.steps[s];
     const checked = stepDone(app.state, s) && v !== 'skipped';
     // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
+    const acts = checked || v === 'skipped' ? '' : stepButtons(s);
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
+      (acts ? '<div class="step-act">' + acts + '</div>' : '') +
       (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
   });
   return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
@@ -558,13 +601,16 @@ function renderResults() {
       '<div class="row"><button class="btn" data-act="pickregion">' + esc(t('find.pickRegionBtn.' + pr.country)) + '</button></div></div>';
     return;
   }
-  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q });
+  const services = app.svc && SERVICE_SETS[app.svc];
+  let rows = filterPrograms(app.index.bundle.programs, { region: pr.region, need: pr.need, audience: pr.audience, youth: pr.youth, q: app.q, services });
   const count = rows.length;
   // A program an assistant asked to show comes first and says so, even if the filters would hide it.
   const pinned = app.pin && app.index.byId.get(app.pin);
   if (pinned && pinned.region === pr.region) rows = [pinned, ...rows.filter((p) => p !== pinned)];
   let h = '<h2 class="grp" id="results-h" tabindex="-1">' + esc(regionName(pr.region)) + ' <span class="muted small">' + esc(t('find.results', { n: count })) + '</span></h2>';
   h += meet;
+  // Opened from a Plan step: say what is narrowed, with a one-tap way back to everything.
+  if (services) h += '<div class="filterbar" role="status"><span>' + esc(t('find.svc.' + app.svc)) + '</span><button class="btn ghost small-btn" data-act="svcoff">' + esc(t('find.svcOff')) + '</button></div>';
   if (!rows.length) {
     // Explain why nothing shows. The one-tap fix clears only the kind of help and the search:
     // "who it is for" also picks the crisis lines shown for the person, so it is left to them.
@@ -989,6 +1035,8 @@ document.addEventListener('click', async (ev) => {
   if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'exitsave') { saveExitSite(); return; }
   if (act === 'exitdefault') { cancelExitCheck(); st.profile.exitUrl = ''; save(false); renderSettings(); setExitMsg(t('set.exitReset')); return; }
+  if (act === 'go') { goStep(b.getAttribute('data-go') || ''); return; }
+  if (act === 'svcoff') { app.svc = ''; app.limit = 25; renderResults(); const hh = $('results-h'); if (hh) hh.focus({ preventScroll: true }); return; }
   if (act === 'pickregion') {
     const r = $('region'); if (!r) return;
     r.scrollIntoView({ block: 'center' }); r.focus();
@@ -996,7 +1044,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'clearfilters') {
-    app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
+    app.state.profile.need = 'any'; app.q = ''; app.svc = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }

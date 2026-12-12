@@ -28,6 +28,8 @@ export function filterPrograms(programs, f) {
     .filter((p) => !f.region || p.region === f.region)
     .filter((p) => matchNeed(p, f.need))
     .filter((p) => matchAudience(p.audience, f.audience, f.youth))
+    // A step on the Plan can narrow to a set of services (any of them).
+    .filter((p) => !f.services || !f.services.length || (p.services || []).some((x) => f.services.includes(x)))
     .filter((p) => { const m = matchQuery(p, terms); hit.set(p, m); return m > 0; })
     // A search for a program by name puts that program first; after that, the usual order.
     .sort((x, y) => hit.get(y) - hit.get(x) || score(y, f) - score(x, f) || x.name.localeCompare(y.name));
