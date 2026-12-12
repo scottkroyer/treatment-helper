@@ -8,10 +8,10 @@ import { loadCountry, indexBundle, resolveId } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
-import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp } from './today.js';
+import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, missedAppointments, comingUp, planStages } from './today.js';
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 import { makeTools, registerTools } from './agent/tools.js';
-import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL } from './exit.js';
+import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
 // Read before anything else so nothing can slow it down.
@@ -23,7 +23,10 @@ function quickExit() {
 }
 
 let renderedDay = '';
-const VIEWS = ['today', 'find', 'mylist', 'steps', 'crisis', 'settings'];
+const VIEWS = ['today', 'find', 'mylist', 'crisis', 'settings', 'privacy', 'about'];
+// Old addresses: Steps is now part of Plan (the today view), shown at its steps section.
+const ALIASES = { steps: 'today' };
+const REPO_URL = 'https://github.com/scottkroyer/treatment-helper';
 const TOAST_MS = 4000; // long enough to read under stress
 const UNDO_MS = 10000;
 const PROTO_KEY = 'mn-wtt-v1';
@@ -37,7 +40,6 @@ const FALLBACK_LINES = [
 const app = {
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
-  privOpen: false, // first-run privacy note unfolded by More
   state: S.emptyState(),
   reschedule: null, // {id, kind} after "I couldn't make it": shows the reschedule card on My list
   mineFilter: null, // 'wait' | 'intake' after tapping a header count: My list shows only those
@@ -357,41 +359,66 @@ function renderCallAsk() { const host = $('callask-host'); const html = callAskH
 function renderToday() {
   const day = today();
   const pl = plan(app.state, day);
-  let h = '';
+  // Folded groups the person opened stay open when the plan re-renders (ticking a step, a toast's Undo).
+  const opened = new Set([...document.querySelectorAll('#v-today details[data-grp][open]')].map((d) => d.getAttribute('data-grp')));
+  let h = '<h2 class="viewtitle">' + esc(t('nav.today')) + '</h2><div class="plan-grid"><div class="plan-now">';
   const n = pl.next;
   if (!n) h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.nothing')) + '</p></div>';
   else if (n.type === 'task') h += taskCard(n.task, day, true);
   else if (n.type === 'start') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><p class="note">' + esc(t('today.start')) + '</p><div class="row"><a class="btn big" href="#find">' + esc(t('today.startBtn')) + '</a></div></div>';
-  }
-  // Nothing due today: what is coming up comes first, then the next step for the stage the person is in.
-  const coming = comingUp(app.state, day);
-  const shown = coming.slice(0, 3), rest = coming.slice(3);
-  const comingHtml = coming.length
-    ? '<h2 class="grp">' + esc(t('today.comingUp')) + '</h2><div class="list">' + shown.map((tk) => taskCard(tk, day)).join('') + '</div>' +
-      (rest.length ? '<details><summary>' + esc(t('today.moreComing')) + ' <span class="muted">(' + rest.length + ')</span></summary><div class="list">' + rest.map((tk) => taskCard(tk, day)).join('') + '</div></details>' : '')
-    : '';
-  const stepHtml = n && n.type === 'step'
-    ? '<div class="card' + (coming.length ? ' step-card' : ' next') + '"><h2>' + esc(t(coming.length ? 'today.alsoStep' : 'today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
+  } else if (n.type === 'step') {
+    h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      '<a class="btn ghost" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>'
-    : '';
-  if (n && n.type === 'step' && coming.length) h += comingHtml + stepHtml;
-  else h += stepHtml;
-  if (pl.also.length) {
-    h += '<h2 class="grp">' + esc(t('today.alsoDue')) + '</h2><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
+      '<a class="btn ghost plan-jump" href="#steps">' + esc(t('today.openSteps')) + '</a></div></div>';
   }
+  if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
-  if (missed.length) {
-    h += '<h2 class="grp">' + esc(t('appt.missedTitle')) + '</h2><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
-  }
-  if (!(n && n.type === 'step' && coming.length)) h += comingHtml;
+  if (missed.length) h += '<h3 class="grp">' + esc(t('appt.missedTitle')) + '</h3><div class="list">' + missed.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  // This week: everything due in the next 7 days. Later: appointments further out, folded.
+  const coming = comingUp(app.state, day);
+  const week = addDays(day, 7);
+  const soon = coming.filter((tk) => tk.due <= week), later = coming.filter((tk) => tk.due > week);
+  if (soon.length) h += '<h3 class="grp">' + esc(t('plan.week')) + '</h3><div class="list">' + soon.map((tk) => taskCard(tk, day)).join('') + '</div>';
+  if (later.length) h += '<details class="later" data-grp="later"' + (opened.has('later') ? ' open' : '') + '><summary>' + esc(t('plan.later')) + ' <span class="muted">(' + later.length + ')</span></summary><div class="list">' + later.map((tk) => taskCard(tk, day)).join('') + '</div></details>';
   const anyOpen = app.state.tasks.some((tk) => !tk.done);
   // Chrome etc. on iPhone can't add to Apple Calendar, so there is no bulk file option there.
   if (anyOpen && !isIosOtherBrowser()) h += '<div class="row"><button class="btn ghost" data-act="icsall">' + esc(t('today.calendarAll')) + '</button></div>';
-  // Shown until the person first opens a calendar choice; it is also in Settings.
+  // Shown until the person first opens a calendar choice; it is also on the Privacy page.
   if (anyOpen && !app.state.profile.calTipSeen) h += '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p>';
+  h += '</div>' + stepsHtml(opened) + '</div>';
   $('v-today').innerHTML = h;
+}
+
+/** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
+function stageChecks(st) {
+  let h = '<ul class="checks">';
+  st.steps.forEach((s) => {
+    const v = app.state.steps[s];
+    const checked = stepDone(app.state, s) && v !== 'skipped';
+    // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
+    h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
+      (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
+  });
+  return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
+}
+
+/** The steps half of Plan: a progress bar, the current stage open, the rest folded. */
+function stepsHtml(opened) {
+  const g = planStages(app.state, STAGES);
+  const num = (st) => STAGES.indexOf(st) + 1;
+  const fold = (key, summary, body) => '<details class="stage-more" data-grp="' + key + '"' + (opened.has(key) ? ' open' : '') + '><summary>' + summary + '</summary>' + body + '</details>';
+  const block = (st, withNum) => '<h4 class="stage-h">' + (withNum ? num(st) + '. ' : '') + esc(t('stage.' + st.id)) + '</h4>' + stageChecks(st);
+  let h = '<div class="plan-steps" id="plan-steps" tabindex="-1"><h3 class="grp">' + esc(t('plan.steps')) + '</h3>';
+  if (g.current) {
+    h += '<div class="stagebar" aria-hidden="true">' + STAGES.map((st) => '<span class="seg' + (st === g.current ? ' cur' : g.done.includes(st) ? ' done' : '') + '"></span>').join('') + '</div>' +
+      '<p class="meta">' + esc(t('plan.stageOf', { n: num(g.current), total: STAGES.length })) + '</p>' +
+      '<div class="card stage-cur"><h4 class="stage-h">' + num(g.current) + '. ' + esc(t('stage.' + g.current.id)) + '</h4>' + stageChecks(g.current) + '</div>';
+  }
+  if (g.next) h += fold('next', esc(t('plan.comingNext', { stage: num(g.next) + '. ' + t('stage.' + g.next.id) })), stageChecks(g.next));
+  if (g.other.length) h += fold('other', esc(t(g.otherEarlier ? 'plan.otherStages' : 'plan.laterStages')), g.other.map((st) => block(st, true)).join(''));
+  if (g.done.length) h += fold('done', esc(t('plan.alreadyDone')), g.done.map((st) => block(st, false)).join(''));
+  return h + '<p class="note muted small">' + esc(t('steps.lead')) + '</p></div>';
 }
 
 /* ---------- Find ---------- */
@@ -421,7 +448,7 @@ function renderFind() {
     ['any', 'women', 'men', 'lgbtq'].map((v) => radio('audience', v, pr.audience, t('aud.' + v))).join('') +
     '<label><input type="checkbox" id="youth"' + (pr.youth ? ' checked' : '') + '> ' + esc(t('aud.youth')) + '</label></div>' +
     '<p class="hint">' + esc(t('aud.youthHint')) + '</p></fieldset></div>';
-  let h = '<div class="find-grid"><div class="find-side">';
+  let h = '<h2 class="viewtitle">' + esc(t('nav.find')) + '</h2><div class="find-grid"><div class="find-side">';
   if (folded) {
     const parts = [regionName(pr.region), t('need.short.' + pr.need), t('aud.' + pr.audience)].concat(pr.youth ? [t('aud.youth')] : []);
     h += '<div class="filters-sum"><span>' + esc(parts.join(' · ')) + '</span><button class="btn ghost small-btn" data-act="filtersopen" aria-expanded="false">' + esc(t('find.change')) + '</button></div>';
@@ -677,22 +704,6 @@ function renderMine() {
 function cssId(id) { return id.replace(/[^a-zA-Z0-9_-]/g, '_'); }
 
 /* ---------- Steps ---------- */
-function renderSteps() {
-  let h = '<p class="lead">' + esc(t('steps.lead')) + '</p>';
-  STAGES.forEach((st, i) => {
-    h += '<h2 class="grp">' + (i + 1) + '. ' + esc(t('stage.' + st.id)) + '</h2><div class="card"><ul class="checks">';
-    st.steps.forEach((s) => {
-      const v = app.state.steps[s];
-      const checked = stepDone(app.state, s) && v !== 'skipped';
-      // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
-      h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-        (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
-    });
-    h += '</ul></div>';
-    if (st.id === 'ready') h += papersHtml();
-  });
-  $('v-steps').innerHTML = h;
-}
 
 function papersHtml() {
   const ps = app.state.papers || [];
@@ -732,7 +743,7 @@ function langsHtml(l) {
 }
 function renderCrisis() {
   const pr = app.state.profile;
-  let h = '<p class="lead">' + esc(t('crisis.lead')) + '</p>';
+  let h = '<h2 class="viewtitle">' + esc(t('app.crisisButton')) + '</h2><p class="lead">' + esc(t('crisis.lead')) + '</p>';
   // The two numbers that work everywhere in the US and Canada, as big buttons first.
   // Each with a short line on when to use it (wording from SAMHSA's 988 FAQ and 988.ca).
   const quick = (cls, href, label, hint) => '<div class="cq"><a class="btn big' + cls + '" href="' + href + '" aria-describedby="' + hint + '">' + esc(t(label)) + '</a><p class="cq-hint" id="' + hint + '">' + esc(t('crisis.' + hint.replace('h-', 'hint'))) + '</p></div>';
@@ -756,11 +767,7 @@ function renderCrisis() {
 /* ---------- Settings ---------- */
 function renderSettings() {
   const pr = app.state.profile;
-  let h = '<p class="lead">' + esc(t('set.lead')) + '</p>';
-  // Plain-language privacy: what stays here, what happens once you leave the app, and what loses local data.
-  h += '<div class="card"><h3>' + esc(t('set.privacyTitle')) + '</h3><p class="note">' + esc(t('app.privacy')) + '</p><ul class="privlist">' +
-    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
-    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  let h = '<h2 class="viewtitle">' + esc(t('nav.settings')) + '</h2><p class="lead">' + esc(t('set.lead')) + ' <a href="#privacy">' + esc(t('set.privacyLink')) + '</a></p>';
   h += exitCard();
   h += '<div class="card"><ul class="checks"><li><label><input type="checkbox" id="discreet"' + (pr.discreet ? ' checked' : '') + '><span>' + esc(t('set.discreet')) + '</span></label></li></ul><p class="hint">' + esc(t('set.discreetHint')) + '</p></div>';
   let proto = null;
@@ -771,8 +778,37 @@ function renderSettings() {
     '<label class="btn ghost" for="restore">' + esc(t('set.backupLoad')) + '</label><input type="file" id="restore" accept="application/json,.json,.txt" hidden></div>' +
     '<p class="note muted" id="bk-msg" role="status"></p><p class="note muted small">' + esc(t('set.sharedDevice')) + '</p></div>';
   h += '<div class="card"><h3>' + esc(t('set.eraseTitle')) + '</h3><p class="note">' + esc(t('set.eraseLead')) + '</p><div class="row"><button class="btn danger" data-act="wipe" id="wipe">' + esc(t('set.erase')) + '</button></div></div>';
-  h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note muted">' + esc(t('app.tagline')) + '</p></div></div>';
   $('v-settings').innerHTML = h;
+}
+
+/* ---------- About ---------- */
+// What the app is, the same disclaimer as the page footer, and where to report a problem.
+// Plain links: nothing leaves the device until the person taps one.
+function renderAbout() {
+  let h = '<h2 class="viewtitle">' + esc(t('about.title')) + '</h2>';
+  h += '<div class="card about"><img src="./logo.webp" alt="" width="88" height="88"><div><h3>' + esc(t('app.title')) + '</h3><p class="note">' + esc(t('app.tagline')) + '</p></div></div>';
+  h += '<div class="card">' + ['footer.organizer', 'footer.confirm', 'footer.translation'].map((k) => t(k)).filter(Boolean).map((x) => '<p class="note">' + esc(x) + '</p>').join('') + '</div>';
+  h += '<div class="card"><div class="row first"><a class="btn" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t('about.report')) + '</a></div>' +
+    '<p class="hint">' + esc(t('about.reportNote')) + '</p>' +
+    '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
+  $('v-about').innerHTML = h;
+}
+
+/* ---------- Privacy ---------- */
+// Its own page, reached from the padlock link at the top. Settings keeps only the choices.
+function renderPrivacy() {
+  const site = exitHost(exitUrlFor(app.state.profile, location.origin));
+  let h = '<h2 class="viewtitle">' + esc(t('set.privacyTitle')) + '</h2><p class="lead">' + esc(t('app.privacy')) + '</p>';
+  h += '<div class="card"><ul class="privlist">' +
+    ['set.privLocal', 'set.privCopies', 'set.privLeave', 'set.privClear', 'set.privHost'].map((k) => '<li>' + esc(t(k)) + '</li>').join('') + '</ul>' +
+    '<p class="note muted small">' + esc(t('today.reminderNote')) + '</p></div>';
+  h += '<div class="card"><h3>' + esc(t('priv.leaveTitle')) + '</h3><ul class="privlist">' +
+    '<li>' + esc(t('priv.leaveIcon', { site })) + '</li>' +
+    '<li>' + esc(t('priv.leaveSwipe')) + (app.state.profile.swipeExit ? '' : ' <b>' + esc(t('priv.swipeOff')) + '</b>') + '</li>' +
+    '<li>' + esc(t('priv.leaveEsc')) + '</li>' +
+    '<li>' + esc(t('set.exitWhat')) + '</li></ul>' +
+    '<div class="row"><a class="btn ghost" href="#settings">' + esc(t('priv.toSettings')) + '</a></div></div>';
+  $('v-privacy').innerHTML = h;
 }
 
 function exitHost(url) { try { const u = new URL(url); return u.host + (u.pathname === '/' ? '' : u.pathname) + u.search; } catch { return url; } }
@@ -784,11 +820,12 @@ function exitCard() {
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
     '<p class="note">' + esc(t('set.exitWhat')) + '</p>' +
-    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(t('set.exitPh')) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(exitHost(DEFAULT_EXIT_URL)) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
     '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
-    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p></div>';
+    '<p class="hint">' + esc(t('set.exitCheckNote')) + '</p>' +
+    '<ul class="checks"><li><label><input type="checkbox" id="swipeexit"' + (pr.swipeExit ? ' checked' : '') + '><span>' + esc(t('set.swipe')) + '</span></label></li></ul><p class="hint">' + esc(t('set.swipeHint')) + '</p></div>';
 }
 async function saveExitSite() {
   const inp = $('exit-url'), btn = $('exit-save'), msg = $('exit-msg');
@@ -818,29 +855,9 @@ function applyStatic() {
   document.title = t('app.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const l = t(el.getAttribute('data-i18n-aria')); el.setAttribute('aria-label', l); });
-  applyIntro();
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.getAttribute('data-i18n-title')); });
   $('lang').innerHTML = LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === getLang() ? ' selected' : '') + ' lang="' + l.code + '">' + esc(l.label) + '</option>').join('');
   renderDataWarn();
-}
-
-/** The full intro and privacy note show until the person taps "Got it"; then a one-line link to Settings. */
-function applyIntro() {
-  const seen = !!app.state.profile.introSeen;
-  $('intro').hidden = seen;
-  $('privline').hidden = !seen;
-  if (seen) app.privOpen = false; // next time the intro comes back (after erase or reset) it starts with details closed
-  syncPrivMore();
-}
-
-/** First-run note: the lead always shows; the details open with More and close with Less. */
-function syncPrivMore() {
-  const d = $('privtext'); const b = $('privmore');
-  if (!d || !b) return;
-  const open = !!app.privOpen;
-  d.hidden = !open;
-  b.hidden = false;
-  b.setAttribute('aria-expanded', open ? 'true' : 'false');
-  b.textContent = t(open ? 'app.less' : 'app.more');
 }
 
 function render() {
@@ -848,19 +865,20 @@ function render() {
   const v = app.view;
   document.body.dataset.view = v;
   VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-  applyIntro();
-  document.querySelectorAll('nav a, #crisisbtn, #settingsbtn').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ today: renderToday, find: rerenderFind, mylist: renderMine, steps: renderSteps, crisis: renderCrisis, settings: renderSettings })[v]();
+  document.querySelectorAll('nav a, #settingsbtn, #aboutbtn, #privline').forEach((a) => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({ today: renderToday, find: rerenderFind, mylist: renderMine, crisis: renderCrisis, settings: renderSettings, privacy: renderPrivacy, about: renderAbout })[v]();
   placeFooter();
   renderSum();
   renderCallAsk();
   // The section bar scrolls sideways on phones: keep the current section in view.
   // Only the bar scrolls (sideways); the page itself never moves.
   const bar = $('nav'), cur = bar && bar.querySelector('a[aria-current="page"]');
-  if (bar && !cur) bar.scrollLeft = 0; // Settings and Crisis live in the safety bar, not the section tabs
+  if (bar && !cur) bar.scrollLeft = 0; // Settings, Privacy and About are not section tabs
   if (cur) {
     const pad = 16, left = cur.offsetLeft - bar.offsetLeft, right = left + cur.offsetWidth;
-    if (left - pad < bar.scrollLeft) bar.scrollLeft = left - pad;
+    // The Crisis tab stays pinned at the left edge while the bar scrolls: keep the current tab clear of it.
+    const pin = $('crisisbtn'), lpad = pad + (pin && pin !== cur && left > pin.offsetLeft - bar.offsetLeft ? pin.offsetWidth + 6 : 0);
+    if (left - lpad < bar.scrollLeft) bar.scrollLeft = Math.max(0, left - lpad);
     else if (right + pad > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right + pad - bar.clientWidth;
   }
 }
@@ -868,8 +886,16 @@ function render() {
 function route() {
   app.reschedule = null; // the reschedule note is for right after "I couldn't make it"
   const h = location.hash.replace('#', '');
-  app.view = VIEWS.includes(h) ? h : 'today';
+  app.view = VIEWS.includes(h) ? h : ALIASES[h] || 'today';
   render();
+}
+
+/** After moving to a screen: start at its top, or at the steps for an old "#steps" link. */
+function landOn(h) {
+  const target = h === 'steps' ? $('plan-steps') : null;
+  if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); return; }
+  window.scrollTo(0, 0);
+  const m = $('app'); if (m) m.focus({ preventScroll: true });
 }
 
 /* ---------- actions ---------- */
@@ -950,8 +976,6 @@ document.addEventListener('click', async (ev) => {
     app.state.profile.need = 'any'; app.q = ''; app.limit = 25;
     save(); rerenderFind(); return;
   }
-  if (act === 'privmore') { app.privOpen = !app.privOpen; syncPrivMore(); return; }
-  if (act === 'introok') { st.profile.introSeen = true; save(); applyIntro(); const m = $('app'); if (m) m.focus({ preventScroll: true }); return; }
   if (act === 'filtersopen') { app.filtersOpen = true; rerenderFind(); const r = $('region') || document.querySelector('#v-find input'); if (r) r.focus(); return; }
   if (act === 'filtersdone') { app.filtersOpen = false; rerenderFind(); const hh = $('results-h'); if (hh) hh.focus(); return; }
   if (act === 'callasknot') { app.callAsk = null; renderCallAsk(); return; }
@@ -1046,7 +1070,7 @@ document.addEventListener('click', async (ev) => {
   } else if (act === 'addpaper') {
     const el = $('paper-new');
     if (!el.value.trim()) { el.focus(); return; }
-    S.addPaper(st, el.value.trim()); save(); renderSteps();
+    S.addPaper(st, el.value.trim()); save(); renderToday();
   }
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
@@ -1056,7 +1080,7 @@ document.addEventListener('click', async (ev) => {
     // Un-skipping leaves the step open, even when the app would tick it from the person's data.
     if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
     else st.steps[id] = 'skipped';
-    save(); renderSteps();
+    save(); renderToday();
   }
   else if (act === 'remove') {
     // Removed at once, with a 10-second Undo (it erases the program's notes and calls).
@@ -1091,10 +1115,10 @@ document.addEventListener('click', async (ev) => {
       await db.clearAll();
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
-      const lang = st.profile.lang, exitUrl = st.profile.exitUrl;
+      const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
-      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl;
-      if (lang || exitUrl) save(); // keep them after the app is reopened, too
+      app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
+      if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
@@ -1162,6 +1186,7 @@ document.addEventListener('change', async (ev) => {
   if (el.name === 'audience') { pr.audience = el.value; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'youth') { pr.youth = el.checked; app.limit = 25; save(); renderResults(); return; }
   if (el.id === 'discreet') { pr.discreet = el.checked; save(false); return; }
+  if (el.id === 'swipeexit') { pr.swipeExit = el.checked; save(false); return; }
   if (el.getAttribute('data-appt') === 'date') {
     const m = document.querySelector('[data-appt-msg="' + CSS.escape(el.getAttribute('data-id')) + '"]'); if (m) m.textContent = '';
   }
@@ -1175,7 +1200,7 @@ document.addEventListener('change', async (ev) => {
     if (el.checked) app.state.steps[s] = 'done';
     else if (autoDone(app.state, s)) app.state.steps[s] = 'open';
     else delete app.state.steps[s];
-    save(); keepTyped(renderSteps);
+    save(); keepTyped(renderToday);
     const again = document.querySelector('[data-step="' + CSS.escape(s) + '"]'); if (again) again.focus({ preventScroll: true });
     return;
   }
@@ -1265,7 +1290,7 @@ document.addEventListener('pointerdown', (ev) => { if (ev.target && ev.target.id
 document.addEventListener('keydown', (ev) => { if (ev.target && ev.target.id === 'region') app.regionPointer = false; }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && ev.target && ev.target.id === 'exit-url') { ev.preventDefault(); saveExitSite(); } });
 
-window.addEventListener('hashchange', () => { app.mineFilter = null; route(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { app.mineFilter = null; route(); landOn(location.hash.slice(1)); });
 // Dates and "next appointment" depend on the clock: refresh when the app comes back to the foreground.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -1287,13 +1312,14 @@ document.addEventListener('click', (ev) => {
   const a = ev.target.closest('a[href^="#"]');
   if (!a) return;
   const v = a.getAttribute('href').slice(1);
-  if (!VIEWS.includes(v)) return;
+  // The skip link moves focus to the content without changing the screen.
+  if (v === 'app') { ev.preventDefault(); const m = $('app'); if (m) { m.focus(); m.scrollIntoView(); } return; }
+  if (!VIEWS.includes(v) && !ALIASES[v]) return;
   ev.preventDefault();
   history.replaceState(null, '', '#' + v);
   app.mineFilter = a.getAttribute('data-filter') || null; // a header count shows only those programs
-  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // Home also closes any call panel left open on My list
-  route(); window.scrollTo(0, 0);
-  const m = $('app'); if (m) m.focus({ preventScroll: true });
+  if (a.hasAttribute('data-home')) { app.outcomeOpen = ''; app.proposal = null; } // The Today tab also closes any call panel left open on My list
+  route(); landOn(v);
 }, true);
 
 $('exit').addEventListener('click', quickExit);
@@ -1307,6 +1333,39 @@ document.addEventListener('keydown', (ev) => {
   if (now - lastEsc < 800) quickExit();
   lastEsc = now;
 });
+
+// Phones and tablets: a fast, long sideways swipe (left or right, starting anywhere) also leaves.
+// Not when the swipe starts on something that scrolls sideways or takes typing, when the page is zoomed in,
+// or when it selected text. A slow drag never counts (see isExitFling). Can be turned off in Settings.
+let swipe = null;
+function scrollsSideways(el) {
+  // The page itself is wider than the screen (a long word or address): a sideways swipe pans it.
+  const root = document.scrollingElement || document.documentElement;
+  if (root && root.scrollWidth > window.innerWidth + 1) return true;
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    if (n.scrollWidth > n.clientWidth + 1) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+  }
+  return false;
+}
+document.addEventListener('touchstart', (ev) => {
+  swipe = null;
+  if (!app.state.profile.swipeExit || ev.touches.length !== 1) return;
+  const el = ev.target instanceof Element ? ev.target : null;
+  if (!el || el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || scrollsSideways(el)) return;
+  if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+  const p = ev.touches[0];
+  swipe = { x: p.clientX, y: p.clientY, at: ev.timeStamp };
+}, { passive: true });
+document.addEventListener('touchmove', (ev) => { if (swipe && ev.touches.length !== 1) swipe = null; }, { passive: true });
+document.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const s0 = swipe; swipe = null;
+  if (!s0 || ev.touches.length || !ev.changedTouches.length) return;
+  const p = ev.changedTouches[0];
+  const sel = window.getSelection && window.getSelection();
+  if (sel && !sel.isCollapsed && String(sel).trim()) return;
+  if (isExitFling({ dx: p.clientX - s0.x, dy: p.clientY - s0.y, ms: ev.timeStamp - s0.at, width: window.innerWidth })) quickExit();
+}, { passive: true });
 
 /* ---------- AI assistants in the browser (WebMCP) ---------- */
 // Read-only tools over the public directory only; see src/agent/tools.js for the scope rule.
@@ -1362,6 +1421,7 @@ async function start() {
   setCountry(pr.country);
   applyStatic();
   route();
+  if (location.hash === '#steps') landOn('steps'); // an old Steps bookmark opens Plan at the steps
   updateBadge();
   ensureData();
   registerTools(makeTools({ getBundle: agentBundle, lang: getLang, country: () => app.state.profile.country, fallbackLines: FALLBACK_LINES, showProgram: showFromAgent }));

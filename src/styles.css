@@ -19,8 +19,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:6px 10px;z-index:9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header.top{padding:12px 16px 8px}
-header.top h1{font-size:1.35rem}
+header.top{padding:4px 16px 4px}
 /* Small mark beside the title: same row as the language picker, so it adds no height. */
 h1.brand{display:flex;align-items:center;gap:8px;min-width:0}
 h1.brand .mark{flex:none;width:28px;height:28px}
@@ -31,21 +30,14 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 .about p{margin:4px 0 0}
 /* The logo's dark teal fades on the dark card, so give it a light disc behind it. */
 @media (prefers-color-scheme:dark){.about img{background:#eef2ee;border-radius:50%;padding:4px}}
-.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .home-btn:hover{border-color:var(--accent)}
 .home-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tagline{margin:6px 0 0;color:var(--muted);max-width:62ch}
-.intro .row{margin-top:8px}
-.privline{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;color:var(--muted)}
-.privline::before{content:'\1F512';margin-right:6px;text-decoration:none}
-.priv{margin:10px 0 0;color:var(--ink);background:var(--soft);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px}
-/* First-run note: a short lead (privacy + Leave quickly) always shows; main.js hides the details behind More, so nothing is hidden without JS. */
-.privlead,.privtext{display:block}
-.privtext{margin-top:6px}
-.privtext[hidden]{display:none}
-.privmore{display:block;padding:0 4px;margin-left:-4px;min-height:44px;font-size:inherit}
-.privmore[hidden]{display:none}
+/* Padlock + "Private": opens the Privacy page. Quiet, but a full 44px target. */
+.privlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;margin-left:-6px;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.privlink svg{flex:none}
+.privlink[aria-current="page"]{color:var(--ink);font-weight:700}
+.viewtitle{font-size:1.4rem;margin:0 0 10px}
 .sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sum:empty{display:none}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.9rem}
@@ -56,14 +48,19 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 /* Leave quickly, Crisis help, Home and the sections stay on screen while scrolling. */
 .stickytop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .safety{display:flex;gap:8px;align-items:center;padding-top:6px;padding-bottom:2px}
-.safety .settings-btn{margin-left:auto}
-.safety a[aria-current="page"]{outline:3px solid var(--ink);outline-offset:2px}
-@media (max-width:400px){.safety{gap:6px}.safety .small-btn{padding:6px 10px}} /* room for Settings + Home on 375px phones */
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
-nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
+.safety .brand{margin-right:auto;font-size:1.25rem}
+/* Small utility row above everything: padlock link to Privacy, and the language. Scrolls away; the bar below stays. */
+.utilrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.safety .exit-btn{margin-left:6px;cursor:pointer;padding:0}
+.safety a.home-btn[aria-current="page"]{outline:3px solid var(--ink);outline-offset:2px}
+nav .wrap{display:flex;gap:5px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+/* Crisis stays in view when the tabs scroll sideways (narrow phones, longer labels, large text). */
+nav #crisisbtn{position:sticky;left:0;right:0;z-index:1}
+@media (max-width:400px){.safety{gap:6px}.safety .brand{font-size:1.1rem;gap:6px}nav .wrap{gap:4px}nav a{padding:8px 9px;font-size:.92rem}}
 
-main{padding:16px 16px 40px}
+main.wrap{padding-top:16px;padding-bottom:48px}
 main:focus{outline:none}
 .lead{margin:0 0 14px;color:var(--muted);max-width:65ch}
 .grp{font-size:1.15rem;margin:22px 0 10px}
@@ -76,6 +73,7 @@ main:focus{outline:none}
 .card.next h2{font-size:1.25rem;margin-bottom:6px}
 .meta{color:var(--muted);font-size:.92rem;margin-top:2px}
 .note{margin:8px 0 0;font-size:.95rem}
+.card>.privlist:first-child{margin-top:0}
 .privlist{margin:8px 0 0;padding-left:1.25em;font-size:.95rem;max-width:65ch}.privlist li+li{margin-top:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.82rem;background:var(--soft)}
@@ -133,15 +131,16 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{background:none;border:0;color:var(--bg);text-decoration:underline;font-weight:700;cursor:pointer;min-height:44px;padding:0 8px;font-size:1rem}
 footer{color:var(--muted);font-size:.86rem;padding:0 16px 32px}
+/* A rule above the tagline and disclaimer, lined up with their text. */
+footer.wrap::before{content:'';display:block;border-top:1px solid var(--line);margin-bottom:20px}
 footer p{max-width:70ch;margin:0 0 8px}
 footer p:empty{display:none}
-/* Keep the top short on working screens: intro, privacy note and counts show on Today (counts also on My list). */
-body:not([data-view="today"]) .intro,body:not([data-view="today"]) .privline{display:none!important}
+/* Keep the top short on working screens: counts show on Today and My list only. */
 body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Steps: put "Does not apply" under the step text so the text keeps the full width on phones. */
-#v-steps .checks li{flex-wrap:wrap;gap:0}
-#v-steps .checks label{flex:1 1 100%;padding-bottom:0}
-#v-steps .checks .linkbtn{margin-left:28px;min-height:36px;padding:0 4px 8px}
+.plan-steps .checks li{flex-wrap:wrap;gap:0}
+.plan-steps .checks label{flex:1 1 100%;padding-bottom:0}
+.plan-steps .checks .linkbtn{margin-left:28px;min-height:36px;padding:0 4px 8px}
 
 .papers li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .papers li:last-child{border-bottom:0}
@@ -153,8 +152,6 @@ body:not([data-view="today"]):not([data-view="mylist"]) .sum{display:none}
 /* Header row, prototype-style buttons */
 .toprow{margin-top:10px}
 .small-btn{padding:6px 12px;font-size:.95rem}
-.btn.exit-btn{border:2px solid var(--ink);color:var(--ink);background:var(--card)}
-.btn.danger.small-btn{background:#a8322d;border-color:#a8322d;color:#fff} /* same dark red in light and dark mode: white text stays readable */
 .lang{width:auto!important;min-height:44px;padding:6px 8px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 /* Filters: compact, like the prototype's filter row */
@@ -227,3 +224,24 @@ main [id],main [tabindex]{scroll-margin-top:130px}
 .calmore{border-top:0;margin-top:4px;padding-top:0}
 .calmore summary{font-weight:400;font-size:.85rem;color:var(--muted);min-height:36px}
 #v-find input.findq{margin-top:10px}
+.row.first{margin-top:0}
+/* Plan: what's due on the left, the steps on the right on wide screens */
+body[data-view="about"] footer{display:none} /* About shows the same text */
+.stagebar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0 2px}
+.stagebar .seg{height:8px;border-radius:4px;background:var(--line)}
+.stagebar .seg.done{background:var(--accent);opacity:.55}
+.stagebar .seg.cur{background:var(--accent)}
+.stage-cur{border:2px solid var(--accent);margin-top:8px}
+.stage-h{font-family:var(--display);font-size:1.05rem;margin-top:10px}
+:lang(zh-Hans) .stage-h{font-family:var(--body)}
+.stage-cur .stage-h{margin-top:0}
+.stage-more>summary{font-weight:600}
+.later{margin-top:12px}
+.plan-steps:focus{outline:none}
+#v-today .viewtitle{margin-bottom:12px}
+@media (min-width:1024px){
+  body[data-view="today"] .wrap{max-width:1120px}
+  .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .plan-steps>.grp:first-child{margin-top:0}
+  .plan-now>.card:first-child{margin-top:0}
+}

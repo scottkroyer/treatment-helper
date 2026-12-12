@@ -77,15 +77,65 @@ test('a repeated call answer moves the open follow-up instead of adding another'
   assert.deepEqual(st.tasks.map((tk) => tk.kind + ':' + tk.due), ['callback:2026-12-11', 'checkin:2026-12-21']);
 });
 
-test('first-run privacy note: lead always shows, details behind an accessible More/Less button', async () => {
+test('privacy: padlock link opens its own page; no first-run box', async () => {
   const { readFileSync } = await import('node:fs');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const btn = html.match(/<button[^>]*id="privmore"[^>]*>/)[0];
-  assert.match(btn, /aria-expanded="false"/);
-  assert.match(btn, /aria-controls="privtext"/);
-  assert.match(btn, / hidden/, 'button stays hidden without JS (details show in full)');
-  assert.match(html, /id="privtext"/);
-  assert.doesNotMatch(html.match(/<span[^>]*id="privtext"[^>]*>/)[0], / hidden/, 'details are not hidden in the markup, so nothing is hidden without JS');
+  assert.match(html, /<a href="#privacy" class="privlink" id="privline" data-v="privacy">/);
+  assert.match(html, /<section id="v-privacy" hidden>/);
+  assert.doesNotMatch(html, /id="intro"|data-act="introok"/);
+  assert.match(html.match(/<button[^>]*id="exit"[^>]*>/)[0], /aria-label="Leave quickly"/, 'exit icon has a name');
+  assert.match(html, /<a href="#about" class="home-btn about-btn" id="aboutbtn" data-v="about"[^>]*aria-label="About"/, 'info icon opens About');
+  assert.ok(html.indexOf('id="aboutbtn"') < html.indexOf('id="settingsbtn"'), 'info icon is left of the gear');
+  assert.doesNotMatch(html, /id="home"/, 'Home icon removed');
+  assert.match(html, /<section id="v-about" hidden>/);
   const { _tables } = await import('../src/i18n/index.js');
-  for (const tb of Object.values(_tables)) { for (const k of ['app.more', 'app.less', 'app.privLead', 'app.privMore']) assert.ok(tb[k], k); }
+  for (const tb of Object.values(_tables)) { for (const k of ['app.private', 'priv.leaveTitle', 'priv.leaveSwipe', 'set.swipe', 'about.title', 'about.report', 'about.reportNote', 'about.repo']) assert.ok(tb[k], k); }
+});
+
+test('swipe to leave: only a fast, long, mostly sideways swipe, either direction', async () => {
+  const { isExitFling } = await import('../src/exit.js');
+  const w = 390; // phone: needs 156px
+  assert.ok(isExitFling({ dx: 200, dy: 20, ms: 200, width: w }), 'right');
+  assert.ok(isExitFling({ dx: -200, dy: -30, ms: 200, width: w }), 'left');
+  assert.ok(!isExitFling({ dx: 120, dy: 0, ms: 100, width: w }), 'too short');
+  assert.ok(!isExitFling({ dx: 250, dy: 0, ms: 700, width: w }), 'slow drag');
+  assert.ok(!isExitFling({ dx: 200, dy: 150, ms: 200, width: w }), 'diagonal');
+  assert.ok(!isExitFling({ dx: 10, dy: 400, ms: 200, width: w }), 'vertical scroll');
+  assert.ok(!isExitFling({ dx: 250, dy: 0, ms: 0, width: w }), 'no time');
+  assert.ok(isExitFling({ dx: 290, dy: 0, ms: 300, width: 1024 }), 'tablet: capped at 280px');
+});
+
+test('old saved profiles get the swipe on and lose the first-run flag', async () => {
+  const st = S.normalize({ profile: { introSeen: true, calV: 2 } });
+  assert.equal(st.profile.swipeExit, true);
+  assert.equal('introSeen' in st.profile, false);
+  assert.equal(S.normalize({ profile: { swipeExit: false, calV: 2 } }).profile.swipeExit, false);
+});
+
+test('plan: current stage, coming next, other and already-done groups', async () => {
+  const { planStages } = await import('../src/today.js');
+  const { STAGES } = await import('../src/content/guide.js');
+  const st = S.emptyState();
+  let g = planStages(st, STAGES);
+  assert.equal(g.current.id, 'where');
+  assert.equal(g.next.id, 'assess');
+  assert.equal(g.done.length, 0);
+  assert.equal(g.otherEarlier, false);
+  // Everything in the first two stages done: they move to Already done, Choose programs is current.
+  for (const s of ['region', 'county', 'cover', 'assess', 'multi']) st.steps[s] = 'done';
+  g = planStages(st, STAGES);
+  assert.deepEqual(g.done.map((x) => x.id), ['where', 'assess']);
+  assert.equal(g.current.id, 'choose');
+  // A waitlisted program puts the person at "While you wait"; open earlier stages count as other, earlier ones.
+  S.addProgram(st, 'a'); st.myPrograms.a.status = 'wait';
+  g = planStages(st, STAGES);
+  assert.equal(g.current.id, 'wait');
+  assert.equal(g.next.id, 'ready');
+  assert.ok(g.otherEarlier);
+  assert.ok(g.other.some((x) => x.id === 'choose'));
+  // All done: nothing current.
+  STAGES.forEach((x) => x.steps.forEach((s) => { st.steps[s] = 'done'; }));
+  g = planStages(st, STAGES);
+  assert.equal(g.current, null);
+  assert.equal(g.done.length, STAGES.length);
 });

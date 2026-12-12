@@ -121,3 +121,20 @@ export function comingUp(state, day) {
   return openTasks(state).filter((tk) => tk.due > day && (tk.kind === 'appt' || tk.due <= week))
     .sort((a, b) => key(a).localeCompare(key(b)) || String(a.id).localeCompare(String(b.id)));
 }
+
+/**
+ * Plan's steps, grouped. current: the first stage with an open step, starting at the stage the person is in.
+ * next: the next open stage after it. other: any other open stages (otherEarlier when one comes before current).
+ * done: stages where every step is done or skipped. Stage objects are the ones passed in.
+ */
+export function planStages(state, stages = STAGES) {
+  const isDone = (st) => st.steps.every((s) => stepDone(state, s));
+  const done = stages.filter(isDone);
+  const open = stages.filter((st) => !isDone(st));
+  const from = Math.max(0, stages.findIndex((st) => st.id === currentStage(state)));
+  const current = open.find((st) => stages.indexOf(st) >= from) || open[0] || null;
+  const ci = current ? stages.indexOf(current) : -1;
+  const next = open.find((st) => stages.indexOf(st) > ci) || null;
+  const other = open.filter((st) => st !== current && st !== next);
+  return { current, next, other, otherEarlier: other.some((st) => stages.indexOf(st) < ci), done };
+}
