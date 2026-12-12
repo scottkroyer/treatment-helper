@@ -78,6 +78,8 @@ export function checkRegionPart(part, country, region, version) {
 // sha256 -> {data, saved}: saved = also on the device (an assistant's lookups are not saved).
 const seen = new Map();
 let seenVersion = '';
+/** Forget what this page has read (after Erase everything, so parts are saved on the device again). */
+export function resetDataMemory() { seen.clear(); seenVersion = ''; }
 
 /**
  * One split file: from this page's memory, else the device copy when its hash matches, else the network
@@ -152,7 +154,12 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
       return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
     }
     if (!res.ok) throw new Error('index ' + res.status);
-    index = await res.json();
+    // A host that answers every path with the app page (status 200) has no split files either.
+    try { index = await res.json(); } catch { index = null; }
+    if (!index || typeof index.countries !== 'object') {
+      const r = await loadWhole(country, fetchImpl, { persist });
+      return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
+    }
     if (majorOf(index.schemaVersion) !== SUPPORTED_MAJOR) throw new Error('unknown schema ' + index.schemaVersion);
   } catch (e) {
     return loadSaved(country, want, persist, String(e && e.message || e));

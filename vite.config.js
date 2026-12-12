@@ -104,9 +104,11 @@ function datasetParts() {
     name: 'dataset-parts',
     configureServer(server) {
       server.watcher.add('public/data');
-      server.watcher.on('change', (f) => { if (f.split('\\').join('/').includes('public/data/')) parts = null; });
+      const reset = (f) => { if (f.split('\\').join('/').includes('public/data/')) parts = null; };
+      ['change', 'add', 'unlink'].forEach((ev) => server.watcher.on(ev, reset));
       server.middlewares.use((req, res, next) => {
-        const path = decodeURIComponent((req.url || '').split('?')[0]);
+        let path;
+        try { path = decodeURIComponent((req.url || '').split('?')[0]); } catch { return next(); }
         const i = path.indexOf('/' + PARTS_DIR);
         if (i < 0) return next();
         const buf = get()[path.slice(i + 1 + PARTS_DIR.length)];

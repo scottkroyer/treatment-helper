@@ -4,7 +4,7 @@ import { langList, showLanguages } from './i18n/langnames.js';
 import { $, esc, today, addDays, niceDate, telHref, phoneDisplay, safeUrl, isoDate } from './util.js';
 import * as db from './store/db.js';
 import * as S from './store/state.js';
-import { loadCountry, indexBundle, resolveId } from './data/load.js';
+import { loadCountry, indexBundle, resolveId, resetDataMemory } from './data/load.js';
 import { filterPrograms, groupCrisisLines } from './data/filter.js';
 import { isMeetingQuery } from './data/search.js';
 import { STAGES, ASK, STATUSES, OUTCOMES } from './content/guide.js';
@@ -125,7 +125,15 @@ function neededRegions(c) {
   const pr = app.state.profile;
   if (pr.region && pr.region.startsWith(c + '-')) out.add(pr.region);
   if (app.wantRegion && app.wantRegion.startsWith(c + '-')) out.add(app.wantRegion);
-  Object.values(app.state.myPrograms).forEach((mp) => { const r = mp && mp.snap && mp.snap.region; if (r && r.startsWith(c + '-')) out.add(r); });
+  Object.entries(app.state.myPrograms).forEach(([id, mp]) => {
+    if (!mp || mp.custom || id.startsWith('custom:')) return;
+    const r = mp.snap && mp.snap.region;
+    if (r) { if (r.startsWith(c + '-')) out.add(r); return; }
+    // No copy saved with it, so its place is unknown. The Minnesota prototype's programs are all in Minnesota;
+    // anything else (saved before copies were kept) needs the whole country once, after which it has a copy.
+    if (id.startsWith('proto:')) { if (c === 'US') out.add('US-MN'); return; }
+    out.add('*');
+  });
   return out;
 }
 function regionLoaded(code) { return !!(app.index.bundle && app.dataRegions.has(code)); }
@@ -139,7 +147,13 @@ function ensureData() {
   const c = app.state.profile.country;
   if (!c) return Promise.resolve();
   const same = app.dataCountry === c && app.index.bundle;
-  const missing = [...neededRegions(c)].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
+  let need = neededRegions(c);
+  if (need.has('*')) {
+    need.delete('*');
+    // Every region of the country, once its list of regions is known (the first load brings it).
+    if (same && !app.dataAllTried) { app.dataAllTried = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
+  }
+  const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
   app.dataLoading = true;
   app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing);
@@ -153,6 +167,7 @@ async function loadData(c, regions) {
   finally { app.dataLoading = false; }
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
+  if (app.dataCountry !== c) app.dataAllTried = false;
   const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
@@ -1477,6 +1492,7 @@ document.addEventListener('click', async (ev) => {
       const n = S.importPrototype(st, JSON.parse(localStorage.getItem(PROTO_KEY)));
       if (app.index.bundle) S.migrateAliases(st, (x) => resolveId(app.index, x));
       save(); renderSettings(); toast(t('set.protoDone', { n }));
+      ensureData(); // the imported programs' region, so they resolve to current listings
     } catch { toast(t('set.restoreBad')); }
   } else if (act === 'backup') {
     const blob = new Blob([JSON.stringify({ app: 'treatment-help', ...st }, null, 1)], { type: 'application/json' });
@@ -1489,6 +1505,7 @@ document.addEventListener('click', async (ev) => {
       cancelExitCheck(); // before any wait, so a check finishing now can't write into the erase
       clearTimeout(saveTimer); // and a save still queued can't write the old data back
       await db.clearAll();
+      resetDataMemory(); // so the next load saves the dataset on the device again
       dropIcsCache();
       try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ }
       const lang = st.profile.lang, exitUrl = st.profile.exitUrl, swipeExit = st.profile.swipeExit;
@@ -1821,8 +1838,9 @@ async function showFromAgent(p) {
   const pr = app.state.profile;
   if (!pr.region) return { error: 'The person has not picked a state or province in the app yet. They can pick ' + p.region + ' in Find themselves.' };
   if (pr.region !== p.region) return { error: 'This program is in ' + p.region + ', but the app is set to ' + pr.region + '. The person can switch the state or province in Find themselves.' };
-  // The app's own load of the picked place may still be running, or may have failed: wait for it, or try once more.
-  if (!regionLoaded(p.region)) { app.dataFailed.delete(p.region); try { await ensureData(); } catch { /* checked below */ } }
+  // The app's own load of the picked place may still be running: wait for it. Never start one from here,
+  // since a load re-renders the screen the person is on.
+  if (!regionLoaded(p.region) && app.dataLoading) { try { await app.dataPromise; } catch { /* checked below */ } }
   if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
   // Never moves the person off the screen they are on (a crisis screen, a half-filled form).

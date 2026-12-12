@@ -104,3 +104,12 @@ test('a region an assistant looked up first is still saved on the device when th
   assert.deepEqual(off.regions, ['CA-ON']);
   assert.equal(off.bundle.programs.length, CA.programs.filter((p) => p.region === 'CA-ON').length);
 });
+
+test('a host that answers the index with the app page falls back to the whole-country file', async () => {
+  const whole = { 'data/manifest.json': readFileSync(new URL('../public/data/manifest.json', import.meta.url)), 'data/CA.json': readFileSync(new URL('../public/data/CA.json', import.meta.url)) };
+  const f = async (url) => (url === 'data/parts/index.json' ? { ok: true, status: 200, json: async () => { throw new SyntaxError('html'); } } : whole[url] ? res(whole[url]) : { ok: false, status: 404 });
+  const r = await loadCountry('CA', f, { persist: false, regions: ['CA-ON'] });
+  assert.equal(r.bundle.programs.length, CA.programs.length);
+  assert.ok(r.regions.includes('CA-ON'));
+  assert.deepEqual(r.failed, []);
+});
