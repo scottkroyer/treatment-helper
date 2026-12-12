@@ -14,6 +14,7 @@ import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
 import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
+import { officesFor } from './offices.js';
 import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
@@ -382,7 +383,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      stepButtons(n.step, true) + (STEP_TOOL[n.step] ? '<button class="btn ghost small-btn" data-act="tooljump" data-id="' + n.step + '">' + esc(t('tool.' + STEP_TOOL[n.step])) + '</button>' : '') + (n.step === 'cover' ? '<button class="btn ghost small-btn" data-act="payjump">' + esc(t('act.cover')) + '</button>' : '') + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
+      stepButtons(n.step, true) + (n.step === 'county' && app.state.profile.region ? '<button class="btn ghost small-btn" data-act="officejump">' + esc(t('office.find.' + (app.state.profile.country || 'US'))) + '</button>' : '') + (STEP_TOOL[n.step] ? '<button class="btn ghost small-btn" data-act="tooljump" data-id="' + n.step + '">' + esc(t('tool.' + STEP_TOOL[n.step])) + '</button>' : '') + (n.step === 'cover' ? '<button class="btn ghost small-btn" data-act="payjump">' + esc(t('act.cover')) + '</button>' : '') + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -592,6 +593,26 @@ function remindBeforeIntake(kind) {
   toast(t('tool.reminded', { date: niceDate(r.due, getLang()) }), u);
 }
 
+/** Under "Find which local office…": the official lookup page, health authority or intake line for the saved region. */
+function officesHtml() {
+  const pr = app.state.profile;
+  if (!pr.region || !app.index.bundle) return '';
+  const list = officesFor(app.index.bundle, pr.region);
+  let h = '<div class="say offices" id="offices" tabindex="-1"><h4 class="stage-h">' + esc(t('office.title.' + (pr.country || 'US'))) + '</h4>';
+  if (!list.length) {
+    // No verified record for this place yet: 211 answers in every US state and Canadian province.
+    return h + '<p class="small">' + esc(t('office.none', { region: regionName(pr.region) })) + '</p><div class="row"><a class="btn ghost small-btn" href="tel:211">' + esc(t('office.call211')) + '</a></div></div>';
+  }
+  list.forEach((o) => {
+    const site = safeUrl(o.url);
+    h += '<div class="office"><p><b>' + esc(pick(o.name)) + '</b>' + (o.area && !pick(o.name).includes(o.area) ? ' <span class="muted">· ' + esc(o.area) + '</span>' : '') + '</p>' +
+      (o.note ? '<p class="small tip">' + esc(pick(o.note)) + '</p>' : '') + '<div class="row">' +
+      (o.phone ? '<a class="btn ghost small-btn" href="tel:' + esc(telHref(o.phone)) + '">' + esc(t('office.call', { phone: phoneDisplay(o.phone) })) + '</a>' : '') +
+      (site ? '<a class="btn ghost small-btn" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">' + esc(t('office.open')) + '</a>' : '') + '</div></div>';
+  });
+  return h + '<p class="small tip">' + esc(t('office.foot')) + '</p></div>';
+}
+
 /** Answers to "How will you pay?" for the country picked (both countries' until one is). */
 function payOptions() { return payOptionsFor(app.state.profile.country); }
 
@@ -649,7 +670,7 @@ function stageChecks(st) {
     const toolShown = tool && (app.toolOpen === s || (s === 'intakeday' && intakeToday() && !app.packClosed));
     const acts = (live ? stepButtons(s) : '') + (tool ? '<button class="linkbtn" data-act="tool" data-id="' + s + '" aria-expanded="' + !!toolShown + '"' + (toolShown ? ' aria-controls="tool-' + s + '"' : '') + '>' + esc(t('tool.' + tool)) + '</button>' : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-      (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') + (live && s === 'cover' ? payPicker() : '') + (toolShown ? toolHtml(s, tool) : '') +
+      (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') + (live && s === 'county' ? officesHtml() : '') + (live && s === 'cover' ? payPicker() : '') + (toolShown ? toolHtml(s, tool) : '') +
       (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
   });
   return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
@@ -1256,6 +1277,12 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'medprint') { if (namedMeds(st).length) printMeds(); else toast(t('med.printEmpty')); return; }
   if (act === 'rideremind') { remindBeforeIntake('ride'); const b2 = document.querySelector('#tool-ride'); if (b2) b2.focus(); return; }
+  if (act === 'officejump') {
+    const box = $('offices'); if (!box) return;
+    const d = box.closest('details'); if (d) d.open = true;
+    box.scrollIntoView({ block: 'start' }); box.focus({ preventScroll: true });
+    return;
+  }
   if (act === 'payjump') {
     const box = $('paybox'); if (!box) return;
     const d = box.closest('details'); if (d) d.open = true;

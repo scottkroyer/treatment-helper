@@ -271,3 +271,16 @@ test('get ready tools: packing list, reminders before intake, maps links and cle
     .concat(R.PACK_FIXED.map((k) => 'pack.' + k), R.MED_FIELDS.map((f) => 'med.' + f), ['task.ride', 'task.refill', 'act.refill', 'ride.mapsNote.apple', 'ride.mapsNote.google', 'act.after', 'find.svc.after', 'leave.lead', 'leave.answer', ...R.LEAVE_QS.map((q) => 'leave.q.' + q)]);
   for (const k of keys) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
 });
+
+test('local offices: by region, https only, and nothing when the data has none', async () => {
+  const { officesFor } = await import('../src/offices.js');
+  const b = { localOffices: [
+    { id: 'a', region: 'CA-BC', area: 'Fraser Health', url: 'https://x.example/a', name: { en: 'A' } },
+    { id: 'b', region: 'CA-BC', url: 'http://x.example/b', name: { en: 'B' } },
+    { id: 'c', region: 'CA-ON', url: 'https://x.example/c', name: { en: 'C' } },
+  ] };
+  assert.deepEqual(officesFor(b, 'CA-BC').map((o) => o.id), ['a']);
+  assert.deepEqual(officesFor({}, 'CA-BC'), []);
+  assert.deepEqual(officesFor(null, 'CA-BC'), []);
+  assert.deepEqual(officesFor(b, ''), []);
+});
