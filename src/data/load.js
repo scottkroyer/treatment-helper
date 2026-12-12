@@ -119,6 +119,9 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
     return { data, stale: false, saved };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
+    // Kept in memory only (the device's storage was full): still better than nothing.
+    const mem = lastRead.get(key);
+    if (mem && !check(mem, true)) return { data: mem, stale: true, error: String(e && e.message || e) };
     throw e;
   }
 }
@@ -177,8 +180,10 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
       return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };
     }
     if (!res.ok) throw new Error('index ' + res.status);
-    // A host that answers every path with the app page (status 200) has no split files either.
-    try { index = await res.json(); } catch { index = null; }
+    // A host that answers every path with the app page (status 200) has no split files either. A body that
+    // could not be read (a dropped connection) is a network failure, not that: the device copies are used.
+    const text = typeof res.text === 'function' ? await res.text() : null;
+    try { index = text == null ? await res.json() : JSON.parse(text); } catch (e) { if (text == null && !(e instanceof SyntaxError)) throw e; index = null; }
     if (!index || typeof index.countries !== 'object') {
       const r = await loadWhole(country, fetchImpl, { persist });
       return { ...r, regions: r.bundle ? wholeRegions(r.bundle, want) : [], failed: r.bundle ? [] : want };

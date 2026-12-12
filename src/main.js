@@ -138,6 +138,7 @@ function neededRegions(c) {
   });
   return out;
 }
+const SCAN_BATCH = 6;
 function regionLoaded(code) { return !!(app.index.bundle && app.dataRegions.has(code)); }
 
 /**
@@ -155,8 +156,14 @@ function ensureData() {
   let all = false;
   if (need.has('*')) {
     need.delete('*');
-    // Every region of the country, once its list of regions is known (the first load brings it). Once a page.
-    if (same && !app.dataAllTried) { app.dataAllTried = true; all = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
+    // Every region of the country, once its list of regions is known (the first load brings it). Once a page,
+    // a few regions per load, so a place the person picks meanwhile is in the next small load, not behind them all.
+    if (same && !app.dataAllTried) {
+      const rest = app.index.bundle.regions.map((r) => r.code).filter((x) => !need.has(x) && !app.dataRegions.has(x) && !app.dataFailed.has(x));
+      rest.slice(0, SCAN_BATCH).forEach((x) => need.add(x));
+      all = true;
+      if (rest.length <= SCAN_BATCH) app.dataAllTried = true;
+    }
   }
   const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
@@ -1897,7 +1904,7 @@ async function showFromAgent(p) {
   // The app's own load of the picked place may still be running: wait for it. Never start one from here,
   // since a load re-renders the screen the person is on.
   // Wait load by load (not for the whole chain, which can include a download of every region).
-  for (let i = 0; i < 5 && !regionLoaded(p.region) && app.dataLoading && !app.dataFailed.has(p.region); i++) { try { await app.loadStep; } catch { break; } }
+  for (let i = 0; i < 5 && !regionLoaded(p.region) && app.dataLoading && !app.loadingAll && !app.dataFailed.has(p.region); i++) { try { await app.loadStep; } catch { break; } }
   if (!regionLoaded(p.region) && app.dataFailed.has(p.region)) return { error: 'The app could not load the listings for ' + p.region + ' (the device may be offline). The person can tap Try again in Find.' };
   if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
