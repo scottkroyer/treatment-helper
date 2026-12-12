@@ -3,6 +3,7 @@
 import { uid, today, addDays } from '../util.js';
 import { OUTCOMES, STATUSES } from '../content/guide.js';
 import { parseExitInput } from '../exit.js';
+import { cleanPay, payFilters } from '../coverage.js';
 
 export const SCHEMA = 2;
 
@@ -10,7 +11,7 @@ export function emptyState() {
   return {
     v: SCHEMA,
     // need defaults to 'any': programs that treat both together sort first (Scott, 2026-12-07).
-    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, calTipSeen: false, exitUrl: '', swipeExit: true, sayWho: 'me' },
+    profile: { country: '', region: '', need: 'any', audience: 'any', youth: false, lang: '', discreet: false, calV: 2, calTipSeen: false, exitUrl: '', swipeExit: true, sayWho: 'me', pay: '', payOnly: false },
     myPrograms: {},
     calls: [],
     tasks: [],
@@ -35,6 +36,8 @@ export function normalize(p, { restore = false } = {}) {
   // Same check as typing it in Settings, so Leave quickly never quietly falls back to the default.
   if (typeof s.profile.exitUrl !== 'string' || (s.profile.exitUrl && !(/^https?:\/\//i.test(s.profile.exitUrl) && parseExitInput(s.profile.exitUrl)))) s.profile.exitUrl = '';
   if (typeof s.profile.swipeExit !== 'boolean') s.profile.swipeExit = true;
+  s.profile.pay = cleanPay(s.profile.pay); // how the person will pay (Plan's coverage step)
+  s.profile.payOnly = s.profile.payOnly === true && payFilters(s.profile.pay);
   if (s.profile.sayWho !== 'helper') s.profile.sayWho = 'me'; // who reads the Plan's call scripts
   delete s.profile.introSeen; // the first-run privacy note is gone (the padlock link opens the Privacy page)
   s.myPrograms = p.myPrograms && typeof p.myPrograms === 'object' ? p.myPrograms : {};

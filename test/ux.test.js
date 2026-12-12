@@ -187,3 +187,31 @@ test('what to say: scripts for me or a helper, with program names on the referra
   assert.equal(S.normalize({ profile: { sayWho: 'x' } }).profile.sayWho, 'me');
   assert.equal(S.normalize({ profile: { sayWho: 'helper' } }).profile.sayWho, 'helper');
 });
+
+test('coverage: one answer ticks the step, narrows Programs and keeps programs with no payment details', async () => {
+  const { matchPay, takesPay, cleanPay, payFilters, PAY_OPTIONS, PAY_TAGS } = await import('../src/coverage.js');
+  const { filterPrograms } = await import('../src/data/filter.js');
+  const st = S.emptyState();
+  assert.equal(stepDone(st, 'cover'), false);
+  st.profile.pay = 'unsure';
+  assert.equal(stepDone(st, 'cover'), false, 'not sure yet is not done');
+  st.profile.pay = 'medicaid';
+  assert.equal(stepDone(st, 'cover'), true);
+  const mk = (id, payment) => ({ id, name: id, status: 'active', region: 'US-MN', payment });
+  const progs = [mk('a', ['medicaid']), mk('b', ['private_insurance']), mk('c', undefined), mk('d', ['sliding_scale'])];
+  const ids = (pay) => filterPrograms(progs, { region: 'US-MN', need: 'any', audience: 'any', pay }).map((p) => p.id).sort();
+  assert.deepEqual(ids('medicaid'), ['a', 'c']);
+  assert.deepEqual(ids('none'), ['c', 'd']);
+  assert.deepEqual(ids(''), ['a', 'b', 'c', 'd']);
+  assert.equal(matchPay(progs[1], 'unsure'), true);
+  assert.equal(takesPay(progs[2], 'medicaid'), false, 'unknown says nothing');
+  assert.equal(cleanPay('bogus'), '');
+  assert.equal(payFilters('card'), false, 'Canada has no payment data to filter on');
+  assert.equal(S.normalize({ profile: { pay: 'card', payOnly: true } }).profile.payOnly, false);
+  assert.equal(S.normalize({ profile: { pay: 'medicare', payOnly: true } }).profile.payOnly, true);
+  const langs = ['en', 'fr', 'es', 'zh-Hans'];
+  const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
+  const keys = [...PAY_OPTIONS.US, ...PAY_OPTIONS.CA].flatMap((v) => ['pay.' + v].concat(v === 'unsure' ? [] : ['ask.cover.' + v]))
+    .concat(Object.keys(PAY_TAGS).flatMap((v) => ['pay.only.' + v, 'pay.takes.' + v]));
+  for (const k of keys) tables.forEach((tb, i) => assert.ok(tb[k], langs[i] + ' is missing ' + k));
+});

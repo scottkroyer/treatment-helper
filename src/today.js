@@ -11,6 +11,7 @@ export function autoDone(state, stepId) {
   const papers = new Map((state.papers || []).map((p) => [p.id, p.have]));
   switch (stepId) {
     case 'region': return !!state.profile.region;
+    case 'cover': return !!state.profile.pay && state.profile.pay !== 'unsure';
     case 'pick': return mps.length >= 3;
     // Every saved program has been called (or has moved past "new" another way). One call is not "each program".
     case 'call': {
