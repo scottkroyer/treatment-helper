@@ -13,6 +13,8 @@ export default {
   'nav.today': 'Hoy',
   'nav.home': 'Inicio (Hoy)',
   'nav.find': 'Buscar programas',
+  'nav.crisisTab': 'Crisis',
+  'nav.findTab': 'Programas',
   'nav.mylist': 'Mi lista',
   'nav.steps': 'Pasos',
   'nav.settings': 'Ajustes',

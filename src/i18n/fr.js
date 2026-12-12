@@ -13,6 +13,8 @@ export default {
   'nav.today': 'Aujourd’hui',
   'nav.home': 'Accueil (Aujourd’hui)',
   'nav.find': 'Trouver un programme',
+  'nav.crisisTab': 'Crise',
+  'nav.findTab': 'Programmes',
   'nav.mylist': 'Ma liste',
   'nav.steps': 'Étapes',
   'nav.settings': 'Paramètres',

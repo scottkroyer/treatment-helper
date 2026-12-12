@@ -14,6 +14,8 @@ export default {
   'nav.today': 'Today',
   'nav.home': 'Home (Today)',
   'nav.find': 'Find programs',
+  'nav.crisisTab': 'Crisis',
+  'nav.findTab': 'Programs',
   'nav.mylist': 'My list',
   'nav.steps': 'Steps',
   'nav.settings': 'Settings',

@@ -13,6 +13,8 @@ export default {
   'nav.today': '今天',
   'nav.home': '首页（今天）',
   'nav.find': '查找项目',
+  'nav.crisisTab': '危机求助',
+  'nav.findTab': '项目',
   'nav.mylist': '我的列表',
   'nav.steps': '步骤',
   'nav.settings': '设置',
