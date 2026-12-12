@@ -79,7 +79,9 @@ export function checkRegionPart(part, country, region, version) {
 const seen = new Map();
 let seenVersion = '';
 /** Forget what this page has read (after Erase everything, so parts are saved on the device again). */
-export function resetDataMemory() { seen.clear(); seenVersion = ''; }
+export function resetDataMemory() { seen.clear(); seenVersion = ''; generation++; }
+// Bumped by resetDataMemory: a fetch that was running during Erase everything must not save afterwards.
+let generation = 0;
 
 /**
  * One split file: from this page's memory, else the device copy when its hash matches, else the network
@@ -87,6 +89,7 @@ export function resetDataMemory() { seen.clear(); seenVersion = ''; }
  * is used and marked stale. Throws when there is nothing to show.
  */
 async function getPart(fetchImpl, key, info, check, persist) {
+  const gen = generation;
   const hit = seen.get(info.sha256);
   if (hit) {
     if (persist && !hit.saved) { await db.set(key, { sha256: info.sha256, data: hit.data }); hit.saved = true; }
@@ -103,6 +106,7 @@ async function getPart(fetchImpl, key, info, check, persist) {
     const data = JSON.parse(new TextDecoder().decode(buf));
     const bad = check(data);
     if (bad) throw new Error(bad);
+    if (gen !== generation) throw new Error('erased');
     if (persist) await db.set(key, { sha256: info.sha256, data });
     seen.set(info.sha256, { data, saved: persist });
     return { data, stale: false };
@@ -143,8 +147,9 @@ async function loadSaved(country, regions, persist, error) {
  * loaded regions only; regions = codes whose programs are in it; failed = codes that could not be loaded.
  * stale = true when any part came from an older copy on the device.
  * persist = false: nothing is read from or saved on the device (an assistant asked about another country).
+ * keepWhole = true: keep the whole-country copy an earlier version of the app saved, even if this load worked.
  */
-export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [] } = {}) {
+export async function loadCountry(country, fetchImpl = fetch, { persist = true, regions = [], keepWhole = false } = {}) {
   const want = [...new Set(regions.filter((r) => typeof r === 'string' && r.startsWith(country + '-')))];
   let index;
   try {
@@ -190,7 +195,8 @@ export async function loadCountry(country, fetchImpl = fetch, { persist = true, 
   });
   // The whole-country copy an earlier version of the app kept (17 MB for the US) is no longer needed.
   // Kept until every needed region has its own copy, so a flaky first load after the upgrade loses nothing.
-  if (persist && !failed.length) db.del('bundle:' + country).catch(() => {});
+  // keepWhole: the caller still needs regions it could not name yet (saved programs of unknown place).
+  if (persist && !failed.length && !keepWhole) db.del('bundle:' + country).catch(() => {});
   return { bundle: { ...core.data, programs }, stale, error, regions: loaded, failed };
 }
 

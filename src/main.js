@@ -148,26 +148,39 @@ function ensureData() {
   if (!c) return Promise.resolve();
   const same = app.dataCountry === c && app.index.bundle;
   let need = neededRegions(c);
+  // keepWhole: this load won't cover every region yet, so an older whole-country copy on the device is kept.
+  let keepWhole = false;
   if (need.has('*')) {
     need.delete('*');
     // Every region of the country, once its list of regions is known (the first load brings it).
-    if (same && !app.dataAllTried) { app.dataAllTried = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
+    if (same && !app.dataAllTried) { app.dataAllTried = true; app.dataAllNow = true; app.index.bundle.regions.forEach((r) => need.add(r.code)); }
+    else keepWhole = !app.dataAllTried;
   }
   const missing = [...need].filter((r) => !(same && (app.dataRegions.has(r) || app.dataFailed.has(r))));
   if (same && !missing.length) return Promise.resolve();
   app.dataLoading = true;
-  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing);
+  app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, keepWhole);
   return app.dataPromise;
 }
 
-async function loadData(c, regions) {
+async function loadData(c, regions, keepWhole) {
+  const allNow = app.dataAllNow; app.dataAllNow = false;
   let r;
-  try { r = await loadCountry(c, fetch, { regions }); }
+  let scanned = null;
+  try {
+    r = await loadCountry(c, fetch, { regions, keepWhole });
+    if (r.bundle) scanned = await db.get('scanned:' + c);
+  }
   catch (e) { r = { bundle: null, stale: true, error: String(e && e.message || e), regions: [], failed: regions }; }
   finally { app.dataLoading = false; }
   // The person switched country while this one was loading: drop it and load the current one.
   if (app.state.profile.country !== c) { await ensureData(); return; }
-  if (app.dataCountry !== c) app.dataAllTried = false;
+  if (app.dataCountry !== c) {
+    // A saved program with no place that the whole country didn't have (it left the dataset, or is in the
+    // other country): don't fetch every region again on each visit for the same dataset.
+    app.dataAllTried = !!r.bundle && scanned === r.bundle.datasetVersion;
+  }
+  if (allNow && r.bundle && !(r.failed || []).length) db.set('scanned:' + c, r.bundle.datasetVersion);
   const added = app.dataCountry === c && !!app.index.bundle && !!r.bundle; // same country, more places
   app.dataCountry = c;
   app.index = indexBundle(r.bundle);
@@ -1841,6 +1854,7 @@ async function showFromAgent(p) {
   // The app's own load of the picked place may still be running: wait for it. Never start one from here,
   // since a load re-renders the screen the person is on.
   if (!regionLoaded(p.region) && app.dataLoading) { try { await app.dataPromise; } catch { /* checked below */ } }
+  if (!regionLoaded(p.region) && app.dataFailed.has(p.region)) return { error: 'The app could not load the listings for ' + p.region + ' (the device may be offline). The person can tap Try again in Find.' };
   if (!regionLoaded(p.region) || !app.index.byId.has(p.id)) return { error: 'The app has not loaded this listing yet. Try again in a moment.' };
   app.pin = p.id;
   // Never moves the person off the screen they are on (a crisis screen, a half-filled form).
