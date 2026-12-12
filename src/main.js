@@ -455,7 +455,6 @@ function goStep(go) {
   }
 }
 
-/** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
 /** Names of the programs on My list that are still in play, for the referral script. */
 function liveProgramNames() {
   return Object.keys(app.state.myPrograms).filter((id) => app.state.myPrograms[id].status !== 'no').map((id) => (program(id) || {}).name).filter(Boolean);
@@ -470,7 +469,7 @@ function sayHtml(s) {
     '<fieldset class="say-who choices"><legend>' + esc(t('say.who')) + '</legend>' + radio('me') + radio('helper') + '</fieldset>' +
     '<p class="muted small">' + esc(t('say.lead')) + '</p>' +
     '<blockquote class="say-text" id="say-text-' + s + '" tabindex="-1">' + esc(t(parts[0].key, parts[0].params)) + '</blockquote>';
-  parts.slice(1).forEach((p) => { h += '<p class="small">' + esc(t(p.key, p.params)) + '</p>'; });
+  parts.slice(1).forEach((p) => { h += '<p class="small' + (p.cls ? ' ' + p.cls : '') + '">' + esc(t(p.key, p.params)) + '</p>'; });
   return h + '<div class="row"><button class="btn ghost small-btn" data-act="saycopy" data-id="' + s + '">' + esc(t('say.copy')) + '</button>' +
     '<button class="btn ghost small-btn" data-act="saybig" data-id="' + s + '" aria-pressed="' + app.sayBig + '">' + esc(t('say.large')) + '</button></div></div>';
 }
@@ -489,13 +488,11 @@ async function copySay(s) {
   const q = $('say-text-' + s);
   if (!q) return;
   try { await navigator.clipboard.writeText(q.textContent); toast(t('say.copied')); }
-  catch {
-    // No clipboard access: select the text so the person can copy it themselves.
-    const r = document.createRange(); r.selectNodeContents(q); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    toast(t('say.copyFail'));
-  }
+  // No clipboard access: say how to copy by hand. Selecting the text for them would pause swipe to leave.
+  catch { toast(t('say.copyFail')); }
 }
 
+/** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
 function stageChecks(st) {
   let h = '<ul class="checks">';
   st.steps.forEach((s) => {
@@ -504,7 +501,7 @@ function stageChecks(st) {
     // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
     const live = !checked && v !== 'skipped';
     const say = live && SCRIPT_STEPS.includes(s);
-    const acts = (live ? stepButtons(s) : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '" aria-controls="say-' + s + '">' + esc(t('act.say')) + '</button>' : '');
+    const acts = (live ? stepButtons(s) : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '"' + (app.sayOpen === s ? ' aria-controls="say-' + s + '"' : '') + '>' + esc(t('act.say')) + '</button>' : '');
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
       (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') +
       (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
@@ -1203,8 +1200,9 @@ document.addEventListener('click', async (ev) => {
   else if (act === 'calpick') toggleCalPick(b, id);
   else if (act === 'ics') { const tk = st.tasks.find((x) => x.id === id); if (tk) icsFor([tk]); }
   else if (act === 'icsall') { icsFor(st.tasks.filter((x) => !x.done && x.due >= today())); }
-  else if (act === 'stepdone') { const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
+  else if (act === 'stepdone') { if (app.sayOpen === id) app.sayOpen = ''; const u = snapshot(); st.steps[id] = 'done'; save(); render(); toast(t('common.saved'), u); }
   else if (act === 'stepskip') {
+    if (app.sayOpen === id) app.sayOpen = '';
     // Un-skipping leaves the step open, even when the app would tick it from the person's data.
     if (st.steps[id] === 'skipped') { if (autoDone(st, id)) st.steps[id] = 'open'; else delete st.steps[id]; }
     else st.steps[id] = 'skipped';
@@ -1336,6 +1334,7 @@ document.addEventListener('change', async (ev) => {
     return;
   }
   if (el.getAttribute('data-step')) {
+    if (app.sayOpen === el.getAttribute('data-step')) app.sayOpen = '';
     const s = el.getAttribute('data-step');
     // Unticking a step the app ticked from the person's data keeps it open.
     if (el.checked) app.state.steps[s] = 'done';
