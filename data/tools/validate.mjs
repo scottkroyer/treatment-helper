@@ -112,7 +112,28 @@ function semantic(b, file) {
     }
   });
   for (const a of aliasOwner.keys()) if (ids.has(a)) err(file, `alias ${a} collides with a live id`);
-  return { ids, aliases: aliasOwner };
+
+  const loIds = new Set();
+  (b.localOffices || []).forEach((o, i) => {
+    const p = `${file} localOffices[${i}] ${o.id}`;
+    if (loIds.has(o.id)) err(p, `duplicate id ${o.id}`); loIds.add(o.id);
+    if (!regionCodes.has(o.region)) err(p, `unknown region ${o.region}`);
+    if (o.phone !== undefined && !PHONE.test(o.phone)) err(p, `bad phone "${o.phone}" (E.164 +1XXXXXXXXXX or 3-7 digit short code)`);
+    if (o.kind === 'intake_line' && !o.phone) err(p, 'intake_line needs a phone');
+    const v = o.verification;
+    if (v.level === 'imported') err(p, 'local offices are hand-checked; use official_source or unconfirmed');
+    if (v.lastVerified > today) err(p, `lastVerified ${v.lastVerified} is in the future`);
+    else if (daysAgo(v.lastVerified) > STALE_DAYS) warn(p, `not verified in ${STALE_DAYS}+ days`);
+    if (v.level === 'unconfirmed') warn(p, `unconfirmed: ${v.note || 'no note'}`);
+  });
+  // A region served only by one area-limited record leaves people elsewhere in it with nothing that fits.
+  for (const r of b.regions) {
+    const recs = (b.localOffices || []).filter(o => o.region === r.code);
+    if (recs.length === 1 && recs[0].area) warn(file, `${r.code} only has a record for ${recs[0].area}; the rest of the region has none`);
+  }
+  const missing = b.regions.map(r => r.code).filter(c => !(b.localOffices || []).some(o => o.region === c));
+  if (b.localOffices && missing.length) warn(file, `no local office for ${missing.join(', ')}`);
+  return { ids, aliases: aliasOwner, loIds };
 }
 
 // ---- run ----
@@ -125,15 +146,15 @@ for (const entry of manifest.bundles) {
   if (b.schemaVersion !== manifest.schemaVersion) err(file, 'schemaVersion differs from manifest');
   if (b.datasetVersion !== manifest.datasetVersion) err(file, 'datasetVersion differs from manifest');
   if (errors.length > before) continue; // semantic checks assume structure is right
-  const { ids, aliases } = semantic(b, file);
+  const { ids, aliases, loIds } = semantic(b, file);
 
   // Continuity: an id published before must never vanish. It can stay, become a
   // tombstone (status closed/unlisted), or be listed in another record's aliases.
   if (prevDir && existsSync(join(prevDir, file))) {
     const prev = JSON.parse(readFileSync(join(prevDir, file), 'utf8'));
     let removed = 0;
-    for (const r of [...prev.programs, ...prev.crisisLines]) {
-      if (!ids.has(r.id) && !aliases.has(r.id)) err(file, `id ${r.id} disappeared; keep it as a tombstone or alias`);
+    for (const r of [...prev.programs, ...prev.crisisLines, ...(prev.localOffices || [])]) {
+      if (!ids.has(r.id) && !aliases.has(r.id) && !loIds.has(r.id)) err(file, `id ${r.id} disappeared; keep it as a tombstone or alias`);
     }
     const prevActive = prev.programs.filter(r => r.status === 'active').length;
     const nowActive = b.programs.filter(r => r.status === 'active').length;

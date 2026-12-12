@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://treatment-helper/schema/dataset/1.0.0",
+  "$id": "https://treatment-helper/schema/dataset/1.1.0",
   "title": "Treatment Help dataset bundle",
-  "description": "One country bundle (US or CA) shipped to the device as static data. Crisis lines and programs only; no user data ever goes in here.",
+  "description": "One country bundle (US or CA) shipped to the device as static data. Crisis lines, programs and local coverage/intake offices only; no user data ever goes in here.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -19,7 +19,7 @@
     "schemaVersion": {
       "type": "string",
       "pattern": "^1\\.\\d+\\.\\d+$",
-      "description": "Semver of this schema. App refuses a bundle whose major it does not know."
+      "description": "Semver of this schema. App refuses a bundle whose major it does not know. 1.1.0 added optional localOffices."
     },
     "datasetVersion": {
       "type": "string",
@@ -59,6 +59,13 @@
       "items": {
         "$ref": "#/$defs/program"
       }
+    },
+    "localOffices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/localOffice"
+      },
+      "description": "Optional (1.1.0+). Where a person finds the local office that handles public coverage or intake: county human services / Medicaid lookups (US), health authority mental health and addictions intake (CA). Official government sources only."
     }
   },
   "$defs": {
@@ -655,6 +662,64 @@
         "addressNote": {
           "$ref": "#/$defs/i18nText",
           "description": "Why the address is uncertain, e.g. 'Organization's main office; the program may be elsewhere'."
+        }
+      }
+    },
+    "localOffice": {
+      "type": "object",
+      "required": [
+        "id",
+        "region",
+        "kind",
+        "name",
+        "url",
+        "sourceUrl",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^lo:[a-z0-9-]+$"
+        },
+        "region": {
+          "$ref": "#/$defs/regionCode"
+        },
+        "kind": {
+          "enum": [
+            "county_lookup",
+            "health_authority",
+            "intake_line"
+          ],
+          "description": "county_lookup: official page listing county/local offices to pick from. health_authority: a regional health authority's mental health and addictions access page. intake_line: a region-wide intake or access phone line with its page."
+        },
+        "area": {
+          "type": "string",
+          "description": "Proper name of the part of the region served, e.g. 'Fraser Health' or 'St. John’s'. Omit when it covers the whole region. Not translated."
+        },
+        "name": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The official page the app opens."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Region- or authority-wide number only, E.164 or short code. Never a guessed county number."
+        },
+        "note": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Short hint, e.g. 'Pick your county from the list.'"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Official page the record was checked against."
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
         }
       }
     }
