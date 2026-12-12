@@ -5,7 +5,7 @@
 // visitor's IP address, cookies or headers (apart from Origin, Content-Type and Content-Length
 // for the checks), and the issue holds only what the person typed plus the kind, app version
 // and language. Spam guard: same-origin check, size limits, a hidden honeypot field, a minimum
-// fill time, a link cap and one site-wide rate limit (not per IP).
+// fill time (the app waits it out), a link cap and one site-wide rate limit (not per IP).
 //
 // Config (wrangler.toml [vars] and secrets):
 //   GITHUB_TOKEN   secret. Fine-grained token: this one repository, Issues read and write, nothing else.
@@ -31,7 +31,9 @@ export function checkReport(body) {
   const text = body.text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim();
   if (text.length < LIMITS.minText) return { ok: false, code: 'short' };
   if (text.length > LIMITS.maxText) return { ok: false, code: 'long' };
-  if ((text.match(/https?:\/\/|www\./gi) || []).length > LIMITS.maxLinks) return { ok: false, code: 'spam' };
+  // Each address counts once (https://www.x.org is one link). Too many is likely spam, but a person
+  // could do it too, so say so rather than drop it quietly.
+  if ((text.match(/(?:https?:\/\/|www\.)\S+/gi) || []).length > LIMITS.maxLinks) return { ok: false, code: 'links' };
   const version = typeof body.version === 'string' && /^[\w.+-]{1,40}$/.test(body.version) ? body.version : 'unknown';
   const lang = LANGS.includes(body.lang) ? body.lang : 'unknown';
   return { ok: true, report: { kind: body.kind, text, version, lang } };
@@ -46,7 +48,8 @@ function fence(text) {
 /** The issue title and body. The text goes in a code block: no @mentions, links, images or formatting run. */
 export function buildIssue(report, labels = []) {
   const first = report.text.split('\n').find((l) => l.trim()) || '';
-  const short = first.length > 60 ? first.slice(0, 60).trimEnd() + '…' : first;
+  const chars = Array.from(first); // by character, so an emoji is never cut in half
+  const short = chars.length > 60 ? chars.slice(0, 60).join('').trimEnd() + '…' : first;
   // Titles are plain text on GitHub, but @names there still notify: break them.
   const title = (KINDS[report.kind] + ' from the app: ' + short).replace(/@/g, '@​');
   const f = fence(report.text);
@@ -81,12 +84,14 @@ export default {
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return json(415, { ok: false, code: 'bad' });
     if (!env.GITHUB_TOKEN || !/^[\w.-]+\/[\w.-]+$/.test(env.REPO || '')) return json(503, { ok: false, code: 'config' });
 
+    if (Number(request.headers.get('Content-Length') || 0) > LIMITS.maxBody) return json(413, { ok: false, code: 'long' });
     const raw = await request.text();
-    if (raw.length > LIMITS.maxBody) return json(413, { ok: false, code: 'long' });
+    if (new TextEncoder().encode(raw).length > LIMITS.maxBody) return json(413, { ok: false, code: 'long' });
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { ok: false, code: 'bad' }); }
     const r = checkReport(body);
-    // Pretend a bot's report went through, so it learns nothing.
+    // Honeypot filled or sent too fast: pretend it went through, so a bot learns nothing.
+    // (The app itself waits out the minimum time, so a person never lands here.)
     if (!r.ok && r.code === 'spam') return json(200, { ok: true });
     if (!r.ok) return json(400, r);
 

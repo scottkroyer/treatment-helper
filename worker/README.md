@@ -10,7 +10,7 @@ A small Cloudflare Worker that turns the app's **Report a problem or make a sugg
 
 ## Spam guard (no extra script on the page)
 
-Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 16 KB body limit, 10 to 4,000 characters, at most 3 links, the hidden honeypot field, at least 3 seconds between opening the app and sending, and one **site-wide** rate limit of 5 reports a minute (per Cloudflare location, approximate). The rate limit is not per person, so no IP address is used. Bot-looking reports get a quiet "ok" and are dropped.
+Same-origin check (`Origin` must be `ALLOWED_ORIGIN`), JSON only, 16 KB body limit, 10 to 4,000 characters, at most 3 links, the hidden honeypot field, at least 3 seconds between opening the app and sending, and one **site-wide** rate limit of 5 reports a minute (per Cloudflare location, approximate). The rate limit is not per person, so no IP address is used. A filled honeypot or a send sooner than 3 seconds gets a quiet "ok" and is dropped (the app itself waits out the 3 seconds, so people never hit this). Too many links gets a visible error.
 
 If spam gets through anyway, the next step would be Cloudflare Turnstile on the About page only. That adds a Cloudflare script and a check that runs in the browser, so the privacy text would need to say so; it is not used now.
 

@@ -16,7 +16,7 @@ import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { payOptionsFor, cleanPay, payFilters, takesPay } from './coverage.js';
 import { officesFor } from './offices.js';
 import { STEP_TOOL, LEAVE_QS, AWAY, AWAY_KEYS, MED_FIELDS, namedMeds, nextIntake, packItems, mapsUrl, setIntakeReminder, syncIntakeReminders } from './ready.js';
-import { REPORT, MAX_TEXT, reportPayload, reportProblem, sendReport } from './report.js';
+import { REPORT, MAX_TEXT, MIN_FILL_MS, reportPayload, reportProblem, sendReport } from './report.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -44,7 +44,7 @@ const FALLBACK_LINES = [
 ];
 
 const app = {
-  report: { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: Date.now() }, // About form, memory only
+  report: emptyReport(), // About form, memory only
   exitSeq: 0, // bumps on every Leave quickly site change, so a slow check can't overwrite a newer choice
   exitChecking: false,
   state: S.emptyState(),
@@ -1087,12 +1087,12 @@ function renderAbout() {
   const gh = '<a class="btn' + (REPORT.enabled ? ' ghost' : '') + '" href="' + REPO_URL + '/issues/new" target="_blank" rel="noopener noreferrer">' + esc(t(REPORT.enabled ? 'about.github' : 'about.report')) + '</a>';
   if (REPORT.enabled) {
     const r = app.report;
-    const radio = (k) => '<label><input type="radio" name="rp-kind" value="' + k + '"' + (r.kind === k ? ' checked' : '') + '> ' + esc(t('about.kind.' + k)) + '</label>';
+    const radio = (k) => '<label><input type="radio" name="rp-kind" value="' + k + '"' + (r.kind === k ? ' checked' : '') + (r.sending ? ' disabled' : '') + '> ' + esc(t('about.kind.' + k)) + '</label>';
     h += '<div class="card report" id="report"><h3>' + esc(t('about.formTitle')) + '</h3>' +
       '<p class="note"><b>' + esc(t('about.notCrisis')) + '</b></p>' +
       '<fieldset class="choices" id="rp-kindset"><legend>' + esc(t('about.kind')) + '</legend>' + radio('problem') + radio('suggestion') + '</fieldset>' +
       '<label class="rp-l" for="rp-text">' + esc(t('about.text')) + '</label><p class="hint" id="rp-hint">' + esc(t('about.textHint')) + '</p>' +
-      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what">' + esc(r.text) + '</textarea>' +
+      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what"' + (r.sending ? ' readonly' : '') + '>' + esc(r.text) + '</textarea>' +
       // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
       '<div class="hp" aria-hidden="true"><label for="rp-web">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-web" tabindex="-1" autocomplete="off"></div>' +
       '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
@@ -1106,6 +1106,8 @@ function renderAbout() {
   h += '<div class="row"><a class="btn ghost" href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.repo')) + '</a></div></div>';
   $('v-about').innerHTML = h;
 }
+
+function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: Date.now() }; }
 
 function reportMsg() {
   const r = app.report;
@@ -1134,9 +1136,12 @@ async function submitReport() {
     return;
   }
   r.err = ''; r.sending = true; renderAbout();
+  // The Worker drops anything sent sooner than this after opening, as bots do: wait out the rest.
+  const wait = MIN_FILL_MS + 200 - (Date.now() - r.openedAt);
+  if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
   const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: Date.now() - r.openedAt }));
   r.sending = false;
-  if (res.ok) { r.done = true; r.url = res.url || ''; r.text = ''; r.kind = ''; r.openedAt = Date.now(); } else r.err = res.code;
+  if (res.ok) { r.done = true; r.url = res.url || ''; r.text = ''; r.kind = ''; } else r.err = res.code;
   if (app.view !== 'about') return;
   renderAbout();
   const m = $('rp-msg'); if (m) m.focus();
@@ -1516,6 +1521,7 @@ document.addEventListener('click', async (ev) => {
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
       app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; app.toolOpen = ''; app.packClosed = false; clearPrint(); agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
+      app.report = emptyReport(); // a typed report and the last issue link are not kept either
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
       const w = $('wipe'); if (w) w.textContent = t('set.erased');

@@ -16,7 +16,8 @@ test('checkReport rejects bots, bad kinds and bad lengths', () => {
   assert.equal(checkReport({ ...good, website: 'http://spam' }).code, 'spam');
   assert.equal(checkReport({ ...good, ms: 500 }).code, 'spam');
   assert.equal(checkReport({ ...good, ms: undefined }).code, 'spam');
-  assert.equal(checkReport({ ...good, text: 'see http://a http://b http://c www.d.com' }).code, 'spam');
+  assert.equal(checkReport({ ...good, text: 'see http://a http://b http://c www.d.com' }).code, 'links');
+  assert.equal(checkReport({ ...good, text: 'two https://www.a.org and https://www.b.org links' }).ok, true, 'each address counts once');
   assert.equal(checkReport({ ...good, kind: 'enhancement' }).code, 'bad');
   assert.equal(checkReport({ ...good, kind: '__proto__' }).code, 'bad');
   assert.equal(checkReport({ ...good, text: '   short  ' }).code, 'short');
@@ -40,6 +41,12 @@ test('buildIssue fences the text so it cannot break out, ping people or run mark
   assert.ok(fence, 'fence longer than any backtick run in the text');
   assert.ok(body.trimEnd().endsWith('\n' + fence[1]));
   assert.ok(body.includes(text));
+});
+
+test('buildIssue never cuts an emoji in half', () => {
+  const { title } = buildIssue({ kind: 'problem', text: 'a'.repeat(59) + '😀😀 more', version: '1', lang: 'en' });
+  assert.ok(title.endsWith('a😀…'));
+  assert.ok(!/[\ud800-\udbff](?![\udc00-\udfff])/.test(title), 'no lone surrogate');
 });
 
 test('buildIssue title is the first line, cut at 60 characters', () => {
@@ -91,6 +98,7 @@ test('worker refuses other sites, other methods, non-JSON, missing config and bi
     assert.equal((await worker.fetch(req(good), { ...ENV, GITHUB_TOKEN: '' })).status, 503);
     assert.equal((await worker.fetch(req(good), { ...ENV, REPO: 'o/r/../x' })).status, 503);
     assert.equal((await worker.fetch(req('x'.repeat(LIMITS.maxBody + 1)), ENV)).status, 413);
+    assert.equal((await worker.fetch(req(JSON.stringify({ ...good, text: '中'.repeat(6000) })), ENV)).status, 413, 'limit is in bytes');
     assert.equal((await worker.fetch(req('{not json'), ENV)).status, 400);
     assert.equal((await worker.fetch(req({ ...good, text: 'hi' }), ENV)).status, 400);
     assert.equal(calls.length, 0);
@@ -141,13 +149,14 @@ test('client: sendReport maps answers to messages and only trusts github.com lin
   assert.deepEqual(await sendReport({}, answer(200, { ok: true, url: 'javascript:alert(1)' })), { ok: true, url: '' });
   assert.equal((await sendReport({}, answer(429, { ok: false, code: 'busy' }))).code, 'busy');
   assert.equal((await sendReport({}, answer(400, { ok: false, code: 'short' }))).code, 'short');
+  assert.equal((await sendReport({}, answer(400, { ok: false, code: 'links' }))).code, 'links');
   assert.equal((await sendReport({}, answer(404, '<html>Not found</html>'))).code, 'fail');
   assert.equal((await sendReport({}, async () => { throw new TypeError('network'); })).code, 'fail');
   let init;
   await sendReport({ a: 1 }, async (u, i) => { init = i; return new Response('{"ok":true}'); });
   assert.equal(init.method, 'POST');
   assert.equal(init.credentials, 'omit');
-  assert.equal(init.referrerPolicy, 'no-referrer');
+  assert.equal(init.referrerPolicy, 'strict-origin', 'no-referrer would make the browser send Origin: null');
 });
 
 test('report form text exists in all four languages', async () => {

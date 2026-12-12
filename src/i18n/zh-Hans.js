@@ -414,6 +414,7 @@ export default {
   'about.err.kind': "请选择问题或建议。",
   'about.err.short': "请多写一点（至少 10 个字符）。",
   'about.err.long': "内容太长，请少于 4000 个字符。",
+  'about.err.links': "网页链接太多，请不要超过 3 个。",
   'about.err.busy': "刚才收到的报告太多，请一分钟后再试。",
   'about.err.offline': "您似乎处于离线状态。文字仍保留在这里，联网后请再试。",
   'about.err.fail': "发送失败。文字仍保留在这里，请再试一次，或使用下面的 GitHub。",

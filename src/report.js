@@ -11,6 +11,7 @@ export const REPORT = {
 };
 export const MIN_TEXT = 10;
 export const MAX_TEXT = 4000;
+export const MIN_FILL_MS = 3000; // matches LIMITS.minMs in worker/report.js
 
 /* global __APP_VERSION__ */
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
@@ -29,7 +30,7 @@ export function reportProblem({ kind, text }) {
   return '';
 }
 
-/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'fail'). */
+/** Sends the report. Resolves to { ok, url? } or { ok: false, code } ('offline', 'busy', 'short', 'long', 'links', 'fail'). */
 export async function sendReport(payload, fetchFn = fetch, timeoutMs = 15000) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
@@ -40,14 +41,16 @@ export async function sendReport(payload, fetchFn = fetch, timeoutMs = 15000) {
       body: JSON.stringify(payload),
       credentials: 'omit',
       cache: 'no-store',
-      referrerPolicy: 'no-referrer',
+      // Not 'no-referrer': that makes the browser send "Origin: null", which the Worker refuses.
+      // strict-origin sends only this site's address, never the page or #view.
+      referrerPolicy: 'strict-origin',
       signal: ctl ? ctl.signal : undefined,
     });
     let data = {};
     try { data = await res.json(); } catch { /* not JSON, e.g. a 404 page */ }
     if (res.ok && data && data.ok) return { ok: true, url: typeof data.url === 'string' && /^https:\/\/github\.com\//.test(data.url) ? data.url : '' };
     if (res.status === 429) return { ok: false, code: 'busy' };
-    if (data && (data.code === 'short' || data.code === 'long')) return { ok: false, code: data.code };
+    if (data && ['short', 'long', 'links'].includes(data.code)) return { ok: false, code: data.code };
     return { ok: false, code: 'fail' };
   } catch {
     return { ok: false, code: typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'fail' };

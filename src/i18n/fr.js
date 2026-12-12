@@ -414,6 +414,7 @@ export default {
   'about.err.kind': "Choisissez un problème ou une suggestion.",
   'about.err.short': "Écrivez-en un peu plus (au moins 10 caractères).",
   'about.err.long': "C’est trop long. Restez sous 4 000 caractères.",
+  'about.err.links': "Il y a trop de liens Web. Gardez-en 3 au maximum.",
   'about.err.busy': "Beaucoup de signalements viennent d’arriver. Réessayez dans une minute.",
   'about.err.offline': "Vous semblez hors ligne. Votre texte est toujours là : réessayez une fois connecté.",
   'about.err.fail': "L’envoi n’a pas fonctionné. Votre texte est toujours là : réessayez, ou utilisez GitHub ci-dessous.",
