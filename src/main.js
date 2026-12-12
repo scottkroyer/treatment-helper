@@ -12,6 +12,7 @@ import { plan, summary, stepDone, autoDone, appointmentsFor, nextAppointment, mi
 import { buildIcs, openIcs, clearIcsCache, dropIcsCache, googleCalendarUrl, isIosOtherBrowser } from './ics.js';
 import { makeTools, registerTools } from './agent/tools.js';
 import { stepActions, nextToCall, waitNoRule, SERVICE_SETS } from './stepactions.js';
+import { SCRIPT_STEPS, scriptParts } from './scripts.js';
 import { exitUrlFor, resolveExitUrl, probeViaWorker, DEFAULT_EXIT_URL, isExitFling } from './exit.js';
 
 // Quick exit goes to the site the person set in Settings (already https or http, decided on save), or the default.
@@ -60,6 +61,8 @@ const app = {
   pin: null, // program id an assistant asked to show (show_program): first in Find until a filter or search changes
   callAsk: null, // program id: ask "How did the call go?" on Today and My list
   svc: '', // a SERVICE_SETS key a Plan step opened Programs with ('bed', 'cm', 'assess'); '' = no service filter
+  sayOpen: '', // the Plan step whose "What to say" script is open
+  sayBig: false, // that script shown in large text
   storageOK: true,
 };
 
@@ -372,7 +375,7 @@ function renderToday() {
   } else if (n.type === 'step') {
     h += '<div class="card next"><h2>' + esc(t('today.next')) + '</h2><div class="meta">' + esc(t('stage.' + n.stage)) + '</div><p class="note">' + esc(t('step.' + n.step)) + '</p><div class="row">' +
       '<button class="btn" data-act="stepdone" data-id="' + n.step + '">' + esc(t('today.done')) + '</button>' +
-      stepButtons(n.step, true) + '</div></div>';
+      stepButtons(n.step, true) + (SCRIPT_STEPS.includes(n.step) ? '<button class="btn ghost small-btn" data-act="sayjump" data-id="' + n.step + '">' + esc(t('act.say')) + '</button>' : '') + '</div></div>';
   }
   if (pl.also.length) h += '<h3 class="grp">' + esc(t('today.alsoDue')) + '</h3><div class="list">' + pl.also.map((tk) => taskCard(tk, day)).join('') + '</div>';
   const missed = missedAppointments(app.state, day);
@@ -453,15 +456,57 @@ function goStep(go) {
 }
 
 /** One stage's checklist (and, for "Get ready for intake", the paperwork list). */
+/** Names of the programs on My list that are still in play, for the referral script. */
+function liveProgramNames() {
+  return Object.keys(app.state.myPrograms).filter((id) => app.state.myPrograms[id].status !== 'no').map((id) => (program(id) || {}).name).filter(Boolean);
+}
+
+/** The "What to say" panel under a step: who is calling, the script, tips, Copy and Show large. */
+function sayHtml(s) {
+  const who = app.state.profile.sayWho;
+  const parts = scriptParts(s, who, s === 'multi' ? liveProgramNames() : []);
+  const radio = (w) => '<label><input type="radio" name="saywho-' + s + '" value="' + w + '"' + (who === w ? ' checked' : '') + '> ' + esc(t('say.' + w)) + '</label>';
+  let h = '<div class="say' + (app.sayBig ? ' big' : '') + '" id="say-' + s + '">' +
+    '<fieldset class="say-who choices"><legend>' + esc(t('say.who')) + '</legend>' + radio('me') + radio('helper') + '</fieldset>' +
+    '<p class="muted small">' + esc(t('say.lead')) + '</p>' +
+    '<blockquote class="say-text" id="say-text-' + s + '" tabindex="-1">' + esc(t(parts[0].key, parts[0].params)) + '</blockquote>';
+  parts.slice(1).forEach((p) => { h += '<p class="small">' + esc(t(p.key, p.params)) + '</p>'; });
+  return h + '<div class="row"><button class="btn ghost small-btn" data-act="saycopy" data-id="' + s + '">' + esc(t('say.copy')) + '</button>' +
+    '<button class="btn ghost small-btn" data-act="saybig" data-id="' + s + '" aria-pressed="' + app.sayBig + '">' + esc(t('say.large')) + '</button></div></div>';
+}
+
+/** Open a step's script and bring it into view (from the Up next card, it may sit in a fold). */
+function openSay(s) {
+  app.sayOpen = s; render();
+  const box = $('say-' + s);
+  if (!box) return;
+  const d = box.closest('details'); if (d) d.open = true;
+  box.scrollIntoView({ block: 'start' });
+  const q = $('say-text-' + s); if (q) q.focus({ preventScroll: true });
+}
+
+async function copySay(s) {
+  const q = $('say-text-' + s);
+  if (!q) return;
+  try { await navigator.clipboard.writeText(q.textContent); toast(t('say.copied')); }
+  catch {
+    // No clipboard access: select the text so the person can copy it themselves.
+    const r = document.createRange(); r.selectNodeContents(q); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    toast(t('say.copyFail'));
+  }
+}
+
 function stageChecks(st) {
   let h = '<ul class="checks">';
   st.steps.forEach((s) => {
     const v = app.state.steps[s];
     const checked = stepDone(app.state, s) && v !== 'skipped';
     // "Does not apply" only where it can still matter: open steps, and skipped ones (to undo it).
-    const acts = checked || v === 'skipped' ? '' : stepButtons(s);
+    const live = !checked && v !== 'skipped';
+    const say = live && SCRIPT_STEPS.includes(s);
+    const acts = (live ? stepButtons(s) : '') + (say ? '<button class="linkbtn" data-act="say" data-id="' + s + '" aria-expanded="' + (app.sayOpen === s) + '" aria-controls="say-' + s + '">' + esc(t('act.say')) + '</button>' : '');
     h += '<li class="' + (v === 'skipped' ? 'skipped' : '') + '"><label><input type="checkbox" data-step="' + s + '"' + (checked ? ' checked' : '') + '><span>' + esc(t('step.' + s)) + '</span></label>' +
-      (acts ? '<div class="step-act">' + acts + '</div>' : '') +
+      (acts ? '<div class="step-act">' + acts + '</div>' : '') + (say && app.sayOpen === s ? sayHtml(s) : '') +
       (checked ? '' : '<button class="linkbtn" data-act="stepskip" data-id="' + s + '" aria-pressed="' + (v === 'skipped') + '">' + esc(t('steps.skip')) + '</button>') + '</li>';
   });
   return h + '</ul>' + (st.id === 'ready' ? papersHtml() : '');
@@ -1038,6 +1083,10 @@ document.addEventListener('click', async (ev) => {
   const act = b.getAttribute('data-act');
   const id = b.getAttribute('data-id');
   const st = app.state;
+  if (act === 'say') { app.sayOpen = app.sayOpen === id ? '' : id; renderToday(); const nb = document.querySelector('[data-act="say"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
+  if (act === 'sayjump') { openSay(id); return; }
+  if (act === 'saycopy') { copySay(id); return; }
+  if (act === 'saybig') { app.sayBig = !app.sayBig; renderToday(); const nb = document.querySelector('[data-act="saybig"][data-id="' + CSS.escape(id) + '"]'); if (nb) nb.focus(); return; }
   if (act === 'undo') { if (app.undo) { const u = app.undo; app.undo = null; u(); $('toast').classList.remove('on'); } return; }
   if (act === 'more') { app.limit += 25; renderResults(); return; }
   if (act === 'exitsave') { saveExitSite(); return; }
@@ -1198,7 +1247,7 @@ document.addEventListener('click', async (ev) => {
       // Keep the language and the Leave quickly site: erasing data must not change where the safety button goes.
       app.state = S.emptyState(); app.state.profile.lang = lang; app.state.profile.exitUrl = exitUrl; app.state.profile.swipeExit = swipeExit !== false;
       if (lang || exitUrl || swipeExit === false) save(); // keep them after the app is reopened, too
-      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; agentBundles.clear();
+      app.index = indexBundle(null); app.dataCountry = ''; app.pin = null; app.svc = ''; app.sayOpen = ''; app.sayBig = false; agentBundles.clear();
       app.undo = null; clearTimeout(toastTimer); $('toast').classList.remove('on'); // Undo must never bring erased data back
       app.callAsk = null; app.pendingCall = null; app.detailsOpen = ''; app.filtersOpen = false; app.proposal = null; app.outcomeOpen = '';
       updateBadge(); render(); applyStatic();
@@ -1227,6 +1276,11 @@ document.addEventListener('change', async (ev) => {
   const pr = app.state.profile;
   if (['country', 'need', 'audience'].includes(el.name) || el.id === 'region' || el.id === 'youth') app.pin = null; // a filter change ends a program shown by an assistant
   if (el.name === 'country' || el.id === 'region') app.svc = ''; // a Plan step's service filter belongs to the place it was opened for
+  if (el.name && el.name.startsWith('saywho-')) {
+    pr.sayWho = el.value === 'helper' ? 'helper' : 'me'; save(); renderToday();
+    const r = document.querySelector('input[name="' + CSS.escape(el.name) + '"][value="' + pr.sayWho + '"]'); if (r) r.focus();
+    return;
+  }
   if (el.id === 'lang') { pr.lang = el.value; setLang(el.value); save(); applyStatic(); render(); return; }
   if (el.name === 'country') {
     pr.country = el.value; pr.region = ''; setCountry(pr.country);

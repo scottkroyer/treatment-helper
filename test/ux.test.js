@@ -169,3 +169,21 @@ test('step actions: buttons and progress for steps that have a tool', async () =
   assert.deepEqual(filterPrograms(ps, { services: ['withdrawal_management', 'crisis_residence'] }).map((p) => p.id), ['x']);
   assert.equal(filterPrograms(ps, {}).length, 2);
 });
+
+test('what to say: scripts for me or a helper, with program names on the referral script', async () => {
+  const { scriptParts, SCRIPT_STEPS } = await import('../src/scripts.js');
+  const langs = ['en', 'fr', 'es', 'zh-Hans'];
+  const tables = await Promise.all(langs.map(async (l) => { const m = await import('../src/i18n/' + l + '.js'); return m.default || Object.values(m)[0]; }));
+  for (const s of SCRIPT_STEPS) for (const who of ['me', 'helper']) for (const names of [[], ['A', 'B']]) {
+    const parts = scriptParts(s, who, names);
+    assert.ok(parts.length >= 2, s + ' has a script and a tip');
+    for (const p of parts) tables.forEach((tb, i) => assert.ok(tb[p.key], langs[i] + ' is missing ' + p.key));
+    assert.equal(parts.some((p) => p.key === 'say.helperNote'), who === 'helper', 'the permission note is for helpers only');
+  }
+  assert.deepEqual(scriptParts('multi', 'me', ['Alpha', 'Beta'])[0], { key: 'say.multi.me', params: { programs: 'Alpha, Beta' } });
+  assert.equal(scriptParts('multi', 'helper', [])[0].key, 'say.multi.helper.none');
+  assert.equal(scriptParts('cm', 'someone')[0].key, 'say.cm.me', 'an unknown caller falls back to me');
+  assert.deepEqual(scriptParts('call', 'me'), []);
+  assert.equal(S.normalize({ profile: { sayWho: 'x' } }).profile.sayWho, 'me');
+  assert.equal(S.normalize({ profile: { sayWho: 'helper' } }).profile.sayWho, 'helper');
+});
