@@ -56,6 +56,8 @@ h1.brand .mark{flex:none;width:28px;height:28px}
 nav .wrap{display:flex;gap:5px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+/* Crisis stays in view when the tabs scroll sideways (narrow phones, longer labels, large text). */
+nav #crisisbtn{position:sticky;left:0;right:0;z-index:1}
 @media (max-width:400px){.safety{gap:6px}.safety .brand{font-size:1.1rem;gap:6px}nav .wrap{gap:4px}nav a{padding:8px 9px;font-size:.92rem}}
 
 main.wrap{padding-top:16px;padding-bottom:48px}

@@ -796,7 +796,7 @@ function exitCard() {
   return '<div class="card"><h3>' + esc(t('set.exitTitle')) + '</h3>' +
     '<p class="note">' + esc(t('set.exitNow', { site: exitHost(cur) })) + (cur.startsWith('http:') ? ' ' + esc(t('set.exitHttpNote')) : '') + '</p>' +
     '<p class="note">' + esc(t('set.exitWhat')) + '</p>' +
-    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(exitHost(DEFAULT_EXIT_URL)) + '" value=""' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
+    '<label class="f">' + esc(t('set.exitLabel')) + '<input type="text" id="exit-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="' + esc(exitHost(DEFAULT_EXIT_URL)) + '" value="' + esc(custom ? (cur.startsWith('http:') ? cur : exitHost(cur)) : '') + '"' + (busy ? ' readonly' : '') + '></label>' +
     '<div class="row"><button class="btn" data-act="exitsave" id="exit-save"' + (busy ? ' disabled' : '') + '>' + esc(t('set.exitSave')) + '</button>' +
     (custom ? '<button class="btn ghost" data-act="exitdefault">' + esc(t('set.exitDefault', { site: exitHost(DEFAULT_EXIT_URL) })) + '</button>' : '') + '</div>' +
     '<p class="note muted" id="exit-msg" role="status" aria-live="polite">' + (busy ? esc(t('set.exitChecking')) : '') + '</p>' +
@@ -1304,6 +1304,9 @@ document.addEventListener('keydown', (ev) => {
 // or when it selected text. A slow drag never counts (see isExitFling). Can be turned off in Settings.
 let swipe = null;
 function scrollsSideways(el) {
+  // The page itself is wider than the screen (a long word or address): a sideways swipe pans it.
+  const root = document.scrollingElement || document.documentElement;
+  if (root && root.scrollWidth > window.innerWidth + 1) return true;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     if (n.scrollWidth > n.clientWidth + 1) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
   }
