@@ -4,8 +4,8 @@
 // Nothing saved in the app goes with it, and the text is never stored on the device.
 
 export const REPORT = {
-  // Off until the Worker is deployed on the live site; the About page then shows only the GitHub link.
-  enabled: false,
+  // On since the Worker went live (2026-12-12). false shows only the GitHub link on About.
+  enabled: true,
   endpoint: '/api/report', // same origin, so the page's CSP (connect-src 'self') allows it
   public: false, // reports go to a private repository (scottkroyer/treatment-helper-maint); true shows the "public" warning instead
 };

@@ -33,10 +33,10 @@ namespace_id = "4101"
   period = 60
 
 # Counts per day and per minute for the caps above. Nothing about visitors is stored.
-# Create a KV namespace in the dashboard (see worker/README.md), put its ID here and remove the # signs.
-# [[kv_namespaces]]
-# binding = "COUNTS"
-# id = "paste-the-id-here"
+# KV namespace "treatment-help-report-counts", created in the dashboard (see worker/README.md).
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "6fa4776699734c1ab083a8a3a187adae"
 
 # The GitHub token is a secret set in the dashboard (Settings > Variables and Secrets), never in this file.
 
