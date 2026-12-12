@@ -172,7 +172,9 @@ function ensureData() {
   app.dataPromise = loadData(c, same ? [...app.dataRegions, ...missing] : missing, all).catch((e) => {
     app.dataLoading = false;
     if (pr0 === app.state.profile && !app.index.bundle) app.dataError = String(e && e.message || e) || 'unavailable';
-    try { app.dataFailed = new Set([...app.dataFailed, ...missing]); renderDataWarn(); if (app.view === 'find') renderResults(); } catch { /* nothing more to show */ }
+    // Also the places asked for while it ran (they would have loaded next), so none waits on "Loading…" for good.
+    const waiting = [...neededRegions(c)].filter((x) => x !== '*' && !app.dataRegions.has(x));
+    try { app.dataFailed = new Set([...app.dataFailed, ...missing, ...waiting]); renderDataWarn(); if (app.view === 'find') renderResults(); } catch { /* nothing more to show */ }
   });
   return app.dataPromise;
 }

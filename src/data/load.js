@@ -95,9 +95,10 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
   const gen = generation;
   const hit = seen.get(info.sha256);
   if (hit) {
-    if (persist && !hit.saved) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok; }
+    // A save that failed once (storage full) is not tried again on this page.
+    if (persist && hit.saved === false && canStore()) { const ok = await db.set(key, { sha256: info.sha256, data: hit.data }); if (gen === generation) hit.saved = ok || 'failed'; }
     if (persist) lastRead.set(key, hit.data);
-    return { data: hit.data, stale: false, saved: hit.saved };
+    return { data: hit.data, stale: false, saved: hit.saved === true };
   }
   const last = persist || readSaved ? await db.get(key) : null;
   if (last && last.sha256 === info.sha256 && last.data) {
@@ -114,8 +115,8 @@ async function getPart(fetchImpl, key, info, check, persist, readSaved) {
     if (bad) throw new Error(bad);
     if (gen !== generation) throw new Error('erased');
     // db.set is false when the device's storage is full (the part is then kept in memory only).
-    const saved = persist ? await db.set(key, { sha256: info.sha256, data }) : false;
-    if (gen === generation) { seen.set(info.sha256, { data, saved }); if (persist) lastRead.set(key, data); }
+    const saved = persist && canStore() ? await db.set(key, { sha256: info.sha256, data }) : false;
+    if (gen === generation) { seen.set(info.sha256, { data, saved: saved || (persist && canStore() ? 'failed' : false) }); if (persist) lastRead.set(key, data); }
     return { data, stale: false, saved };
   } catch (e) {
     if (last && last.data && !check(last.data, true)) return { data: last.data, stale: true, error: String(e && e.message || e) };
@@ -135,6 +136,12 @@ export function dropWholeCopy(country) { return db.del('bundle:' + country).catc
 /** A whole-country bundle holds every region's programs: one it doesn't list has none. */
 function wholeRegions(bundle, want) { return [...new Set([...bundle.regions.map((r) => r.code), ...want])]; }
 
+/**
+ * Listings are not saved in the localStorage fallback (used when IndexedDB is unavailable): it holds about 5 MB, which a
+ * few big states would fill, and then the person's own list could no longer be saved.
+ */
+function canStore() { return db.storageMode() !== 'ls'; }
+
 /** The device copies only (no network, or the list of parts could not be read). */
 async function loadSaved(country, regions, readSaved, error) {
   const failed = [];
@@ -144,8 +151,11 @@ async function loadSaved(country, regions, readSaved, error) {
   let core = await saved('core:' + country);
   if (core && checkBundle(core, country)) core = null; // another schema, or damaged: as if missing
   // Saved by an earlier version of the app: the whole country in one copy (kept until every region has its own).
-  const whole = await db.get('bundle:' + country);
+  // Large (17 MB for the US), so read only when something is missing.
+  let wholeRead = null;
+  const getWhole = () => (wholeRead ||= db.get('bundle:' + country));
   if (!core) {
+    const whole = await getWhole();
     if (whole && whole.bundle) return { bundle: whole.bundle, stale: true, error, regions: wholeRegions(whole.bundle, regions), failed };
     return { bundle: null, stale: true, error, regions: [], failed: regions.slice() };
   }
@@ -154,8 +164,11 @@ async function loadSaved(country, regions, readSaved, error) {
   for (const code of regions) {
     const part = await saved('region:' + code);
     if (part && !checkRegionPart(part, country, code)) { programs.push(...part.programs); loaded.push(code); }
-    else if (whole && whole.bundle) { programs.push(...whole.bundle.programs.filter((p) => p.region === code)); loaded.push(code); }
-    else failed.push(code);
+    else {
+      const whole = await getWhole();
+      if (whole && whole.bundle) { programs.push(...whole.bundle.programs.filter((p) => p.region === code)); loaded.push(code); }
+      else failed.push(code);
+    }
   }
   return { bundle: { ...core, programs }, stale: true, error, regions: loaded, failed };
 }
