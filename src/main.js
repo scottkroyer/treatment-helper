@@ -1090,15 +1090,15 @@ function renderAbout() {
     const radio = (k) => '<label><input type="radio" name="rp-kind" value="' + k + '"' + (r.kind === k ? ' checked' : '') + (r.sending ? ' disabled' : '') + '> ' + esc(t('about.kind.' + k)) + '</label>';
     h += '<div class="card report" id="report"><h3>' + esc(t('about.formTitle')) + '</h3>' +
       '<p class="note"><b>' + esc(t('about.notCrisis')) + '</b></p>' +
-      '<fieldset class="choices" id="rp-kindset"><legend>' + esc(t('about.kind')) + '</legend>' + radio('problem') + radio('suggestion') + '</fieldset>' +
+      '<fieldset class="choices" id="rp-kindset" aria-describedby="rp-msg"' + (r.err === 'kind' ? ' aria-invalid="true"' : '') + '><legend>' + esc(t('about.kind')) + '</legend>' + radio('problem') + radio('suggestion') + '</fieldset>' +
       '<label class="rp-l" for="rp-text">' + esc(t('about.text')) + '</label><p class="hint" id="rp-hint">' + esc(t('about.textHint')) + '</p>' +
-      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what"' + (r.sending ? ' readonly' : '') + '>' + esc(r.text) + '</textarea>' +
+      '<textarea id="rp-text" rows="5" maxlength="' + MAX_TEXT + '" aria-describedby="rp-hint rp-what rp-msg"' + (r.sending ? ' readonly' : '') + (['short', 'long', 'links'].includes(r.err) ? ' aria-invalid="true"' : '') + '>' + esc(r.text) + '</textarea>' +
       // Honeypot for form-filling bots: hidden from people and screen readers, skipped by Tab.
-      '<div class="hp" aria-hidden="true"><label for="rp-web">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-web" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="hp" aria-hidden="true"><label for="rp-hp">' + esc(t('about.honeypot')) + '</label><input type="text" id="rp-hp" tabindex="-1" autocomplete="off"></div>' +
       '<div id="rp-what"><p class="note small">' + esc(t('about.sendWhat')) + '</p>' + (REPORT.public ? '<p class="note small"><b>' + esc(t('about.sendPublic')) + '</b></p>' : '') +
       '<p class="note small muted">' + esc(t('about.noReply')) + '</p></div>' +
       '<div class="row"><button class="btn" data-act="reportsend"' + (r.sending ? ' disabled' : '') + '>' + esc(t(r.sending ? 'about.sending' : 'about.send')) + '</button></div>' +
-      '<p class="note" id="rp-msg" role="status" tabindex="-1">' + reportMsg() + '</p></div>';
+      '<p class="note" id="rp-msg" role="status" aria-live="polite">' + reportMsg() + '</p></div>';
     h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.githubNote')) + '</p>';
   } else {
     h += '<div class="card"><div class="row first">' + gh + '</div><p class="hint">' + esc(t('about.reportNote')) + '</p>';
@@ -1107,44 +1107,65 @@ function renderAbout() {
   $('v-about').innerHTML = h;
 }
 
-function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: Date.now() }; }
+// performance.now(), not Date.now(): a clock change on the device can't make a real report look like a bot's.
+function emptyReport() { return { kind: '', text: '', err: '', done: false, url: '', sending: false, openedAt: performance.now() }; }
 
 function reportMsg() {
   const r = app.report;
+  if (r.sending) return esc(t('about.sending'));
   if (r.done) return esc(t('about.sent')) + (r.url ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('about.sentLink')) + '</a>' : '');
   return r.err ? esc(t('about.err.' + r.err)) : '';
 }
 
 // Keeps what the person typed in memory only (never saved), so a re-render or a failed send doesn't lose it.
+// Any edit clears the last result, so an old "sent" or error never stands beside a new report.
 function readReportForm() {
-  const ta = $('rp-text'), k = document.querySelector('input[name="rp-kind"]:checked');
-  if (ta) app.report.text = ta.value;
-  if (k) app.report.kind = k.value;
+  const r = app.report, ta = $('rp-text'), k = document.querySelector('input[name="rp-kind"]:checked');
+  const text = ta ? ta.value : r.text, kind = k ? k.value : r.kind;
+  if (text !== r.text || kind !== r.kind) { r.done = false; r.url = ''; r.err = ''; }
+  r.text = text; r.kind = kind;
+  if (!r.sending) showReportState();
+}
+
+// Updates the form in place (no re-render), so focus stays put and the status line is the same live region throughout.
+function showReportState() {
+  const r = app.report, m = $('rp-msg'), btn = document.querySelector('[data-act="reportsend"]'), ta = $('rp-text'), set = $('rp-kindset');
+  if (!m) return;
+  const html = reportMsg();
+  if (m.innerHTML !== html) m.innerHTML = html;
+  if (btn) { btn.disabled = r.sending; btn.textContent = t(r.sending ? 'about.sending' : 'about.send'); }
+  const invalid = (el, on) => { if (on) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
+  if (ta) { ta.readOnly = r.sending; invalid(ta, ['short', 'long', 'links'].includes(r.err)); }
+  if (set) invalid(set, r.err === 'kind');
+  document.querySelectorAll('input[name="rp-kind"]').forEach((x) => { x.disabled = r.sending; });
 }
 
 async function submitReport() {
   const r = app.report;
   if (r.sending) return;
   readReportForm();
-  const web = $('rp-web');
+  const web = $('rp-hp');
   const err = reportProblem(r);
   r.done = false; r.url = '';
   if (err) {
-    r.err = err; renderAbout();
+    r.err = err; showReportState();
     const f = err === 'kind' ? document.querySelector('input[name="rp-kind"]') : $('rp-text');
     if (f) f.focus();
     return;
   }
-  r.err = ''; r.sending = true; renderAbout();
+  r.err = ''; r.sending = true; showReportState();
   // The Worker drops anything sent sooner than this after opening, as bots do: wait out the rest.
-  const wait = MIN_FILL_MS + 200 - (Date.now() - r.openedAt);
+  const wait = MIN_FILL_MS + 200 - (performance.now() - r.openedAt);
   if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
-  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: Date.now() - r.openedAt }));
+  const res = await sendReport(reportPayload({ kind: r.kind, text: r.text, lang: getLang(), website: web ? web.value : '', ms: performance.now() - r.openedAt }));
   r.sending = false;
-  if (res.ok) { r.done = true; r.url = res.url || ''; r.text = ''; r.kind = ''; } else r.err = res.code;
-  if (app.view !== 'about') return;
-  renderAbout();
-  const m = $('rp-msg'); if (m) m.focus();
+  if (res.ok) {
+    r.done = true; r.url = res.url || ''; r.text = ''; r.kind = '';
+    const ta = $('rp-text'); if (ta) ta.value = '';
+    document.querySelectorAll('input[name="rp-kind"]').forEach((x) => { x.checked = false; });
+  } else r.err = res.code;
+  showReportState();
+  if (!res.ok && app.view === 'about') { const ta = $('rp-text'); if (ta && ['short', 'long', 'links'].includes(res.code)) ta.focus(); }
 }
 
 /* ---------- Privacy ---------- */

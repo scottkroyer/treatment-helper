@@ -27,8 +27,10 @@ export function checkReport(body) {
   if (typeof body.ms !== 'number' || !(body.ms >= LIMITS.minMs)) return { ok: false, code: 'spam' };
   if (!Object.hasOwn(KINDS, body.kind)) return { ok: false, code: 'bad' };
   if (typeof body.text !== 'string') return { ok: false, code: 'bad' };
-  // Drop control characters except tab and newline; normalize line endings.
-  const text = body.text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim();
+  // Drop control characters except tab and newline, and invisible direction and zero-width marks
+  // that could make the public issue read differently from what was sent. Normalize line endings.
+  const text = body.text.replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim();
   if (text.length < LIMITS.minText) return { ok: false, code: 'short' };
   if (text.length > LIMITS.maxText) return { ok: false, code: 'long' };
   // Each address counts once (https://www.x.org is one link). Too many is likely spam, but a person
@@ -48,7 +50,10 @@ function fence(text) {
 /** The issue title and body. The text goes in a code block: no @mentions, links, images or formatting run. */
 export function buildIssue(report, labels = []) {
   const first = report.text.split('\n').find((l) => l.trim()) || '';
-  const chars = Array.from(first); // by character, so an emoji is never cut in half
+  // By visible character, so an emoji (with skin tone, flag or joined) is never cut in half.
+  const chars = typeof Intl !== 'undefined' && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(first), (x) => x.segment)
+    : Array.from(first);
   const short = chars.length > 60 ? chars.slice(0, 60).join('').trimEnd() + '…' : first;
   // Titles are plain text on GitHub, but @names there still notify: break them.
   const title = (KINDS[report.kind] + ' from the app: ' + short).replace(/@/g, '@​');
@@ -74,6 +79,23 @@ function json(status, obj) {
   });
 }
 
+/** The body as text, or null once it passes max bytes, without reading the rest (no Content-Length on some HTTP/2 requests). */
+async function readCapped(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { reader.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
 function list(v) { return String(v || '').split(',').map((s) => s.trim()).filter(Boolean); }
 
 export default {
@@ -84,9 +106,10 @@ export default {
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return json(415, { ok: false, code: 'bad' });
     if (!env.GITHUB_TOKEN || !/^[\w.-]+\/[\w.-]+$/.test(env.REPO || '')) return json(503, { ok: false, code: 'config' });
 
-    if (Number(request.headers.get('Content-Length') || 0) > LIMITS.maxBody) return json(413, { ok: false, code: 'long' });
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > LIMITS.maxBody) return json(413, { ok: false, code: 'long' });
+    const len = request.headers.get('Content-Length');
+    if (len !== null && !(Number(len) <= LIMITS.maxBody)) return json(413, { ok: false, code: 'long' });
+    const raw = await readCapped(request, LIMITS.maxBody);
+    if (raw === null) return json(413, { ok: false, code: 'long' });
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { ok: false, code: 'bad' }); }
     const r = checkReport(body);

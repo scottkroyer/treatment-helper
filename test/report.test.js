@@ -43,6 +43,16 @@ test('buildIssue fences the text so it cannot break out, ping people or run mark
   assert.ok(body.includes(text));
 });
 
+test('checkReport strips invisible direction and zero-width marks', () => {
+  assert.equal(checkReport({ ...good, text: 'abc\u202Eevil\u200Bdef text' }).report.text, 'abcevildef text');
+});
+
+test('buildIssue cuts a joined emoji whole, too', () => {
+  const fam = '👨‍👩‍👧';
+  const { title } = buildIssue({ kind: 'problem', text: 'a'.repeat(59) + fam + fam, version: '1', lang: 'en' });
+  assert.ok(title.endsWith('a' + fam + '…'));
+});
+
 test('buildIssue never cuts an emoji in half', () => {
   const { title } = buildIssue({ kind: 'problem', text: 'a'.repeat(59) + '😀😀 more', version: '1', lang: 'en' });
   assert.ok(title.endsWith('a😀…'));
@@ -58,10 +68,18 @@ const ENV = { GITHUB_TOKEN: 'tok', REPO: 'o/r', ALLOWED_ORIGIN: 'https://treatme
 function req(body, headers = {}) {
   return new Request('https://treatmenthelp.org/api/report', {
     method: 'POST',
-    headers: { Origin: 'https://treatmenthelp.org', 'Content-Type': 'application/json', ...headers },
+    headers: { Origin: 'https://treatmenthelp.org', 'Content-Type': 'application/json', 'Content-Length': String(Buffer.byteLength(typeof body === 'string' ? body : JSON.stringify(body))), ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
+test('worker accepts a report sent without Content-Length', async () => {
+  await withFetch(async () => {
+    const h = new Headers({ Origin: 'https://treatmenthelp.org', 'Content-Type': 'application/json' });
+    const res = await worker.fetch(new Request('https://treatmenthelp.org/api/report', { method: 'POST', headers: h, body: JSON.stringify(good) }), ENV);
+    assert.equal(res.status, 200);
+  }, async () => new Response('{}', { status: 201 }));
+});
+
 async function withFetch(fn, impl) {
   const orig = globalThis.fetch; const calls = [];
   globalThis.fetch = async (url, init) => { calls.push({ url, init }); return impl(url, init); };
@@ -100,6 +118,8 @@ test('worker refuses other sites, other methods, non-JSON, missing config and bi
     assert.equal((await worker.fetch(req('x'.repeat(LIMITS.maxBody + 1)), ENV)).status, 413);
     assert.equal((await worker.fetch(req(JSON.stringify({ ...good, text: '中'.repeat(6000) })), ENV)).status, 413, 'limit is in bytes');
     assert.equal((await worker.fetch(req('{not json'), ENV)).status, 400);
+    const noLen = req(good); const h = new Headers(noLen.headers); h.delete('Content-Length');
+    assert.equal((await worker.fetch(new Request(noLen.url, { method: 'POST', headers: h, body: JSON.stringify({ ...good, text: '中'.repeat(6000) }) }), ENV)).status, 413, 'no Content-Length: stops reading at the cap');
     assert.equal((await worker.fetch(req({ ...good, text: 'hi' }), ENV)).status, 400);
     assert.equal(calls.length, 0);
   }, async () => { throw new Error('should not call GitHub'); });
