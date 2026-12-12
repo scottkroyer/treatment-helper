@@ -34,7 +34,7 @@ Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the
    - Production branch: `main`.
    - **Root directory** (under advanced or build settings): `worker`.
    - Build command: leave empty. Deploy command: leave the default (`npx wrangler deploy`).
-3. **Save and Deploy**. The first build takes a minute or two. If it fails with a message about `ratelimits`, tell Claude (the rate limit may not be on your plan; it can be removed). It also creates the route `treatmenthelp.org/api/report`.
+3. **Save and Deploy**. The first build takes a minute or two. If it fails with a message about `ratelimits`, tell Claude (the rate limit may not be on your plan; it can be removed). It also creates the routes `treatmenthelp.org/api/report` and `www.treatmenthelp.org/api/report` (the site is served at www). The `www` DNS record must be proxied (orange cloud) for its route to apply.
 4. Open the Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Name `GITHUB_TOKEN`, Value: paste the token → **Deploy** (or Save).
 5. Optional tidy-up: Settings → Builds → turn off builds for non-production branches.
 
@@ -43,7 +43,7 @@ Do this after the treatmenthelp.org DNS move shows **Active** in Cloudflare: the
 2. Copy its **ID** (a long hex string; it isn't secret) and send it to Claude, who adds it to `wrangler.toml`. The next build connects it.
 
 **4. Check the route**
-- Open https://treatmenthelp.org/api/report in a browser. You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
+- Open https://www.treatmenthelp.org/api/report in a browser. You should see `{"ok":false,"code":"method"}`: that is the Worker answering (it only accepts the app's form). A GitHub Pages "404" page means the route isn't working yet.
 
 **5. Turn the form on.** `REPORT.enabled` in `src/report.js` (on since 2026-12-12). Send a test report from About and check it shows up in treatment-helper-maint's Issues.
 

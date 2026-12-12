@@ -6,15 +6,16 @@ main = "report.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
-# Only this one path on the site goes to the Worker. Everything else still goes to GitHub Pages.
+# Only this one path on the site (with and without www) goes to the Worker. Everything else still goes to GitHub Pages.
 routes = [
   { pattern = "treatmenthelp.org/api/report", zone_name = "treatmenthelp.org" },
+  { pattern = "www.treatmenthelp.org/api/report", zone_name = "treatmenthelp.org" },
 ]
 
 [vars]
 # Where reports become issues: a private repository, so only its owner can read them.
 REPO = "scottkroyer/treatment-helper-maint"
-ALLOWED_ORIGIN = "https://treatmenthelp.org"
+ALLOWED_ORIGIN = "https://treatmenthelp.org,https://www.treatmenthelp.org"
 LABELS = ""
 # "true" only for a public REPO: the app then shows a link to the new issue.
 SHOW_LINK = "false"
